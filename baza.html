@@ -386,30 +386,46 @@
 
     let isAdmin = false;
 
-    // Нормалізація та розбиття тексту на читабельні абзаци без зміни наявного HTML-форматування
+    // Розбиває суцільний текст або злиті пункти/підзаголовки на окремі читабельні абзаци
     function formatArticleTextForDisplay(rawText) {
       if (!rawText) return '';
-      const str = String(rawText).trim();
-      if (!str) return '';
+      let html = String(rawText).trim();
+      if (!html) return '';
 
-      const hasBlockTags = /<(p|div|br|ul|ol|li|h[1-6]|blockquote)\b/i.test(str);
-      if (hasBlockTags) {
-        return str;
+      // Якщо це простий текст без HTML-тегів — розбиваємо переноси, нумеровані пункти та заголовки секцій
+      if (!/<[a-z][\s\S]*>/i.test(html)) {
+        const prepared = html
+          .replace(/\r\n/g, '\n')
+          .replace(/([.!?])\s+(?=\d+\.\s+[А-ЯІЇЄҐA-Z])/g, '$1\n')
+          .replace(/([.!?])\s+(?=(?:Силова та керуюча електроніка|Живлення та зарядка|Освітлення, органи керування та комутація|Практична порада при складанні):)/gi, '$1\n')
+          .split(/\n+/)
+          .map(line => line.trim())
+          .filter(Boolean);
+
+        return prepared.map(line => `<p>${line}</p>`).join('');
       }
 
-      // Розбиваємо за подвійними/одинарними переносами рядків або нумерованими пунктами у злитому тексті
-      const normalizedLines = str
-        .replace(/\r\n/g, '\n')
-        .replace(/\s+(?=\d+\.\s+[А-ЯІЇЄҐA-Z])/g, '\n')
-        .split(/\n+/)
-        .map(line => line.trim())
-        .filter(Boolean);
+      // Якщо текст вже містить HTML, але всередині є нумеровані пункти чи секції в одному блоці — розбиваємо й їх
+      const tempDiv = document.createElement('div');
+      tempDiv.innerHTML = html;
 
-      if (normalizedLines.length > 1) {
-        return normalizedLines.map(line => `<p>${line}</p>`).join('');
+      const blocks = Array.from(tempDiv.children);
+      if (blocks.length === 1 && (blocks[0].tagName === 'P' || blocks[0].tagName === 'DIV')) {
+        const inner = blocks[0].innerHTML || '';
+        const splitInner = inner
+          .replace(/<br\s*\/?>/gi, '\n')
+          .replace(/([.!?])\s+(?=\d+\.\s+[А-ЯІЇЄҐA-Z])/g, '$1\n')
+          .replace(/([.!?])\s+(?=(?:Силова та керуюча електроніка|Живлення та зарядка|Освітлення, органи керування та комутація|Практична порада при складанні):)/gi, '$1\n')
+          .split(/\n+/)
+          .map(part => part.trim())
+          .filter(Boolean);
+
+        if (splitInner.length > 1) {
+          return splitInner.map(part => `<p>${part}</p>`).join('');
+        }
       }
 
-      return `<p>${str}</p>`;
+      return html;
     }
 
     const staticArticles = [

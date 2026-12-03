@@ -59,10 +59,9 @@
       object-fit: contain;
     }
 
-    .lightbox-actual {
+    .lightbox-scaled {
       max-width: none !important;
       max-height: none !important;
-      width: auto !important;
       height: auto !important;
     }
   </style>
@@ -302,7 +301,7 @@
       </div>
     </div>
     <div id="lightboxScrollArea" class="flex-1 overflow-auto p-4 sm:p-6 flex items-center justify-center" onclick="if (event.target === this) closeLightbox();">
-      <img id="lightboxImg" src="" alt="" class="lightbox-actual shadow-2xl rounded-lg select-none">
+      <img id="lightboxImg" src="" alt="" class="lightbox-scaled shadow-2xl rounded-lg select-none">
     </div>
   </div>
 
@@ -435,24 +434,45 @@
     const auth = firebase.auth();
 
     let isAdmin = false;
-    let lightboxIsActualSize = true;
+    let lightboxMode = 'actual'; // 'actual' | 'fit' | 'zoom'
+    let lightboxZoomFactor = 1; // 1 = 100% натурального розміру
 
-    function applyLightboxMode() {
+    function updateLightboxLayout() {
       const img = document.getElementById('lightboxImg');
       const label = document.getElementById('lightboxZoomLabel');
       const info = document.getElementById('lightboxResolutionInfo');
-      const dims = (img.naturalWidth && img.naturalHeight) ? ` (${img.naturalWidth} × ${img.naturalHeight} px)` : '';
+      const natW = img.naturalWidth || 0;
+      const natH = img.naturalHeight || 0;
+      const dims = (natW && natH) ? ` (${natW} × ${natH} px)` : '';
 
-      if (lightboxIsActualSize) {
-        img.classList.remove('lightbox-fit');
-        img.classList.add('lightbox-actual');
-        label.textContent = 'Вписати в екран';
-        info.textContent = `Реальний розмір 100%${dims}`;
-      } else {
-        img.classList.remove('lightbox-actual');
+      if (lightboxMode === 'fit') {
+        img.classList.remove('lightbox-scaled');
         img.classList.add('lightbox-fit');
+        img.style.width = '';
         label.textContent = 'Реальний розмір';
-        info.textContent = `Вписано в екран${dims}`;
+        info.textContent = `Вписано в екран${dims} · Колесо миші: масштаб`;
+      } else if (lightboxMode === 'zoom') {
+        img.classList.remove('lightbox-fit');
+        img.classList.add('lightbox-scaled');
+        if (natW) {
+          img.style.width = `${Math.round(natW * lightboxZoomFactor)}px`;
+        } else {
+          img.style.width = `${Math.round(lightboxZoomFactor * 100)}%`;
+        }
+        const pct = Math.round(lightboxZoomFactor * 100);
+        label.textContent = 'Вписати в екран';
+        info.textContent = `Масштаб ${pct}%${dims} · Колесо миші: масштаб`;
+      } else {
+        lightboxZoomFactor = 1;
+        img.classList.remove('lightbox-fit');
+        img.classList.add('lightbox-scaled');
+        if (natW) {
+          img.style.width = `${natW}px`;
+        } else {
+          img.style.width = 'auto';
+        }
+        label.textContent = 'Вписати в екран';
+        info.textContent = `Реальний розмір 100%${dims} · Колесо миші: масштаб`;
       }
     }
 
@@ -463,13 +483,14 @@
       const origLink = document.getElementById('lightboxOriginalLink');
       const scrollArea = document.getElementById('lightboxScrollArea');
 
-      lightboxIsActualSize = true;
+      lightboxMode = 'actual';
+      lightboxZoomFactor = 1;
       origLink.href = src;
       img.onload = () => {
-        applyLightboxMode();
+        updateLightboxLayout();
       };
       img.src = src;
-      applyLightboxMode();
+      updateLightboxLayout();
       scrollArea.scrollTop = 0;
       scrollArea.scrollLeft = 0;
 
@@ -478,8 +499,13 @@
     }
 
     function toggleLightboxScale() {
-      lightboxIsActualSize = !lightboxIsActualSize;
-      applyLightboxMode();
+      if (lightboxMode === 'fit') {
+        lightboxMode = 'actual';
+        lightboxZoomFactor = 1;
+      } else {
+        lightboxMode = 'fit';
+      }
+      updateLightboxLayout();
       const scrollArea = document.getElementById('lightboxScrollArea');
       scrollArea.scrollTop = 0;
       scrollArea.scrollLeft = 0;
@@ -490,8 +516,43 @@
       const img = document.getElementById('lightboxImg');
       lightbox.classList.remove('flex');
       lightbox.classList.add('hidden');
+      img.style.width = '';
       img.src = '';
     }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      const scrollArea = document.getElementById('lightboxScrollArea');
+      if (scrollArea) {
+        scrollArea.addEventListener('wheel', (e) => {
+          const lightbox = document.getElementById('imageLightbox');
+          if (!lightbox || lightbox.classList.contains('hidden')) return;
+
+          e.preventDefault();
+
+          const img = document.getElementById('lightboxImg');
+          const prevWidth = img.getBoundingClientRect().width || 1;
+
+          if (lightboxMode === 'fit') {
+            lightboxZoomFactor = 1;
+          }
+
+          const step = e.deltaY < 0 ? 0.25 : -0.25;
+          lightboxZoomFactor = Math.min(4, Math.max(0.25, Number((lightboxZoomFactor + step).toFixed(2))));
+          lightboxMode = (lightboxZoomFactor === 1) ? 'actual' : 'zoom';
+
+          updateLightboxLayout();
+
+          const nextWidth = img.getBoundingClientRect().width || 1;
+          const ratio = nextWidth / prevWidth;
+          const rect = scrollArea.getBoundingClientRect();
+          const offsetX = e.clientX - rect.left + scrollArea.scrollLeft;
+          const offsetY = e.clientY - rect.top + scrollArea.scrollTop;
+
+          scrollArea.scrollLeft = Math.max(0, offsetX * ratio - (e.clientX - rect.left));
+          scrollArea.scrollTop = Math.max(0, offsetY * ratio - (e.clientY - rect.top));
+        }, { passive: false });
+      }
+    });
 
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
@@ -521,43 +582,41 @@
       return list;
     }
 
-    function formatArticleTextForDisplay(rawText) {
+    function normalizeLineBreaksToHtml(rawText) {
       if (!rawText) return '';
       let html = String(rawText).trim();
       if (!html) return '';
 
-      if (!/<[a-z][\s\S]*>/i.test(html)) {
-        const prepared = html
-          .replace(/\r\n/g, '\n')
-          .replace(/([.!?])\s+(?=\d+\.\s+[А-ЯІЇЄҐA-Z])/g, '$1\n')
-          .replace(/([.!?])\s+(?=(?:Силова та керуюча електроніка|Живлення та зарядка|Освітлення, органи керування та комутація|Практична порада при складанні):)/gi, '$1\n')
-          .split(/\n+/)
-          .map(line => line.trim())
-          .filter(Boolean);
+      html = html
+        .replace(/\r\n/g, '\n')
+        .replace(/\r/g, '\n')
+        .replace(/<br\s*\/?>/gi, '\n')
+        .replace(/<\/(p|div|li|h[1-6]|blockquote)>/gi, '\n')
+        .replace(/<(p|div|li|h[1-6]|blockquote)(\s[^>]*)?>/gi, '');
 
-        return prepared.map(line => `<p>${line}</p>`).join('');
-      }
+      const lines = html
+        .split('\n')
+        .map(line => line.trim())
+        .filter(line => line.length > 0);
 
-      const tempDiv = document.createElement('div');
-      tempDiv.innerHTML = html;
+      if (lines.length === 0) return '';
 
-      const blocks = Array.from(tempDiv.children);
-      if (blocks.length === 1 && (blocks[0].tagName === 'P' || blocks[0].tagName === 'DIV')) {
-        const inner = blocks[0].innerHTML || '';
-        const splitInner = inner
-          .replace(/<br\s*\/?>/gi, '\n')
-          .replace(/([.!?])\s+(?=\d+\.\s+[А-ЯІЇЄҐA-Z])/g, '$1\n')
-          .replace(/([.!?])\s+(?=(?:Силова та керуюча електроніка|Живлення та зарядка|Освітлення, органи керування та комутація|Практична порада при складанні):)/gi, '$1\n')
-          .split(/\n+/)
-          .map(part => part.trim())
-          .filter(Boolean);
+      return lines.map(line => `<p>${line}</p>`).join('');
+    }
 
-        if (splitInner.length > 1) {
-          return splitInner.map(part => `<p>${part}</p>`).join('');
+    function formatArticleTextForDisplay(rawText) {
+      return normalizeLineBreaksToHtml(rawText);
+    }
+
+    function serializeEditorContent(editorEl) {
+      if (!editorEl) return '';
+      const clone = editorEl.cloneNode(true);
+      clone.querySelectorAll('p, div').forEach(block => {
+        if (block.innerHTML.trim() === '<br>' || block.innerHTML.trim() === '') {
+          block.innerHTML = '';
         }
-      }
-
-      return html;
+      });
+      return normalizeLineBreaksToHtml(clone.innerHTML);
     }
 
     const staticArticles = [
@@ -872,6 +931,7 @@
       const finalCover = coverUrl || (imagesList.length > 0 ? imagesList[0] : '');
       const youtubeUrl = document.getElementById('editYoutubeUrl').value.trim();
       const youtubeId = extractYouTubeID(youtubeUrl);
+      const formattedText = serializeEditorContent(document.getElementById('editEditor'));
 
       try {
         await db.collection('articles').doc(id).update({
@@ -882,7 +942,7 @@
           youtubeUrl: youtubeUrl,
           youtubeId: youtubeId || '',
           summary: document.getElementById('editSummary').value.trim(),
-          text: document.getElementById('editEditor').innerHTML
+          text: formattedText
         });
         closeEditModal();
       } catch (err) {

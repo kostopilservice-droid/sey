@@ -42,8 +42,22 @@
     .article-formatted-text div {
       display: block !important;
       margin-top: 0 !important;
-      margin-bottom: 0.65rem !important;
-      line-height: 1.55 !important;
+      margin-bottom: 0.28rem !important;
+      line-height: 1.42 !important;
+    }
+    .article-formatted-text p.section-heading {
+      margin-top: 0.55rem !important;
+      margin-bottom: 0.25rem !important;
+      font-weight: 700;
+      color: #0f172a;
+    }
+    .article-formatted-text p.list-item-line {
+      margin-bottom: 0.18rem !important;
+      padding-left: 0.35rem !important;
+    }
+    .article-formatted-text p:first-child,
+    .article-formatted-text div:first-child {
+      margin-top: 0 !important;
     }
     .article-formatted-text p:last-child,
     .article-formatted-text div:last-child {
@@ -52,14 +66,14 @@
     .article-formatted-text b, .article-formatted-text strong { font-weight: 700; color: #0f172a; }
     .article-formatted-text i, .article-formatted-text em { font-style: italic; }
     .article-formatted-text u { text-decoration: underline; }
-    .article-formatted-text ul { list-style-type: disc; padding-left: 1.25rem; margin-bottom: 0.65rem; }
-    .article-formatted-text ol { list-style-type: decimal; padding-left: 1.25rem; margin-bottom: 0.65rem; }
+    .article-formatted-text ul { list-style-type: disc; padding-left: 1.25rem; margin-bottom: 0.45rem; }
+    .article-formatted-text ol { list-style-type: decimal; padding-left: 1.25rem; margin-bottom: 0.45rem; }
 
     .editor-content {
       min-height: 180px;
       white-space: pre-wrap;
       word-break: break-word;
-      line-height: 1.55;
+      line-height: 1.45;
     }
 
     .lightbox-fit {
@@ -282,7 +296,7 @@
           <div id="modalThumbnails" class="flex gap-2 p-2 overflow-x-auto bg-slate-900"></div>
         </div>
 
-        <div id="modalText" class="text-xs text-slate-700 leading-relaxed space-y-2 article-formatted-text">
+        <div id="modalText" class="text-xs text-slate-700 leading-snug space-y-1 article-formatted-text">
           Текст статті...
         </div>
       </div>
@@ -593,6 +607,17 @@
       return list;
     }
 
+    function classifyLineClass(line) {
+      const trimmed = String(line || '').trim();
+      if (/^(?:Силова та керуюча електроніка|Живлення та зарядка|Освітлення, органи керування та комутація|Практична порада при складанні):?$/i.test(trimmed)) {
+        return 'section-heading';
+      }
+      if (/^\d+\.\s+/.test(trimmed)) {
+        return 'list-item-line';
+      }
+      return '';
+    }
+
     function normalizeLineBreaksToHtml(rawText) {
       if (!rawText) return '';
       let html = String(rawText).trim();
@@ -612,7 +637,10 @@
 
       if (lines.length === 0) return '';
 
-      return lines.map(line => `<p>${line}</p>`).join('');
+      return lines.map(line => {
+        const cls = classifyLineClass(line);
+        return cls ? `<p class="${cls}">${line}</p>` : `<p>${line}</p>`;
+      }).join('');
     }
 
     function formatArticleTextForDisplay(rawText) {

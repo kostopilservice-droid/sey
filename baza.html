@@ -38,7 +38,17 @@
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
     
-    .article-formatted-text p { margin-bottom: 0.65rem; }
+    .article-formatted-text p,
+    .article-formatted-text div {
+      display: block !important;
+      margin-top: 0 !important;
+      margin-bottom: 0.65rem !important;
+      line-height: 1.55 !important;
+    }
+    .article-formatted-text p:last-child,
+    .article-formatted-text div:last-child {
+      margin-bottom: 0 !important;
+    }
     .article-formatted-text b, .article-formatted-text strong { font-weight: 700; color: #0f172a; }
     .article-formatted-text i, .article-formatted-text em { font-style: italic; }
     .article-formatted-text u { text-decoration: underline; }
@@ -49,6 +59,7 @@
       min-height: 180px;
       white-space: pre-wrap;
       word-break: break-word;
+      line-height: 1.55;
     }
 
     .lightbox-fit {

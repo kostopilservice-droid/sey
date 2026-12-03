@@ -313,7 +313,7 @@
         </div>
 
         <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">Додаткові фото (декілька URL через кому або з нового рядка)</label>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Додаткові фото (декілька прямих URL через кому або з нового рядка)</label>
           <textarea id="editGalleryUrls" rows="2" placeholder="https://.../photo1.jpg, https://.../photo2.jpg" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-600"></textarea>
         </div>
 
@@ -598,7 +598,7 @@
           <article class="bg-white rounded-2xl border border-slate-200 overflow-hidden flex flex-col justify-between shadow-sm hover:shadow-md transition-shadow">
             <div>
               <div class="h-40 w-full overflow-hidden relative bg-slate-900 cursor-pointer" onclick="openModal('${art.id}')">
-                <img src="${coverImg}" alt="" class="w-full h-full object-cover">
+                <img src="${coverImg}" alt="" class="w-full h-full object-cover" onerror="this.src='https://images.unsplash.com/photo-1581092160607-ee22621dd758?auto=format&fit=crop&w=600&q=80'">
                 <span class="absolute top-3 left-3 ${badgeColor} text-[10px] font-bold px-2.5 py-0.5 rounded-full shadow">
                   ${catName}
                 </span>
@@ -839,35 +839,38 @@
       if (ytId) {
         ytIframe.src = `https://www.youtube.com/embed/${ytId}?autoplay=1`;
         ytContainer.classList.remove('hidden');
-        imgContainer.classList.add('hidden');
       } else {
         ytIframe.src = "";
         ytContainer.classList.add('hidden');
-        
-        const imagesList = art.images && art.images.length > 0 ? art.images : (art.imageUrl ? [art.imageUrl] : []);
+      }
 
-        if (imagesList.length > 0) {
-          modalImg.src = imagesList[0];
-          imgContainer.classList.remove('hidden');
-          thumbsContainer.innerHTML = '';
+      const imagesList = art.images && art.images.length > 0 ? art.images : (art.imageUrl ? [art.imageUrl] : []);
 
-          if (imagesList.length > 1) {
-            imagesList.forEach((imgUrl, idx) => {
-              const thumb = document.createElement('button');
-              thumb.className = `w-14 h-14 rounded-lg overflow-hidden border-2 flex-shrink-0 transition-all ${idx === 0 ? 'border-blue-600 opacity-100' : 'border-transparent opacity-60 hover:opacity-100'}`;
-              thumb.innerHTML = `<img src="${imgUrl}" alt="" class="w-full h-full object-cover">`;
-              thumb.onclick = () => {
-                modalImg.src = imgUrl;
-                Array.from(thumbsContainer.children).forEach((t, i) => {
-                  t.className = `w-14 h-14 rounded-lg overflow-hidden border-2 flex-shrink-0 transition-all ${i === idx ? 'border-blue-600 opacity-100' : 'border-transparent opacity-60 hover:opacity-100'}`;
-                });
-              };
-              thumbsContainer.appendChild(thumb);
-            });
-          }
-        } else {
+      if (imagesList.length > 0) {
+        modalImg.onerror = () => {
           imgContainer.classList.add('hidden');
+        };
+        modalImg.src = imagesList[0];
+        imgContainer.classList.remove('hidden');
+        thumbsContainer.innerHTML = '';
+
+        if (imagesList.length > 1) {
+          imagesList.forEach((imgUrl, idx) => {
+            const thumb = document.createElement('button');
+            thumb.type = 'button';
+            thumb.className = `w-14 h-14 rounded-lg overflow-hidden border-2 flex-shrink-0 transition-all ${idx === 0 ? 'border-blue-600 opacity-100' : 'border-transparent opacity-60 hover:opacity-100'}`;
+            thumb.innerHTML = `<img src="${imgUrl}" alt="" class="w-full h-full object-cover" onerror="this.parentElement.style.display='none'">`;
+            thumb.onclick = () => {
+              modalImg.src = imgUrl;
+              Array.from(thumbsContainer.children).forEach((t, i) => {
+                t.className = `w-14 h-14 rounded-lg overflow-hidden border-2 flex-shrink-0 transition-all ${i === idx ? 'border-blue-600 opacity-100' : 'border-transparent opacity-60 hover:opacity-100'}`;
+              });
+            };
+            thumbsContainer.appendChild(thumb);
+          });
         }
+      } else {
+        imgContainer.classList.add('hidden');
       }
 
       const modal = document.getElementById('articleModal');

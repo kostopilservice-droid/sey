@@ -38,12 +38,12 @@
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
     
-    .article-formatted-text p { margin-bottom: 0.5rem; }
-    .article-formatted-text b, .article-formatted-text strong { font-weight: 700; }
+    .article-formatted-text p { margin-bottom: 0.65rem; }
+    .article-formatted-text b, .article-formatted-text strong { font-weight: 700; color: #0f172a; }
     .article-formatted-text i, .article-formatted-text em { font-style: italic; }
     .article-formatted-text u { text-decoration: underline; }
-    .article-formatted-text ul { list-style-type: disc; padding-left: 1.25rem; margin-bottom: 0.5rem; }
-    .article-formatted-text ol { list-style-type: decimal; padding-left: 1.25rem; margin-bottom: 0.5rem; }
+    .article-formatted-text ul { list-style-type: disc; padding-left: 1.25rem; margin-bottom: 0.65rem; }
+    .article-formatted-text ol { list-style-type: decimal; padding-left: 1.25rem; margin-bottom: 0.65rem; }
 
     .editor-content {
       min-height: 180px;
@@ -386,6 +386,32 @@
 
     let isAdmin = false;
 
+    // Нормалізація та розбиття тексту на читабельні абзаци без зміни наявного HTML-форматування
+    function formatArticleTextForDisplay(rawText) {
+      if (!rawText) return '';
+      const str = String(rawText).trim();
+      if (!str) return '';
+
+      const hasBlockTags = /<(p|div|br|ul|ol|li|h[1-6]|blockquote)\b/i.test(str);
+      if (hasBlockTags) {
+        return str;
+      }
+
+      // Розбиваємо за подвійними/одинарними переносами рядків або нумерованими пунктами у злитому тексті
+      const normalizedLines = str
+        .replace(/\r\n/g, '\n')
+        .replace(/\s+(?=\d+\.\s+[А-ЯІЇЄҐA-Z])/g, '\n')
+        .split(/\n+/)
+        .map(line => line.trim())
+        .filter(Boolean);
+
+      if (normalizedLines.length > 1) {
+        return normalizedLines.map(line => `<p>${line}</p>`).join('');
+      }
+
+      return `<p>${str}</p>`;
+    }
+
     const staticArticles = [
       {
         id: 'static-1',
@@ -666,7 +692,7 @@
       document.getElementById('editImageUrl').value = art.imageUrl || '';
       document.getElementById('editYoutubeUrl').value = art.youtubeUrl || '';
       document.getElementById('editSummary').value = art.summary || '';
-      document.getElementById('editEditor').innerHTML = art.text || '';
+      document.getElementById('editEditor').innerHTML = formatArticleTextForDisplay(art.text || '');
 
       const modal = document.getElementById('editModal');
       modal.classList.remove('hidden');
@@ -716,7 +742,7 @@
       document.getElementById('modalDate').textContent = "20 жовтня, 2026 р.";
       document.getElementById('modalAuthor').textContent = "Admin Neoservice";
       document.getElementById('modalCategory').textContent = "АВТОДІАГНОСТИКА";
-      document.getElementById('modalText').innerHTML = "Детальний посібник з використання осцилографа Hantek та мультиметра для виявлення прихованих витоків струму в автомобільній проводці. Покрокова інструкція діагностики запобіжників та блоків управління.";
+      document.getElementById('modalText').innerHTML = formatArticleTextForDisplay("Детальний посібник з використання осцилографа Hantek та мультиметра для виявлення прихованих витоків струму в автомобільній проводці. Покрокова інструкція діагностики запобіжників та блоків управління.");
       
       document.getElementById('modalEditBtn').classList.add('hidden');
       document.getElementById('modalDeleteBtn').classList.add('hidden');
@@ -742,7 +768,7 @@
       document.getElementById('modalDate').textContent = art.date || 'Нещодавно';
       document.getElementById('modalAuthor').textContent = art.author || 'Admin';
       document.getElementById('modalCategory').textContent = (art.category || '').toUpperCase();
-      document.getElementById('modalText').innerHTML = art.text ? art.text : art.summary;
+      document.getElementById('modalText').innerHTML = formatArticleTextForDisplay(art.text ? art.text : art.summary);
 
       const editBtn = document.getElementById('modalEditBtn');
       const deleteBtn = document.getElementById('modalDeleteBtn');

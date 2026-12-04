@@ -7,12 +7,12 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link id="canonicalLink" rel="canonical" href="https://neoservice.ks.ua/news.html">
-    <title id="pageTitle">Публікація — Міський портал | Neoservice.ks.ua</title>
-    <meta id="metaDescription" name="description" content="Детальна публікація порталу Neoservice.ks.ua: повний текст матеріалу, фотогалерея, розкадровка сцен та навігація по громаді.">
+    <title id="pageTitle">Публікація — Neoservice.ks.ua</title>
+    <meta id="metaDescription" name="description" content="Публікація на порталі Neoservice.ks.ua: текст матеріалу, фото, відео та корисна інформація.">
 
     <!-- OpenGraph / Discover Meta -->
-    <meta id="ogTitle" property="og:title" content="Публікація — Міський портал | Neoservice.ks.ua">
-    <meta id="ogDescription" property="og:description" content="Детальна публікація порталу Neoservice.ks.ua.">
+    <meta id="ogTitle" property="og:title" content="Публікація — Neoservice.ks.ua">
+    <meta id="ogDescription" property="og:description" content="Публікація на порталі Neoservice.ks.ua.">
     <meta id="ogType" property="og:type" content="article">
     <meta id="ogImage" property="og:image" content="https://images.unsplash.com/photo-1585829365295-ab7cd400c167?w=1200">
 
@@ -83,7 +83,7 @@
         }
 
         .rich-news-content {
-            font-size: 0.975rem;
+            font-size: 1rem;
             line-height: 1.75;
             color: #1e293b;
         }
@@ -91,7 +91,7 @@
             margin: 0.65rem 0;
         }
         .rich-news-content h3 {
-            font-size: 1.25rem;
+            font-size: 1.2rem;
             font-weight: 700;
             color: #0f172a;
             margin: 1rem 0 0.4rem;
@@ -148,16 +148,16 @@
 
     <!-- ВЕРХНЯ НАВІГАЦІЯ -->
     <header class="bg-slate-50 border-b border-slate-300 shadow-[0_4px_14px_-4px_rgba(71,85,105,0.14)] sticky top-0 z-40">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="flex flex-wrap items-center justify-between min-h-14 py-2 gap-3">
-                <div class="flex items-center gap-3 sm:gap-4">
-                    <a href="index.html" class="flex items-center gap-2.5 group">
+                <div class="flex items-center gap-3">
+                    <a href="index.html" class="flex items-center gap-2.5">
                         <div class="w-8 h-8 rounded-lg bg-slate-600 text-white flex items-center justify-center font-extrabold text-sm shadow-xs">
                             NS
                         </div>
                         <div>
                             <div class="font-extrabold text-sm tracking-tight text-slate-800 uppercase">NEOSERVICE<span class="text-slate-500">.KS.UA</span></div>
-                            <div class="text-[10px] text-slate-500 font-medium">Сторінка публікації</div>
+                            <div class="text-[10px] text-slate-500 font-medium">Публікація</div>
                         </div>
                     </a>
 
@@ -174,7 +174,7 @@
                     <button id="headerAuthActionBtn" type="button" onclick="handleHeaderAuthAction()" class="px-2.5 py-1 rounded-md bg-slate-200/80 hover:bg-slate-300/80 border border-slate-300 text-slate-800 text-[11px] font-bold cursor-pointer">
                         Увійти
                     </button>
-                    <a href="gnews.html" class="px-2.5 py-1.5 rounded-lg hover:bg-slate-200/70 text-slate-700 transition-colors">Усі публікації</a>
+                    <a href="gnews.html" class="px-2.5 py-1.5 rounded-lg hover:bg-slate-200/70 text-slate-700 transition-colors">Новини</a>
                     <a href="index.html" class="px-2.5 py-1.5 rounded-lg hover:bg-slate-200/70 text-slate-700 transition-colors">Головна</a>
                     <a href="service.html" class="px-2.5 py-1.5 rounded-lg hover:bg-slate-200/70 text-slate-700 transition-colors hidden sm:inline-block">Сервіс</a>
                 </div>
@@ -183,18 +183,18 @@
             <!-- Хлібні крихти -->
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 py-2 border-t border-slate-200 text-xs">
                 <nav aria-label="Breadcrumb" class="flex items-center flex-wrap gap-1.5 text-slate-500 font-medium">
-                    <a href="index.html" class="hover:text-slate-800">Портал</a>
+                    <a href="index.html" class="hover:text-slate-800">Головна</a>
                     <span>/</span>
-                    <a href="gnews.html" class="hover:text-slate-800">Публікації</a>
+                    <a href="gnews.html" class="hover:text-slate-800">Новини</a>
                     <span>/</span>
                     <a id="breadcrumbCityLink" href="city.html" class="hover:text-slate-800 font-semibold text-slate-700">Місто</a>
                     <span>/</span>
-                    <span id="breadcrumbArticleTitle" class="text-slate-600 truncate max-w-[220px] sm:max-w-md">Матеріал</span>
+                    <span id="breadcrumbArticleTitle" class="text-slate-600 truncate max-w-[200px] sm:max-w-sm">Матеріал</span>
                 </nav>
 
                 <div class="flex items-center gap-2">
                     <a id="returnToFeedBtn" href="gnews.html" class="btn-slate-secondary px-3 py-1 rounded-lg text-[11px] flex items-center gap-1.5">
-                        <i class="fa-solid fa-arrow-left"></i> До стрічки публікацій
+                        <i class="fa-solid fa-arrow-left"></i> До стрічки
                     </a>
                 </div>
             </div>
@@ -202,17 +202,17 @@
     </header>
 
     <!-- ОСНОВНИЙ КОНТЕЙНЕР -->
-    <main class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex-grow w-full space-y-6">
+    <main class="max-w-4xl mx-auto px-4 sm:px-6 py-6 flex-grow w-full space-y-6">
 
         <!-- СТАН ЗАВАНТАЖЕННЯ АБО ПОМИЛКИ -->
         <div id="articleStatusBox" class="dossier-panel p-8 text-center space-y-3">
             <div class="text-sm font-bold text-slate-700">Завантаження матеріалу...</div>
-            <p class="text-xs text-slate-500">Отримуємо дані публікації з бази порталу.</p>
+            <p class="text-xs text-slate-500">Отримуємо дані публікації.</p>
         </div>
 
         <!-- ПОВНИЙ МАТЕРІАЛ -->
-        <article id="articleContentPanel" class="dossier-panel p-5 sm:p-8 space-y-6 hidden">
-            <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-4">
+        <article id="articleContentPanel" class="dossier-panel p-5 sm:p-7 space-y-5 hidden">
+            <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-3.5">
                 <div class="flex flex-wrap items-center gap-2">
                     <span id="articleChannelBadge" class="px-2.5 py-0.5 rounded bg-slate-600 text-white text-[10px] font-bold uppercase tracking-wider shadow-2xs">Публікація</span>
                     <span id="articleCityBadge" class="px-2.5 py-0.5 rounded bg-slate-200/80 border border-slate-300 text-slate-700 text-[11px] font-bold">Місто</span>
@@ -220,40 +220,38 @@
                 </div>
 
                 <div id="articleOwnerActions" class="hidden items-center gap-2">
-                    <button type="button" onclick="openEditArticleModal()" class="btn-slate-secondary px-3 py-1.5 rounded-lg text-xs flex items-center gap-1.5 cursor-pointer">
+                    <button type="button" onclick="openEditArticleModal()" class="btn-slate-secondary px-3 py-1 rounded-lg text-xs flex items-center gap-1.5 cursor-pointer">
                         <i class="fa-solid fa-pen-to-square"></i> Редагувати
                     </button>
-                    <button type="button" onclick="deleteCurrentArticle()" class="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer">
+                    <button type="button" onclick="deleteCurrentArticle()" class="px-3 py-1 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer">
                         <i class="fa-solid fa-trash"></i> Видалити
                     </button>
                 </div>
             </div>
 
-            <div class="space-y-3">
-                <h1 id="articleTitle" class="font-editorial text-2xl sm:text-4xl font-bold text-slate-900 leading-tight"></h1>
+            <div class="space-y-2.5">
+                <h1 id="articleTitle" class="font-editorial text-2xl sm:text-3xl font-bold text-slate-900 leading-snug"></h1>
                 <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 font-medium">
-                    <div class="flex items-center gap-3">
+                    <div class="flex items-center gap-2.5">
                         <span><i class="fa-regular fa-user mr-1"></i><strong id="articleAuthor">Редакція</strong></span>
                         <span>•</span>
                         <span><i class="fa-regular fa-clock mr-1"></i><span id="articleDate"></span></span>
                     </div>
-                    <div class="flex items-center gap-2">
-                        <button type="button" onclick="copyArticleLink()" class="btn-slate-secondary px-3 py-1 rounded-lg text-[11px] flex items-center gap-1 cursor-pointer">
-                            <i class="fa-solid fa-link"></i> Копіювати посилання
-                        </button>
-                    </div>
+                    <button type="button" onclick="copyArticleLink()" class="btn-slate-secondary px-2.5 py-1 rounded-lg text-[11px] flex items-center gap-1 cursor-pointer">
+                        <i class="fa-solid fa-link"></i> Посилання
+                    </button>
                 </div>
             </div>
 
-            <!-- Галерея фото -->
-            <div id="articleGalleryBox" class="space-y-2.5">
-                <div class="relative w-full h-64 sm:h-96 rounded-xl overflow-hidden border border-slate-300 bg-slate-200 shadow-xs">
+            <!-- Акуратна галерея фото -->
+            <div id="articleGalleryBox" class="space-y-2">
+                <div class="relative w-full max-w-2xl mx-auto h-52 sm:h-64 rounded-xl overflow-hidden border border-slate-300 bg-slate-200 shadow-xs">
                     <img id="articleMainPhoto" src="" alt="Фото матеріалу" class="w-full h-full object-cover">
-                    <button id="prevPhotoBtn" type="button" onclick="prevArticlePhoto()" class="hidden absolute left-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-white/90 border border-slate-300 text-slate-800 font-bold text-xs cursor-pointer shadow-xs">◄</button>
-                    <button id="nextPhotoBtn" type="button" onclick="nextArticlePhoto()" class="hidden absolute right-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-white/90 border border-slate-300 text-slate-800 font-bold text-xs cursor-pointer shadow-xs">►</button>
-                    <div id="photoCounterBadge" class="hidden absolute bottom-3 right-3 px-2.5 py-1 bg-slate-800/80 text-white rounded-md text-[11px] font-bold"></div>
+                    <button id="prevPhotoBtn" type="button" onclick="prevArticlePhoto()" class="hidden absolute left-2.5 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-white/90 border border-slate-300 text-slate-800 font-bold text-xs cursor-pointer shadow-xs">◄</button>
+                    <button id="nextPhotoBtn" type="button" onclick="nextArticlePhoto()" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-white/90 border border-slate-300 text-slate-800 font-bold text-xs cursor-pointer shadow-xs">►</button>
+                    <div id="photoCounterBadge" class="hidden absolute bottom-2.5 right-2.5 px-2 py-0.5 bg-slate-800/80 text-white rounded text-[11px] font-bold"></div>
                 </div>
-                <div id="articleThumbsBox" class="flex items-center gap-2 overflow-x-auto pb-1"></div>
+                <div id="articleThumbsBox" class="flex items-center justify-center gap-2 overflow-x-auto pb-1"></div>
             </div>
 
             <!-- Текст статті -->
@@ -263,41 +261,41 @@
             <div id="articleExtraMediaGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4 hidden">
                 <div id="articleYoutubeBox" class="hidden p-3 bg-white rounded-xl border border-slate-300 shadow-2xs space-y-2">
                     <div class="text-xs font-extrabold uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
-                        <i class="fa-brands fa-youtube text-rose-600"></i> Відеоматеріал
+                        <i class="fa-brands fa-youtube text-rose-600"></i> Відео
                     </div>
                     <div id="articleYoutubeFrame" class="w-full aspect-video rounded-lg overflow-hidden border border-slate-200 bg-slate-100"></div>
                 </div>
 
                 <div id="articlePanoramaBox" class="hidden p-3 bg-white rounded-xl border border-slate-300 shadow-2xs space-y-2">
                     <div class="text-xs font-extrabold uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
-                        <i class="fa-solid fa-vr-cardboard text-slate-600"></i> 3D Панорама / Тур
+                        <i class="fa-solid fa-vr-cardboard text-slate-600"></i> 3D Панорама
                     </div>
-                    <div id="articlePanoramaFrame" class="w-full h-56 rounded-lg overflow-hidden border border-slate-200 bg-slate-100"></div>
+                    <div id="articlePanoramaFrame" class="w-full h-52 rounded-lg overflow-hidden border border-slate-200 bg-slate-100"></div>
                 </div>
             </div>
 
             <!-- Партнерський блок -->
-            <div id="articlePartnerBox" class="hidden p-4 bg-slate-100 rounded-xl border border-slate-300 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div id="articlePartnerBox" class="hidden p-4 bg-slate-100 rounded-xl border border-slate-300 flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div class="text-xs text-slate-700">
                     <span class="px-2 py-0.5 rounded bg-slate-200 border border-slate-300 text-[10px] font-extrabold uppercase mr-2">Партнер</span>
                     <span id="articleAdText" class="font-semibold"></span>
                 </div>
                 <a id="articleAdLink" href="#" target="_blank" rel="noopener noreferrer" class="btn-slate-secondary px-4 py-1.5 rounded-lg text-xs whitespace-nowrap text-center">
-                    Перейти до партнера ➔
+                    Перейти ➔
                 </a>
             </div>
         </article>
 
-        <!-- РОЗКАДРОВКА СЦЕН ТА ЕКСПОРТ СЦЕНАРІЮ / СУБТИТРІВ (.SRT) -->
+        <!-- РОБОЧИЙ БЛОК СЦЕН / СУБТИТРІВ (ВИДИМИЙ ЛИШЕ АВТОРУ / АДМІНУ) -->
         <section id="storyScenesSection" class="dossier-panel p-5 sm:p-6 space-y-4 hidden">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-200 pb-3">
                 <div>
-                    <div class="text-[10px] font-extrabold uppercase tracking-wider text-slate-500">Монтаж та озвучка</div>
-                    <h2 class="font-editorial text-2xl font-bold text-slate-800">Сцени сюжету та сценарій</h2>
+                    <div class="text-[10px] font-extrabold uppercase tracking-wider text-slate-500">Інструменти автора</div>
+                    <h2 class="font-editorial text-xl font-bold text-slate-800">Сцени та субтитри</h2>
                 </div>
                 <div class="flex items-center flex-wrap gap-2">
                     <button type="button" onclick="copyStoryScript()" class="btn-slate-secondary px-3 py-1.5 rounded-lg text-xs flex items-center gap-1.5 cursor-pointer">
-                        <i class="fa-regular fa-copy"></i> Копіювати сценарій
+                        <i class="fa-regular fa-copy"></i> Копіювати текст
                     </button>
                     <button type="button" onclick="downloadStorySrt()" class="btn-slate-primary px-3.5 py-1.5 rounded-lg text-xs flex items-center gap-1.5 cursor-pointer">
                         <i class="fa-solid fa-closed-captioning"></i> Завантажити .SRT
@@ -305,16 +303,16 @@
                 </div>
             </div>
 
-            <div id="storyScenesGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+            <div id="storyScenesGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5"></div>
         </section>
 
         <!-- ЗВОРОТНА НАВІГАЦІЯ -->
-        <section class="dossier-panel p-4 sm:p-5 flex flex-col sm:flex-row items-center justify-between gap-3">
+        <section class="dossier-panel p-4 flex flex-col sm:flex-row items-center justify-between gap-3">
             <a id="bottomBackCityBtn" href="city.html" class="btn-slate-secondary px-4 py-2 rounded-lg text-xs w-full sm:w-auto text-center flex items-center justify-center gap-2">
-                <i class="fa-solid fa-city"></i> <span id="bottomBackCityLabel">Повернутися до порталу міста</span>
+                <i class="fa-solid fa-city"></i> <span id="bottomBackCityLabel">До порталу міста</span>
             </a>
             <a href="gnews.html" class="btn-slate-primary px-4 py-2 rounded-lg text-xs w-full sm:w-auto text-center flex items-center justify-center gap-2">
-                <i class="fa-solid fa-layer-group"></i> Усі публікації стрічки
+                <i class="fa-solid fa-newspaper"></i> Усі новини
             </a>
         </section>
 
@@ -324,7 +322,7 @@
     <div id="quickLoginModal" class="fixed inset-0 bg-slate-600/50 backdrop-blur-xs hidden items-center justify-center p-4 z-50">
         <div class="bg-slate-50 border border-slate-300 rounded-2xl p-6 max-w-md w-full shadow-[0_20px_45px_-12px_rgba(71,85,105,0.3)] space-y-4">
             <div class="flex items-center justify-between border-b border-slate-200 pb-3">
-                <h3 class="text-base font-bold text-slate-800">Вхід у редакторський акаунт</h3>
+                <h3 class="text-base font-bold text-slate-800">Вхід в акаунт</h3>
                 <button type="button" onclick="closeQuickLoginModal()" class="text-slate-400 hover:text-slate-800 font-bold cursor-pointer">✕</button>
             </div>
             <form onsubmit="submitQuickLogin(event)" class="space-y-3">
@@ -355,17 +353,20 @@
             <form onsubmit="saveEditedArticle(event)" class="space-y-3">
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
-                        <label class="block text-xs font-bold text-slate-700 mb-1">Потік публікації</label>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Розділ</label>
                         <select id="editNewsChannel" class="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-lg text-slate-800 font-semibold shadow-2xs">
-                            <option value="city_news">Новини міста</option>
-                            <option value="google_news">Google Новини</option>
+                            <option value="city_news">Публікації міста</option>
+                            <option value="google_news">Головні новини</option>
                         </select>
                     </div>
                     <div>
                         <label class="block text-xs font-bold text-slate-700 mb-1">Рубрика</label>
                         <select id="editNewsRubric" class="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-lg text-slate-800 font-semibold shadow-2xs">
+                            <option value="Події та Україна">Події та Україна</option>
+                            <option value="Авто та транспорт">Авто та транспорт</option>
+                            <option value="Технології та зв'язок">Технології та зв'язок</option>
+                            <option value="Економіка та сервіси">Економіка та сервіси</option>
                             <option value="Інфраструктура та комуналка">Інфраструктура та комуналка</option>
-                            <option value="Авто та дороги">Авто та дороги</option>
                             <option value="Громада та суспільство">Громада та суспільство</option>
                             <option value="Бізнес та сервіси">Бізнес та сервіси</option>
                         </select>
@@ -422,7 +423,7 @@
 
     <!-- FOOTER -->
     <footer class="bg-slate-50 border-t border-slate-300 shadow-[0_-4px_12px_-4px_rgba(71,85,105,0.1)] text-slate-600 text-xs py-4 text-center">
-        <p>© 2026 Neoservice.ks.ua — Портал громади та міський довідник.</p>
+        <p>© 2026 Neoservice.ks.ua — Новини, огляди та міський портал.</p>
     </footer>
 
     <script>
@@ -470,7 +471,7 @@
             }
             if (bottomBtn) bottomBtn.href = cityHref;
             if (topText && cityLabelText) topText.textContent = `Портал: ${cityLabelText}`;
-            if (bottomLabel && cityLabelText) bottomLabel.textContent = `Повернутися до порталу: ${cityLabelText}`;
+            if (bottomLabel && cityLabelText) bottomLabel.textContent = `До порталу: ${cityLabelText}`;
         }
 
         auth.onAuthStateChanged((user) => {
@@ -489,7 +490,7 @@
             if (actionBtn) {
                 actionBtn.textContent = user ? "Вийти" : "Увійти";
             }
-            updateOwnerActionButtons();
+            updateOwnerVisibility();
         });
 
         function openQuickLoginModal() {
@@ -537,11 +538,17 @@
             return !!(authorEmail && currentUser.email.toLowerCase() === authorEmail.toLowerCase());
         }
 
-        function updateOwnerActionButtons() {
+        function updateOwnerVisibility() {
+            const allowed = canEditCurrentArticle();
             const box = document.getElementById('articleOwnerActions');
-            if (!box) return;
-            box.classList.toggle('hidden', !canEditCurrentArticle());
-            box.classList.toggle('flex', canEditCurrentArticle());
+            if (box) {
+                box.classList.toggle('hidden', !allowed);
+                box.classList.toggle('flex', allowed);
+            }
+            const scenesSection = document.getElementById('storyScenesSection');
+            if (scenesSection) {
+                scenesSection.classList.toggle('hidden', !allowed || !currentScenes.length);
+            }
         }
 
         function stripHtmlTags(htmlStr) {
@@ -632,7 +639,7 @@
 
         function updateArticleSeo(item, plainText, coverPhoto) {
             const title = `${item.title || 'Публікація'} | Neoservice.ks.ua`;
-            const desc = (plainText || '').slice(0, 160).trim() || 'Матеріал порталу Neoservice.ks.ua';
+            const desc = (plainText || '').slice(0, 160).trim() || 'Публікація на Neoservice.ks.ua';
             const canonicalUrl = window.location.href;
 
             document.title = title;
@@ -716,35 +723,30 @@
         }
 
         function renderStoryScenes(scenes) {
-            const section = document.getElementById('storyScenesSection');
             const grid = document.getElementById('storyScenesGrid');
             currentScenes = Array.isArray(scenes) ? scenes : [];
-            if (!currentScenes.length) {
-                section.classList.add('hidden');
-                return;
-            }
-            section.classList.remove('hidden');
             grid.innerHTML = '';
             currentScenes.forEach((sc, i) => {
                 const card = document.createElement('div');
                 card.className = 'dossier-card overflow-hidden flex flex-col justify-between';
                 card.innerHTML = `
                     <div>
-                        <div class="w-full h-36 bg-slate-200 border-b border-slate-200 overflow-hidden">
+                        <div class="w-full h-28 bg-slate-200 border-b border-slate-200 overflow-hidden">
                             <img src="${escapeAttr(sc.photo || currentArticlePhotos[0] || '')}" alt="${escapeAttr(sc.title || `Сцена ${i + 1}`)}" class="w-full h-full object-cover">
                         </div>
-                        <div class="p-3.5 space-y-1.5">
-                            <div class="flex items-center justify-between text-[11px] font-bold text-slate-500">
+                        <div class="p-3 space-y-1">
+                            <div class="flex items-center justify-between text-[10px] font-bold text-slate-500">
                                 <span>КАДР ${i + 1}</span>
                                 <span>~${sc.duration || 6} сек</span>
                             </div>
                             <h3 class="text-xs font-extrabold text-slate-800">${sc.title || `Сцена ${i + 1}`}</h3>
-                            <p class="text-xs text-slate-600 leading-relaxed">${sc.narration || ''}</p>
+                            <p class="text-[11px] text-slate-600 leading-relaxed">${sc.narration || ''}</p>
                         </div>
                     </div>
                 `;
                 grid.appendChild(card);
             });
+            updateOwnerVisibility();
         }
 
         function formatSrtTime(totalSeconds) {
@@ -780,7 +782,7 @@
             if (!currentScenes.length) return;
             const text = currentScenes.map((sc, i) => `[Кадр ${i + 1} • ${sc.title || ''}]\n${sc.narration || ''}`).join('\n\n');
             navigator.clipboard?.writeText(text).then(() => {
-                alert("Сценарій скопійовано у буфер обміну.");
+                alert("Текст сценарію скопійовано.");
             }).catch(() => {
                 alert("Не вдалося скопіювати автоматично.");
             });
@@ -788,7 +790,7 @@
 
         function copyArticleLink() {
             navigator.clipboard?.writeText(window.location.href).then(() => {
-                alert("Посилання на матеріал скопійовано.");
+                alert("Посилання скопійовано.");
             }).catch(() => {});
         }
 
@@ -797,13 +799,19 @@
             const statusBox = document.getElementById('articleStatusBox');
             const panel = document.getElementById('articleContentPanel');
 
-            const cityLabel = item.cityName && item.cityName !== 'Усі міста' ? item.cityName : 'Загальне';
-            syncCityLinks(cityLabel === 'Загальне' ? '' : cityLabel);
+            const cityLabel = item.cityName && item.cityName !== 'Усі міста' ? item.cityName : '';
+            syncCityLinks(cityLabel);
 
-            const channelName = (item.collectionName || item.channel) === 'google_news' ? 'Google Новини' : 'Новини міста';
+            const channelName = (item.collectionName || item.channel) === 'google_news' ? 'Головні новини' : 'Огляд міста';
             document.getElementById('articleChannelBadge').textContent = channelName;
-            document.getElementById('articleCityBadge').textContent = cityLabel;
-            document.getElementById('articleRubricBadge').textContent = item.rubric || 'Громада та суспільство';
+            const cityBadge = document.getElementById('articleCityBadge');
+            if (cityLabel) {
+                cityBadge.textContent = cityLabel;
+                cityBadge.classList.remove('hidden');
+            } else {
+                cityBadge.classList.add('hidden');
+            }
+            document.getElementById('articleRubricBadge').textContent = item.rubric || 'Події та Україна';
             document.getElementById('articleTitle').textContent = item.title || 'Без заголовка';
             document.getElementById('breadcrumbArticleTitle').textContent = item.title || 'Матеріал';
 
@@ -860,7 +868,7 @@
 
             renderStoryScenes(buildScenesFallback(item, plainText, currentArticlePhotos));
             updateArticleSeo(item, plainText, currentArticlePhotos[0] || 'https://images.unsplash.com/photo-1585829365295-ab7cd400c167?w=1200');
-            updateOwnerActionButtons();
+            updateOwnerVisibility();
 
             statusBox.classList.add('hidden');
             panel.classList.remove('hidden');
@@ -875,7 +883,7 @@
                 <div class="text-base font-bold text-slate-800">${escapeAttr(message || 'Матеріал не знайдено')}</div>
                 <p class="text-xs text-slate-500">Можливо, публікацію було видалено або переміщено.</p>
                 <div class="pt-2 flex justify-center gap-2">
-                    <a href="gnews.html" class="btn-slate-primary px-4 py-2 rounded-lg text-xs">До стрічки публікацій</a>
+                    <a href="gnews.html" class="btn-slate-primary px-4 py-2 rounded-lg text-xs">До стрічки новин</a>
                     <a href="city.html" class="btn-slate-secondary px-4 py-2 rounded-lg text-xs">До порталу міста</a>
                 </div>
             `;
@@ -959,7 +967,7 @@
                 ? 'google_news'
                 : 'city_news';
             document.getElementById('editNewsChannel').value = channelVal;
-            document.getElementById('editNewsRubric').value = currentArticle.rubric || 'Громада та суспільство';
+            document.getElementById('editNewsRubric').value = currentArticle.rubric || 'Події та Україна';
             document.getElementById('editNewsTitle').value = currentArticle.title || '';
             document.getElementById('editNewsPhotos').value = Array.isArray(currentArticle.photos) ? currentArticle.photos.join(', ') : '';
             document.getElementById('editNewsYoutube').value = currentArticle.youtube || currentArticle.video || '';

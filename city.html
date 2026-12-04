@@ -242,9 +242,13 @@
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
                 <div class="lg:col-span-7 space-y-4">
                     <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-3">
-                        <div class="flex items-center gap-2">
+                        <div class="flex items-center flex-wrap gap-2">
                             <span id="cityRegion" class="px-2.5 py-0.5 rounded bg-slate-200/80 border border-slate-300 text-slate-700 text-[11px] font-bold uppercase tracking-wide">Завантаження...</span>
                             <span class="px-2.5 py-0.5 rounded bg-slate-200/80 border border-slate-300 text-slate-700 text-[11px] font-semibold">Профіль громади</span>
+                            <span id="cityWeatherBadge" class="px-2.5 py-0.5 rounded bg-white border border-slate-300 text-slate-700 text-[11px] font-bold shadow-2xs flex items-center gap-1.5">
+                                <i class="fa-solid fa-cloud-sun text-slate-500"></i>
+                                <span>Погода завантажується...</span>
+                            </span>
                         </div>
                         <span id="cityLastSync" class="text-[11px] text-slate-500 font-medium">Оновлено: сьогодні</span>
                     </div>
@@ -259,6 +263,25 @@
                     <div class="overflow-x-auto border border-slate-300 rounded-xl shadow-2xs">
                         <table class="w-full text-left text-xs border-collapse">
                             <tbody class="divide-y divide-slate-200 bg-white">
+                                <tr>
+                                    <th class="py-2 px-3 font-semibold text-slate-600 w-40 bg-slate-100">Погода зараз</th>
+                                    <td class="py-2 px-3 text-slate-700">
+                                        <div class="flex flex-wrap items-center justify-between gap-2">
+                                            <div class="flex items-center gap-2.5">
+                                                <span id="weatherIconBox" class="text-base text-slate-600"><i class="fa-solid fa-cloud-sun"></i></span>
+                                                <strong id="weatherTempMain" class="text-sm font-extrabold text-slate-800">—°C</strong>
+                                                <span id="weatherConditionText" class="font-semibold text-slate-700">Завантаження...</span>
+                                                <span id="weatherMetaDetails" class="text-[11px] text-slate-500"></span>
+                                            </div>
+                                            <div class="flex items-center gap-2">
+                                                <span id="weatherSourceNote" class="text-[10px] text-slate-400">Open-Meteo</span>
+                                                <button type="button" onclick="refreshCityWeather(true)" class="px-2 py-0.5 rounded bg-slate-100 hover:bg-slate-200 border border-slate-300 text-[10px] font-bold text-slate-700 cursor-pointer" title="Оновити погоду">
+                                                    <i class="fa-solid fa-rotate-right"></i>
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </td>
+                                </tr>
                                 <tr>
                                     <th class="py-2 px-3 font-semibold text-slate-600 w-40 bg-slate-100">Поштові індекси</th>
                                     <td id="cityIndexes" class="py-2 px-3 font-bold text-slate-800">Центральні відділення громади</td>
@@ -384,7 +407,7 @@
                         Усі Google Новини
                     </button>
                     <a href="gnews.html" class="btn-slate-secondary px-3 py-1.5 rounded-lg text-xs flex items-center gap-1" title="Перейти до загальної стрічки публікацій">
-    <i class="fa-solid fa-layer-group"></i> Усі публікації
+                        <i class="fa-solid fa-layer-group"></i> Усі публікації
                     </a>
                     <button id="addGoogleNewsBtn" onclick="openAddNewsModal('google_news')" style="display: none;" class="btn-slate-primary px-3.5 py-1.5 rounded-lg text-xs flex items-center gap-1.5 cursor-pointer">
                         <i class="fa-solid fa-plus"></i> Додати у Google Новини
@@ -876,8 +899,64 @@
             crimea: { name: "АР Крим", mainCity: "Сімферополь", cities: { simferopol: "Сімферополь", sevastopol: "Севастополь", kerch: "Керч", yevpatoria: "Євпаторія", yalta: "Ялта", feodosia: "Феодосія", dzhankoy: "Джанкой", alushta: "Алушта", bakhchysarai: "Бахчисарай", krasnoperekopsk: "Яни Капу", saky: "Саки", armiansk: "Армянськ" } }
         };
 
+        const REGION_FALLBACK_COORDS = {
+            volyn: { lat: 50.7472, lon: 25.3254 },
+            rivne: { lat: 50.6199, lon: 26.2516 },
+            zhytomyr: { lat: 50.2547, lon: 28.6587 },
+            kyiv: { lat: 50.4501, lon: 30.5234 },
+            chernihiv: { lat: 51.4982, lon: 31.2893 },
+            sumy: { lat: 50.9077, lon: 34.7981 },
+            lviv: { lat: 49.8397, lon: 24.0297 },
+            ternopil: { lat: 49.5535, lon: 25.5948 },
+            khmelnytskyi: { lat: 49.4230, lon: 26.9871 },
+            vinnytsia: { lat: 49.2331, lon: 28.4682 },
+            cherkasy: { lat: 49.4444, lon: 32.0598 },
+            poltava: { lat: 49.5883, lon: 34.5514 },
+            kharkiv: { lat: 49.9935, lon: 36.2304 },
+            uzhhorod: { lat: 48.6208, lon: 22.2879 },
+            frankivsk: { lat: 48.9226, lon: 24.7111 },
+            chernivtsi: { lat: 48.2921, lon: 25.9358 },
+            kropyvnytskyi: { lat: 48.5079, lon: 32.2623 },
+            dnipro: { lat: 48.4647, lon: 35.0462 },
+            lugansk: { lat: 48.5740, lon: 39.3078 },
+            donetsk: { lat: 48.0159, lon: 37.8028 },
+            odesa: { lat: 46.4825, lon: 30.7233 },
+            mykolaiv: { lat: 46.9750, lon: 31.9946 },
+            kherson: { lat: 46.6354, lon: 32.6169 },
+            zaporizhzhia: { lat: 47.8388, lon: 35.1396 },
+            crimea: { lat: 44.9521, lon: 34.1024 }
+        };
+
+        const WEATHER_CODE_MAP = {
+            0: { text: "Ясно", icon: "fa-sun" },
+            1: { text: "Переважно ясно", icon: "fa-cloud-sun" },
+            2: { text: "Мінлива хмарність", icon: "fa-cloud-sun" },
+            3: { text: "Похмуро", icon: "fa-cloud" },
+            45: { text: "Туман", icon: "fa-smog" },
+            48: { text: "Паморозь / туман", icon: "fa-smog" },
+            51: { text: "Легка мряка", icon: "fa-cloud-rain" },
+            53: { text: "Мряка", icon: "fa-cloud-rain" },
+            55: { text: "Густа мряка", icon: "fa-cloud-showers-heavy" },
+            61: { text: "Невеликий дощ", icon: "fa-cloud-rain" },
+            63: { text: "Дощ", icon: "fa-cloud-showers-heavy" },
+            65: { text: "Сильний дощ", icon: "fa-cloud-showers-heavy" },
+            71: { text: "Невеликий сніг", icon: "fa-snowflake" },
+            73: { text: "Сніг", icon: "fa-snowflake" },
+            75: { text: "Сильний сніг", icon: "fa-snowflake" },
+            77: { text: "Снігова крупа", icon: "fa-snowflake" },
+            80: { text: "Короткочасний дощ", icon: "fa-cloud-rain" },
+            81: { text: "Злива", icon: "fa-cloud-showers-heavy" },
+            82: { text: "Сильна злива", icon: "fa-cloud-showers-heavy" },
+            85: { text: "Снігопад", icon: "fa-snowflake" },
+            86: { text: "Сильний снігопад", icon: "fa-snowflake" },
+            95: { text: "Гроза", icon: "fa-bolt" },
+            96: { text: "Гроза з градом", icon: "fa-bolt" },
+            99: { text: "Сильна гроза з градом", icon: "fa-bolt" }
+        };
+
         let currentRegionKey = 'rivne';
         let currentCityKey = 'kostopil';
+        let lastWeatherCityKey = '';
         let currentBusinessPage = 1;
         let currentNewsPage = 1;
         let selectedNewsRubric = 'all';
@@ -953,6 +1032,155 @@
                 .replace(/"/g, '&quot;')
                 .replace(/</g, '&lt;')
                 .replace(/>/g, '&gt;');
+        }
+
+        // =========================================================
+        // ПОГОДА ДЛЯ МІСТА (OPEN-METEO)
+        // =========================================================
+        function formatSignedTemp(val) {
+            if (typeof val !== 'number' || Number.isNaN(val)) return '—°C';
+            const rounded = Math.round(val);
+            return `${rounded > 0 ? '+' : ''}${rounded}°C`;
+        }
+
+        function renderWeatherUI(payload, isApprox = false) {
+            const badge = document.getElementById('cityWeatherBadge');
+            const tempMain = document.getElementById('weatherTempMain');
+            const condText = document.getElementById('weatherConditionText');
+            const details = document.getElementById('weatherMetaDetails');
+            const iconBox = document.getElementById('weatherIconBox');
+            const sourceNote = document.getElementById('weatherSourceNote');
+
+            if (!payload) {
+                if (badge) badge.innerHTML = `<i class="fa-solid fa-cloud text-slate-400"></i><span>Погода недоступна</span>`;
+                if (tempMain) tempMain.textContent = '—°C';
+                if (condText) condText.textContent = 'Дані тимчасово недоступні';
+                if (details) details.textContent = 'Спробуйте оновити пізніше';
+                return;
+            }
+
+            const codeInfo = WEATHER_CODE_MAP[payload.weatherCode] || { text: "Хмарно", icon: "fa-cloud" };
+            const tempStr = formatSignedTemp(payload.temp);
+            const feelsStr = formatSignedTemp(payload.feelsLike);
+            const windStr = typeof payload.wind === 'number' ? `${Math.round(payload.wind)} км/год` : '—';
+            const humStr = typeof payload.humidity === 'number' ? `${Math.round(payload.humidity)}%` : '—';
+
+            if (badge) {
+                badge.innerHTML = `<i class="fa-solid ${codeInfo.icon} text-slate-600"></i><span>${tempStr} • ${codeInfo.text}</span>`;
+            }
+            if (iconBox) {
+                iconBox.innerHTML = `<i class="fa-solid ${codeInfo.icon}"></i>`;
+            }
+            if (tempMain) tempMain.textContent = tempStr;
+            if (condText) condText.textContent = codeInfo.text;
+            if (details) {
+                details.textContent = `Відчувається як ${feelsStr} • Вітер ${windStr} • Вологість ${humStr}`;
+            }
+            if (sourceNote) {
+                sourceNote.textContent = isApprox ? 'Open-Meteo (орієнтир області)' : 'Open-Meteo';
+            }
+        }
+
+        async function resolveCityCoords(cityName, regionName, regionKey, cityData) {
+            if (cityData && typeof cityData.lat === 'number' && typeof cityData.lon === 'number') {
+                return { lat: cityData.lat, lon: cityData.lon, approx: false };
+            }
+
+            const coordCacheKey = `ns_coords_${regionKey}_${currentCityKey}`;
+            try {
+                const cachedCoord = JSON.parse(localStorage.getItem(coordCacheKey) || 'null');
+                if (cachedCoord && typeof cachedCoord.lat === 'number' && typeof cachedCoord.lon === 'number') {
+                    return { lat: cachedCoord.lat, lon: cachedCoord.lon, approx: !!cachedCoord.approx };
+                }
+            } catch (_) {}
+
+            try {
+                const q = encodeURIComponent(cityName);
+                const geoUrl = `https://geocoding-api.open-meteo.com/v1/search?name=${q}&count=6&language=uk&format=json`;
+                const res = await fetch(geoUrl);
+                if (res.ok) {
+                    const data = await res.json();
+                    const results = Array.isArray(data?.results) ? data.results : [];
+                    const uaMatches = results.filter(r => (r.country_code || '').toUpperCase() === 'UA');
+                    const cleanReg = (regionName || '').replace(' область', '').toLowerCase();
+                    const bestMatch =
+                        uaMatches.find(r => (r.admin1 || '').toLowerCase().includes(cleanReg)) ||
+                        uaMatches[0] ||
+                        results[0];
+
+                    if (bestMatch && typeof bestMatch.latitude === 'number' && typeof bestMatch.longitude === 'number') {
+                        const found = { lat: bestMatch.latitude, lon: bestMatch.longitude, approx: false };
+                        localStorage.setItem(coordCacheKey, JSON.stringify(found));
+                        return found;
+                    }
+                }
+            } catch (err) {
+                console.warn("Геокодинг Open-Meteo:", err.message);
+            }
+
+            const fallback = REGION_FALLBACK_COORDS[regionKey] || { lat: 50.4501, lon: 30.5234 };
+            const approxObj = { lat: fallback.lat, lon: fallback.lon, approx: true };
+            try {
+                localStorage.setItem(coordCacheKey, JSON.stringify(approxObj));
+            } catch (_) {}
+            return approxObj;
+        }
+
+        async function refreshCityWeather(force = false) {
+            const data = getActiveCityData();
+            const cityKey = `${currentRegionKey}_${currentCityKey}`;
+            const cacheKey = `ns_weather_${cityKey}`;
+            const ttlMs = 20 * 60 * 1000;
+
+            if (!force) {
+                try {
+                    const cached = JSON.parse(localStorage.getItem(cacheKey) || 'null');
+                    if (cached && cached.ts && (Date.now() - cached.ts) < ttlMs && cached.payload) {
+                        renderWeatherUI(cached.payload, !!cached.approx);
+                        return;
+                    }
+                } catch (_) {}
+            }
+
+            const badge = document.getElementById('cityWeatherBadge');
+            const condText = document.getElementById('weatherConditionText');
+            if (badge && force) {
+                badge.innerHTML = `<i class="fa-solid fa-spinner fa-spin text-slate-500"></i><span>Оновлення...</span>`;
+            }
+            if (condText && force) {
+                condText.textContent = 'Оновлення погоди...';
+            }
+
+            try {
+                const coords = await resolveCityCoords(data.name, data.regionName, currentRegionKey, data);
+                const wxUrl = `https://api.open-meteo.com/v1/forecast?latitude=${coords.lat}&longitude=${coords.lon}&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m&timezone=auto`;
+                const res = await fetch(wxUrl);
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                const wxData = await res.json();
+                const cur = wxData?.current;
+                if (!cur) throw new Error("Немає поточних даних");
+
+                const payload = {
+                    temp: cur.temperature_2m,
+                    feelsLike: cur.apparent_temperature,
+                    humidity: cur.relative_humidity_2m,
+                    wind: cur.wind_speed_10m,
+                    weatherCode: cur.weather_code
+                };
+
+                try {
+                    localStorage.setItem(cacheKey, JSON.stringify({
+                        ts: Date.now(),
+                        approx: coords.approx,
+                        payload
+                    }));
+                } catch (_) {}
+
+                renderWeatherUI(payload, coords.approx);
+            } catch (err) {
+                console.warn("Помилка завантаження погоди:", err.message);
+                renderWeatherUI(null);
+            }
         }
 
         function switchPortalSection(section) {
@@ -1169,6 +1397,7 @@
         function renderCurrentCity() {
             const data = getActiveCityData();
             const shortRegion = data.regionName.replace(' область', '');
+            const cityKey = `${currentRegionKey}_${currentCityKey}`;
 
             const btnText = document.getElementById('currentCityBtnText');
             if (btnText) btnText.textContent = `${data.name} (${shortRegion})`;
@@ -1196,6 +1425,11 @@
 
             const cityPhoto = document.getElementById('cityPhoto');
             if (cityPhoto) cityPhoto.src = data.photo;
+
+            if (lastWeatherCityKey !== cityKey) {
+                lastWeatherCityKey = cityKey;
+                refreshCityWeather(false);
+            }
 
             updateSeoAndJsonLd(
                 `${data.name} (${shortRegion}) — Резюме громади, новини та депутатська діяльність | Neoservice.ks.ua`,

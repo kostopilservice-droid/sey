@@ -6,12 +6,12 @@
     <meta name="robots" content="index, follow, max-image-preview:large">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Публікації та огляди | Neoservice.ks.ua</title>
-    <meta name="description" content="Актуальні публікації, репортажі та огляди: пошук, фільтри за містами та рубриками, створення і редагування матеріалів.">
+    <title>Головні новини | Neoservice.ks.ua</title>
+    <meta name="description" content="Оперативні повідомлення, актуальні події України, новини транспорту, технологій та сервісів на Neoservice.ks.ua.">
 
     <!-- OpenGraph -->
-    <meta property="og:title" content="Публікації та огляди | Neoservice.ks.ua">
-    <meta property="og:description" content="Матеріали, репортажі, фотоогляди та актуальні публікації.">
+    <meta property="og:title" content="Головні новини | Neoservice.ks.ua">
+    <meta property="og:description" content="Оперативні повідомлення, актуальні події, огляди технологій, транспорту та важливі новини дня.">
     <meta property="og:type" content="website">
     <meta property="og:image" content="https://images.unsplash.com/photo-1585829365295-ab7cd400c167?w=1200">
 
@@ -125,7 +125,7 @@
                         </div>
                         <div>
                             <div class="font-extrabold text-sm tracking-tight text-slate-800 uppercase">NEOSERVICE<span class="text-slate-500">.KS.UA</span></div>
-                            <div class="text-[10px] text-slate-500 font-medium">Каталог матеріалів</div>
+                            <div class="text-[10px] text-slate-500 font-medium">Новинна стрічка</div>
                         </div>
                     </a>
 
@@ -137,7 +137,7 @@
 
                 <div class="flex items-center gap-2 sm:gap-3 text-xs font-semibold text-slate-700">
                     <button id="createGNewsBtn" onclick="openGNewsModal()" style="display: none;" class="btn-slate-primary px-3.5 py-1.5 rounded-lg text-xs flex items-center gap-1.5 cursor-pointer">
-                        <i class="fa-solid fa-plus"></i> Новий матеріал
+                        <i class="fa-solid fa-plus"></i> Додати новину
                     </button>
                     <a id="loginHintLink" href="index.html#auth-section" class="btn-slate-secondary px-3 py-1.5 rounded-lg text-xs flex items-center gap-1.5">
                         <i class="fa-solid fa-right-to-bracket"></i> Увійти
@@ -160,20 +160,20 @@
             <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-slate-200 pb-4">
                 <div class="space-y-1.5">
                     <div class="flex items-center gap-2">
-                        <span class="px-2.5 py-0.5 rounded bg-slate-600 text-white text-[10px] font-bold uppercase tracking-wider shadow-2xs">Каталог публікацій</span>
-                        <span class="text-[11px] text-slate-500 font-medium">Актуальні матеріали та огляди</span>
+                        <span class="px-2.5 py-0.5 rounded bg-slate-600 text-white text-[10px] font-bold uppercase tracking-wider shadow-2xs">Стрічка новин</span>
+                        <span class="text-[11px] text-slate-500 font-medium">Актуальні події України та світу</span>
                     </div>
                     <h1 class="font-editorial text-3xl sm:text-4xl font-bold text-slate-800 tracking-tight">
-                        Публікації та огляди
+                        Головні новини
                     </h1>
                     <p class="text-xs sm:text-sm text-slate-600 max-w-3xl">
-                        Матеріали, репортажі, фотоогляди та актуальні публікації за обраним напрямом.
+                        Оперативні повідомлення, актуальні події, огляди технологій, транспорту та важливі новини дня.
                     </p>
                 </div>
 
                 <div class="flex items-center gap-3 text-xs bg-white px-4 py-2.5 rounded-xl border border-slate-300 shadow-2xs shrink-0">
                     <div>
-                        <div class="text-[10px] uppercase font-bold text-slate-400">Знайдено матеріалів</div>
+                        <div class="text-[10px] uppercase font-bold text-slate-400">Знайдено новин</div>
                         <div id="gnewsTotalCounter" class="text-base font-extrabold text-slate-800">0</div>
                     </div>
                 </div>
@@ -183,30 +183,30 @@
             <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
                 <div class="md:col-span-5 relative">
                     <i class="fa-solid fa-search absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
-                    <input type="text" id="gnewsSearchInput" oninput="currentPage = 1; renderFeed();" placeholder="Пошук за заголовком, змістом або автором..." class="w-full pl-8 pr-3 py-2 text-xs bg-white border border-slate-300 rounded-lg text-slate-800 shadow-inner focus:outline-none focus:border-slate-500">
+                    <input type="text" id="gnewsSearchInput" oninput="currentPage = 1; renderFeed();" placeholder="Пошук за заголовком, текстом або темою..." class="w-full pl-8 pr-3 py-2 text-xs bg-white border border-slate-300 rounded-lg text-slate-800 shadow-inner focus:outline-none focus:border-slate-500">
                 </div>
 
                 <div class="md:col-span-3">
                     <select id="gnewsCityFilter" onchange="currentPage = 1; renderFeed();" class="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-lg text-slate-800 font-semibold shadow-2xs focus:outline-none cursor-pointer">
-                        <option value="all">Усі міста та регіони</option>
+                        <option value="all">Усі регіони</option>
                     </select>
                 </div>
 
                 <div class="md:col-span-2">
                     <select id="gnewsRubricFilter" onchange="currentPage = 1; renderFeed();" class="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-lg text-slate-800 font-semibold shadow-2xs focus:outline-none cursor-pointer">
                         <option value="all">Усі рубрики</option>
-                        <option value="Інфраструктура та комуналка">Інфраструктура та комуналка</option>
-                        <option value="Авто та дороги">Авто та дороги</option>
-                        <option value="Громада та суспільство">Громада та суспільство</option>
-                        <option value="Бізнес та сервіси">Бізнес та сервіси</option>
+                        <option value="Події та Україна">Події та Україна</option>
+                        <option value="Авто та транспорт">Авто та транспорт</option>
+                        <option value="Технології та зв'язок">Технології та зв'язок</option>
+                        <option value="Економіка та сервіси">Економіка та сервіси</option>
                     </select>
                 </div>
 
                 <div class="md:col-span-2">
                     <select id="gnewsSourceFilter" onchange="currentPage = 1; renderFeed();" class="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-lg text-slate-800 font-semibold shadow-2xs focus:outline-none cursor-pointer">
                         <option value="google_news">Головні новини</option>
-                        <option value="all_streams">Усі публікації</option>
-                        <option value="city_news">Новини міст</option>
+                        <option value="all_streams">Усі розділи</option>
+                        <option value="city_news">Публікації міст</option>
                     </select>
                 </div>
             </div>
@@ -215,7 +215,7 @@
         <!-- СІТКА КАРТОК -->
         <section id="gnewsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
             <div class="col-span-full dossier-panel p-8 text-center text-xs text-slate-500">
-                <i class="fa-solid fa-spinner fa-spin mr-1.5"></i> Завантаження публікацій...
+                <i class="fa-solid fa-spinner fa-spin mr-1.5"></i> Завантаження новин...
             </div>
         </section>
 
@@ -223,11 +223,11 @@
         <div id="gnewsPagination" class="flex justify-center items-center gap-2 pt-2"></div>
     </main>
 
-    <!-- МОДАЛЬНЕ ВІКНО СТВОРЕННЯ / РЕДАГУВАННЯ МАТЕРІАЛУ -->
+    <!-- МОДАЛЬНЕ ВІКНО СТВОРЕННЯ / РЕДАГУВАННЯ НОВИНИ -->
     <div id="gnewsModal" class="fixed inset-0 bg-slate-600/50 backdrop-blur-xs hidden items-center justify-center p-4 z-50">
         <div class="bg-slate-50 border border-slate-300 rounded-2xl p-6 max-w-2xl w-full shadow-[0_20px_45px_-12px_rgba(71,85,105,0.3)] space-y-4 max-h-[92vh] overflow-y-auto">
             <div class="flex items-center justify-between border-b border-slate-200 pb-3">
-                <h3 id="gnewsModalTitle" class="text-base font-bold text-slate-800">Новий матеріал</h3>
+                <h3 id="gnewsModalTitle" class="text-base font-bold text-slate-800">Нова публікація</h3>
                 <button onclick="closeGNewsModal()" class="text-slate-400 hover:text-slate-800 font-bold cursor-pointer">✕</button>
             </div>
 
@@ -237,19 +237,19 @@
 
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                     <div>
-                        <label class="block text-xs font-bold text-slate-700 mb-1">Потік *</label>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Розділ *</label>
                         <select id="modalChannel" class="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-lg text-slate-800 font-semibold shadow-2xs">
                             <option value="google_news">Головні новини</option>
-                            <option value="city_news">Новини міста</option>
+                            <option value="city_news">Публікації міст</option>
                         </select>
                     </div>
                     <div>
-                        <label class="block text-xs font-bold text-slate-700 mb-1">Ключ міста (напр. rivne_kostopil або all_cities)</label>
-                        <input type="text" id="modalCityKey" value="rivne_kostopil" class="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-lg text-slate-800 shadow-inner">
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Ключ регіону (напр. all_cities або rivne_kostopil)</label>
+                        <input type="text" id="modalCityKey" value="all_cities" class="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-lg text-slate-800 shadow-inner">
                     </div>
                     <div>
-                        <label class="block text-xs font-bold text-slate-700 mb-1">Назва міста / регіону</label>
-                        <input type="text" id="modalCityName" value="Костопіль" class="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-lg text-slate-800 shadow-inner">
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Регіон / Місто</label>
+                        <input type="text" id="modalCityName" value="Україна" class="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-lg text-slate-800 shadow-inner">
                     </div>
                 </div>
 
@@ -257,10 +257,10 @@
                     <div>
                         <label class="block text-xs font-bold text-slate-700 mb-1">Рубрика</label>
                         <select id="modalRubric" class="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-lg text-slate-800 font-semibold shadow-2xs">
-                            <option value="Інфраструктура та комуналка">Інфраструктура та комуналка</option>
-                            <option value="Авто та дороги">Авто та дороги</option>
-                            <option value="Громада та суспільство">Громада та суспільство</option>
-                            <option value="Бізнес та сервіси">Бізнес та сервіси</option>
+                            <option value="Події та Україна">Події та Україна</option>
+                            <option value="Авто та транспорт">Авто та транспорт</option>
+                            <option value="Технології та зв'язок">Технології та зв'язок</option>
+                            <option value="Економіка та сервіси">Економіка та сервіси</option>
                         </select>
                     </div>
                     <div>
@@ -270,7 +270,7 @@
                 </div>
 
                 <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1">Заголовок *</label>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Заголовок новини *</label>
                     <input type="text" id="modalTitle" required placeholder="Заголовок публікації..." class="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-lg text-slate-800 shadow-inner">
                 </div>
 
@@ -286,7 +286,7 @@
                 </div>
 
                 <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1">Текст матеріалу *</label>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Текст новини *</label>
                     <div class="flex flex-wrap items-center gap-1 p-2 bg-slate-200/80 border border-b-0 border-slate-300 rounded-t-lg">
                         <button type="button" onmousedown="event.preventDefault(); formatDoc('bold')" class="editor-tool-btn font-bold"><i class="fa-solid fa-bold"></i></button>
                         <button type="button" onmousedown="event.preventDefault(); formatDoc('italic')" class="editor-tool-btn italic"><i class="fa-solid fa-italic"></i></button>
@@ -296,14 +296,14 @@
                         <button type="button" onmousedown="event.preventDefault(); formatDoc('insertUnorderedList')" class="editor-tool-btn"><i class="fa-solid fa-list-ul"></i></button>
                         <button type="button" onmousedown="event.preventDefault(); addLink()" class="editor-tool-btn"><i class="fa-solid fa-link"></i></button>
                     </div>
-                    <div id="gnewsRichEditor" contenteditable="true" data-placeholder="Основний текст статті..." class="w-full min-h-[140px] max-h-[250px] overflow-y-auto px-3 py-2 text-xs sm:text-sm bg-white border border-slate-300 rounded-b-lg text-slate-800 shadow-inner"></div>
+                    <div id="gnewsRichEditor" contenteditable="true" data-placeholder="Основний текст новини..." class="w-full min-h-[140px] max-h-[250px] overflow-y-auto px-3 py-2 text-xs sm:text-sm bg-white border border-slate-300 rounded-b-lg text-slate-800 shadow-inner"></div>
                 </div>
 
                 <!-- БЛОК НАЛАШТУВАНЬ ТА ПЕРЕВІРКИ ПУБЛІКАЦІЇ -->
                 <div id="gnewsSeoOptimizerBox" class="p-3.5 bg-white rounded-xl border border-slate-300 shadow-2xs space-y-3">
                     <div class="flex items-center justify-between gap-2 flex-wrap">
                         <span class="text-xs font-extrabold uppercase tracking-wider text-slate-700">
-                            Параметри публікації (UA)
+                            Параметри публікації для Google Новин (UA)
                         </span>
                         <button type="button" onclick="runGNewsReadinessCheck()" class="btn-slate-secondary px-2.5 py-1 rounded text-[11px] cursor-pointer">
                             Перевірити готовність
@@ -312,12 +312,12 @@
 
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                         <div>
-                            <label class="block text-[11px] font-bold text-slate-600 mb-1">Регіон / Масштаб в Україні</label>
+                            <label class="block text-[11px] font-bold text-slate-600 mb-1">Масштаб / Регіон новини</label>
                             <select id="gnewsScopeUa" class="w-full px-2.5 py-1.5 text-xs bg-slate-50 border border-slate-300 rounded-lg text-slate-800 font-semibold">
                                 <option value="Україна (загальнонаціональна подія)">Україна (загальнонаціональна подія)</option>
-                                <option value="Рівненська область / Костопіль">Рівненська область / Костопіль</option>
-                                <option value="Запорізька область / Запоріжжя">Запорізька область / Запоріжжя</option>
-                                <option value="Інший регіон України">Інший регіон України</option>
+                                <option value="Рівненська область">Рівненська область</option>
+                                <option value="Запорізька область">Запорізька область</option>
+                                <option value="Світ та міжнародні події">Світ та міжнародні події</option>
                             </select>
                         </div>
                         <div>
@@ -338,7 +338,7 @@
 
                 <div class="flex justify-end gap-2 pt-2">
                     <button type="button" onclick="closeGNewsModal()" class="btn-slate-secondary px-4 py-2 text-xs rounded-lg cursor-pointer">Скасувати</button>
-                    <button type="submit" class="btn-slate-primary px-5 py-2 text-xs rounded-lg cursor-pointer">Зберегти</button>
+                    <button type="submit" class="btn-slate-primary px-5 py-2 text-xs rounded-lg cursor-pointer">Опублікувати</button>
                 </div>
             </form>
         </div>
@@ -346,7 +346,7 @@
 
     <!-- FOOTER -->
     <footer class="bg-slate-50 border-t border-slate-300 shadow-[0_-4px_12px_-4px_rgba(71,85,105,0.1)] text-slate-600 text-xs py-4 text-center">
-        <p>© 2026 Neoservice.ks.ua — Портал громади та стрічка публікацій.</p>
+        <p>© 2026 Neoservice.ks.ua — Новини, огляди та інформаційний портал.</p>
     </footer>
 
     <script>
@@ -562,14 +562,18 @@
             const select = document.getElementById('gnewsCityFilter');
             if (!select) return;
             const prev = select.value;
-            const all = [...gnewsItems, ...cityNewsItems];
+            const sourceFilter = document.getElementById('gnewsSourceFilter')?.value || 'google_news';
+            const pool = sourceFilter === 'google_news'
+                ? gnewsItems
+                : (sourceFilter === 'city_news' ? cityNewsItems : [...gnewsItems, ...cityNewsItems]);
+
             const map = new Map();
-            all.forEach(it => {
+            pool.forEach(it => {
                 if (it.cityKey && it.cityKey !== 'all_cities' && it.cityName) {
                     map.set(it.cityKey, it.cityName);
                 }
             });
-            select.innerHTML = `<option value="all">Усі міста та регіони</option>`;
+            select.innerHTML = `<option value="all">Усі регіони</option>`;
             [...map.entries()].sort((a, b) => a[1].localeCompare(b[1], 'uk')).forEach(([k, name]) => {
                 const opt = document.createElement('option');
                 opt.value = k;
@@ -613,7 +617,7 @@
 
             const filtered = baseList.filter(it => {
                 const cityOk = cityFilter === 'all' || it.cityKey === cityFilter;
-                const rubricOk = rubricFilter === 'all' || (it.rubric || 'Громада та суспільство') === rubricFilter;
+                const rubricOk = rubricFilter === 'all' || (it.rubric || 'Події та Україна') === rubricFilter;
                 const plain = stripHtml(it.htmlContent || it.text || '').toLowerCase();
                 const author = (it.userEmail || it.author || '').toLowerCase();
                 const qOk = !query || (it.title || '').toLowerCase().includes(query) || plain.includes(query) || author.includes(query);
@@ -625,7 +629,7 @@
             if (pagination) pagination.innerHTML = '';
 
             if (!filtered.length) {
-                grid.innerHTML = `<div class="col-span-full dossier-panel p-8 text-center text-xs text-slate-500">За обраними параметрами матеріалів поки немає.</div>`;
+                grid.innerHTML = `<div class="col-span-full dossier-panel p-8 text-center text-xs text-slate-500">За обраними параметрами новин поки немає.</div>`;
                 return;
             }
 
@@ -649,13 +653,13 @@
                         <a href="${url}" class="block w-full h-44 overflow-hidden bg-slate-200 border-b border-slate-200 relative">
                             <img src="${cover}" alt="${(item.photoAlt || item.title || '').replace(/"/g, '&quot;')}" class="w-full h-full object-cover">
                             <span class="absolute top-2 left-2 px-2 py-0.5 rounded text-[10px] font-bold shadow-2xs ${isGNews ? 'bg-slate-700 text-white' : 'bg-white/90 text-slate-700 border border-slate-300'}">
-                                ${isGNews ? 'Головні новини' : 'Новини міста'}
+                                ${isGNews ? 'Новини' : 'Публікація міста'}
                             </span>
                             ${item.cityName ? `<span class="absolute top-2 right-2 px-2 py-0.5 rounded bg-white/90 border border-slate-300 text-slate-700 text-[10px] font-semibold shadow-2xs">${item.cityName}</span>` : ''}
                         </a>
                         <div class="p-4 space-y-2">
                             <div class="flex items-center justify-between gap-2 text-[11px] text-slate-500">
-                                <span class="px-2 py-0.5 rounded bg-slate-200/80 text-slate-700 font-bold text-[10px]">${item.rubric || 'Громада та суспільство'}</span>
+                                <span class="px-2 py-0.5 rounded bg-slate-200/80 text-slate-700 font-bold text-[10px]">${item.rubric || 'Події та Україна'}</span>
                                 <span>${item.date || ''}</span>
                             </div>
                             <h2 class="font-editorial text-xl font-bold text-slate-800 line-clamp-2 leading-snug">
@@ -712,11 +716,11 @@
             if (!u) return;
             document.getElementById('editDocId').value = '';
             document.getElementById('editPrevCollection').value = 'google_news';
-            document.getElementById('gnewsModalTitle').textContent = 'Новий матеріал';
+            document.getElementById('gnewsModalTitle').textContent = 'Нова публікація';
             document.getElementById('modalChannel').value = 'google_news';
-            document.getElementById('modalCityKey').value = 'rivne_kostopil';
-            document.getElementById('modalCityName').value = 'Костопіль';
-            document.getElementById('modalRubric').value = 'Громада та суспільство';
+            document.getElementById('modalCityKey').value = 'all_cities';
+            document.getElementById('modalCityName').value = 'Україна';
+            document.getElementById('modalRubric').value = 'Події та Україна';
             document.getElementById('gnewsScopeUa').value = 'Україна (загальнонаціональна подія)';
             ['modalPhotos', 'modalTitle', 'modalYoutube', 'modalPanorama', 'gnewsPhotoAlt'].forEach(id => {
                 document.getElementById(id).value = '';
@@ -736,11 +740,11 @@
 
             document.getElementById('editDocId').value = item.docId;
             document.getElementById('editPrevCollection').value = col;
-            document.getElementById('gnewsModalTitle').textContent = 'Редагувати матеріал';
+            document.getElementById('gnewsModalTitle').textContent = 'Редагувати новину';
             document.getElementById('modalChannel').value = col;
-            document.getElementById('modalCityKey').value = item.cityKey || 'rivne_kostopil';
-            document.getElementById('modalCityName').value = item.cityName || 'Костопіль';
-            document.getElementById('modalRubric').value = item.rubric || 'Громада та суспільство';
+            document.getElementById('modalCityKey').value = item.cityKey || 'all_cities';
+            document.getElementById('modalCityName').value = item.cityName || 'Україна';
+            document.getElementById('modalRubric').value = item.rubric || 'Події та Україна';
             document.getElementById('gnewsScopeUa').value = item.scopeUa || 'Україна (загальнонаціональна подія)';
             document.getElementById('modalPhotos').value = Array.isArray(item.photos) ? item.photos.join(', ') : '';
             document.getElementById('modalTitle').value = item.title || '';
@@ -772,8 +776,8 @@
             const prevCol = document.getElementById('editPrevCollection').value || 'google_news';
             const channel = document.getElementById('modalChannel').value;
             const cityKey = document.getElementById('modalCityKey').value.trim() || 'all_cities';
-            const cityName = document.getElementById('modalCityName').value.trim() || 'Усі міста';
-            const regionKey = cityKey.includes('_') ? cityKey.split('_')[0] : 'rivne';
+            const cityName = document.getElementById('modalCityName').value.trim() || 'Україна';
+            const regionKey = cityKey.includes('_') ? cityKey.split('_')[0] : 'ukraine';
             const rubric = document.getElementById('modalRubric').value;
             const scopeUa = document.getElementById('gnewsScopeUa').value;
             const photoAlt = document.getElementById('gnewsPhotoAlt').value.trim();
@@ -787,7 +791,7 @@
             const autoScenes = document.getElementById('modalAutoScenes').checked;
 
             if (!plainText) {
-                alert("Введіть текст матеріалу.");
+                alert("Введіть текст новини.");
                 return;
             }
 

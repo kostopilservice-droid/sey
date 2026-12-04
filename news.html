@@ -77,11 +77,11 @@
 
         .rich-news-content {
             font-size: 1rem;
-            line-height: 1.78;
+            line-height: 1.65;
             color: #1e293b;
         }
         .rich-news-content p {
-            margin: 0.7rem 0;
+            margin: 0.35rem 0;
         }
         .rich-news-content p:first-child {
             margin-top: 0;
@@ -93,22 +93,22 @@
             font-size: 1.2rem;
             font-weight: 700;
             color: #0f172a;
-            margin: 1rem 0 0.45rem;
+            margin: 0.85rem 0 0.35rem;
         }
         .rich-news-content ul {
             list-style-type: disc;
             padding-left: 1.5rem;
-            margin: 0.65rem 0;
+            margin: 0.45rem 0;
         }
         .rich-news-content ol {
             list-style-type: decimal;
             padding-left: 1.5rem;
-            margin: 0.65rem 0;
+            margin: 0.45rem 0;
         }
         .rich-news-content blockquote {
             border-left: 3px solid #64748b;
-            padding: 0.6rem 1rem;
-            margin: 0.85rem 0;
+            padding: 0.5rem 0.9rem;
+            margin: 0.6rem 0;
             font-style: italic;
             color: #334155;
             background: #f1f5f9;
@@ -254,7 +254,7 @@
             </div>
 
             <!-- Текст статті -->
-            <div id="articleBody" class="rich-news-content bg-white p-5 sm:p-6 rounded-xl border border-slate-300 shadow-2xs"></div>
+            <div id="articleBody" class="rich-news-content bg-white p-4 sm:p-5 rounded-xl border border-slate-300 shadow-2xs"></div>
 
             <!-- Відео та 3D-панорама -->
             <div id="articleExtraMediaGrid" class="space-y-4 hidden">
@@ -549,7 +549,14 @@
                     }
                 }
             });
-            return temp.innerHTML;
+            temp.querySelectorAll('p, div').forEach(el => {
+                const txt = (el.textContent || '').replace(/\u00a0/g, '').trim();
+                const hasMedia = el.querySelector('img, iframe, video, blockquote, ul, ol, h3');
+                if (!txt && !hasMedia) {
+                    el.remove();
+                }
+            });
+            return temp.innerHTML.replace(/^(<br\s*\/?>|\s)+|(<br\s*\/?>|\s)+$/gi, '');
         }
 
         function escapeAttr(str) {

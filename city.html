@@ -2,12 +2,12 @@
 <html lang="uk">
 <head>
     <link rel="manifest" href="./manifest.json">
-    <meta name="theme-color" content="#0f172a">
+    <meta name="theme-color" content="#94a3b8">
     <meta name="robots" content="index, follow, max-image-preview:large">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title id="pageTitle">Міський Портал — Резюме громади | Neoservice.ks.ua</title>
-    <meta id="metaDescription" name="description" content="Портал та резюме міста: локальні новини, матеріали для Google Новин, депутатська діяльність та підприємства.">
+    <meta id="metaDescription" name="description" content="Портал та резюме міста: локальні новини, матеріали для Google Новин, депутатська діяльність та каталог сервісів.">
 
     <!-- OpenGraph / Discover Meta -->
     <meta id="ogTitle" property="og:title" content="Міський Портал — Резюме громади | Neoservice.ks.ua">
@@ -33,8 +33,8 @@
     <style>
         body {
             font-family: 'Inter', sans-serif;
-            background-color: #f1f5f9;
-            color: #0f172a;
+            background-color: #e5e7eb;
+            color: #1f2937;
             overflow-x: hidden;
         }
 
@@ -43,57 +43,63 @@
         }
 
         .dossier-panel {
-            background: #ffffff;
+            background: #f8fafc;
             border: 1px solid #cbd5e1;
             border-radius: 14px;
-            box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+            box-shadow: 0 4px 14px -4px rgba(71, 85, 105, 0.14);
         }
 
         .dossier-card {
-            background: #ffffff;
-            border: 1px solid #e2e8f0;
+            background: #f8fafc;
+            border: 1px solid #cbd5e1;
             border-radius: 12px;
+            box-shadow: 0 2px 8px -2px rgba(71, 85, 105, 0.1);
             transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
         }
 
         .dossier-card:hover {
             border-color: #64748b;
-            box-shadow: 0 8px 20px -6px rgba(15, 23, 42, 0.12);
+            box-shadow: 0 12px 24px -8px rgba(71, 85, 105, 0.22);
             transform: translateY(-2px);
         }
 
         .btn-slate-primary {
-            background: #0f172a;
+            background: #64748b;
             color: #ffffff;
             font-weight: 700;
-            transition: background-color 0.2s ease;
+            box-shadow: 0 2px 6px -1px rgba(71, 85, 105, 0.3);
+            transition: background-color 0.2s ease, box-shadow 0.2s ease;
         }
         .btn-slate-primary:hover {
-            background: #1e293b;
+            background: #475569;
+            box-shadow: 0 4px 10px -2px rgba(71, 85, 105, 0.38);
         }
 
         .btn-slate-secondary {
-            background: #f8fafc;
-            color: #0f172a;
+            background: #e2e8f0;
+            color: #1e293b;
             border: 1px solid #cbd5e1;
             font-weight: 600;
+            box-shadow: 0 1px 3px rgba(71, 85, 105, 0.12);
             transition: background-color 0.2s ease, border-color 0.2s ease;
         }
         .btn-slate-secondary:hover {
-            background: #f1f5f9;
+            background: #cbd5e1;
             border-color: #94a3b8;
         }
 
         .nav-tab-btn.active {
-            background: #0f172a;
+            background: #64748b;
             color: #ffffff;
-            border-color: #0f172a;
+            border-color: #64748b;
+            box-shadow: 0 2px 6px -1px rgba(71, 85, 105, 0.28);
         }
 
         .rubric-pill.active {
-            background: #0f172a;
+            background: #64748b;
             color: #ffffff;
-            border-color: #0f172a;
+            border-color: #64748b;
+            box-shadow: 0 2px 6px -1px rgba(71, 85, 105, 0.28);
         }
 
         #newsRichEditor:empty:before {
@@ -105,7 +111,7 @@
         .rich-news-content h3 {
             font-size: 1.2rem;
             font-weight: 700;
-            color: #0f172a;
+            color: #1e293b;
             margin: 0.6rem 0 0.35rem;
         }
         .rich-news-content ul {
@@ -119,90 +125,91 @@
             margin: 0.45rem 0;
         }
         .rich-news-content blockquote {
-            border-left: 3px solid #334155;
+            border-left: 3px solid #64748b;
             padding: 0.45rem 0.9rem;
             margin: 0.65rem 0;
             font-style: italic;
             color: #334155;
-            background: #f8fafc;
+            background: #f1f5f9;
             border-radius: 0 8px 8px 0;
         }
         .rich-news-content a {
-            color: #1d4ed8;
+            color: #2563eb;
             text-decoration: underline;
         }
 
         .editor-tool-btn {
             padding: 5px 8px;
             border-radius: 6px;
-            background: #ffffff;
+            background: #f8fafc;
             border: 1px solid #cbd5e1;
-            color: #1e293b;
+            color: #334155;
             font-size: 11px;
             cursor: pointer;
+            box-shadow: 0 1px 2px rgba(71, 85, 105, 0.08);
             transition: all 0.15s;
         }
         .editor-tool-btn:hover {
-            background: #0f172a;
+            background: #64748b;
             color: #ffffff;
-            border-color: #0f172a;
+            border-color: #64748b;
         }
     </style>
 </head>
-<body class="min-h-screen flex flex-col justify-between">
+<body class="min-h-screen flex flex-col justify-between bg-gray-200 text-gray-800">
 
     <!-- ВЕРХНЯ НАВІГАЦІЯ -->
-    <header class="bg-white border-b border-slate-300 sticky top-0 z-40">
+    <header class="bg-slate-50 border-b border-slate-300 shadow-[0_4px_14px_-4px_rgba(71,85,105,0.14)] sticky top-0 z-40">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="flex flex-wrap items-center justify-between min-h-14 py-2 gap-3">
                 <div class="flex items-center gap-4">
                     <a href="index.html" class="flex items-center gap-2.5 group">
-                        <div class="w-8 h-8 rounded-lg bg-slate-900 text-white flex items-center justify-center font-extrabold text-sm">
+                        <div class="w-8 h-8 rounded-lg bg-slate-600 text-white flex items-center justify-center font-extrabold text-sm shadow-xs">
                             NS
                         </div>
                         <div>
-                            <div class="font-extrabold text-sm tracking-tight text-slate-900 uppercase">NEOSERVICE<span class="text-slate-500">.KS.UA</span></div>
+                            <div class="font-extrabold text-sm tracking-tight text-slate-800 uppercase">NEOSERVICE<span class="text-slate-500">.KS.UA</span></div>
                             <div class="text-[10px] text-slate-500 font-medium">Міський аналітичний портал</div>
                         </div>
                     </a>
 
-                    <button onclick="openCityPickerModal()" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 border border-slate-300 rounded-lg text-slate-900 text-xs font-bold transition-colors flex items-center gap-2 cursor-pointer">
-                        <i class="fa-solid fa-location-dot text-slate-700"></i>
+                    <button onclick="openCityPickerModal()" class="px-3 py-1.5 bg-slate-200/80 hover:bg-slate-300/80 border border-slate-300 shadow-2xs rounded-lg text-slate-800 text-xs font-bold transition-colors flex items-center gap-2 cursor-pointer">
+                        <i class="fa-solid fa-location-dot text-slate-600"></i>
                         <span id="currentCityBtnText">Завантаження...</span>
                         <i class="fa-solid fa-chevron-down text-[10px] text-slate-500"></i>
                     </button>
                 </div>
 
                 <div class="flex items-center gap-2 sm:gap-3 text-xs font-semibold text-slate-700">
-                    <div id="adminBackupTools" class="hidden items-center gap-1.5 pr-2 border-r border-slate-200">
-                        <button onclick="exportDatabaseJson()" class="px-2.5 py-1 bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-800 rounded-lg text-[11px] font-bold flex items-center gap-1 cursor-pointer" title="Експортувати базу даних JSON">
+                    <div id="adminBackupTools" class="hidden items-center gap-1.5 pr-2 border-r border-slate-300">
+                        <button onclick="exportDatabaseJson()" class="px-2.5 py-1 bg-slate-200/80 hover:bg-slate-300/80 border border-slate-300 shadow-2xs text-slate-800 rounded-lg text-[11px] font-bold flex items-center gap-1 cursor-pointer" title="Експортувати базу даних JSON">
                             <i class="fa-solid fa-download"></i> Експорт
                         </button>
-                        <label class="px-2.5 py-1 bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-800 rounded-lg text-[11px] font-bold flex items-center gap-1 cursor-pointer" title="Імпортувати базу даних JSON">
+                        <label class="px-2.5 py-1 bg-slate-200/80 hover:bg-slate-300/80 border border-slate-300 shadow-2xs text-slate-800 rounded-lg text-[11px] font-bold flex items-center gap-1 cursor-pointer" title="Імпортувати базу даних JSON">
                             <i class="fa-solid fa-upload"></i> Імпорт
                             <input type="file" accept=".json" onchange="importDatabaseJson(event)" class="hidden">
                         </label>
                     </div>
 
-                    <span id="authStatusBadge" class="text-[11px] px-2.5 py-1 rounded-md bg-slate-100 border border-slate-200 text-slate-600 font-semibold">
+                    <span id="authStatusBadge" class="text-[11px] px-2.5 py-1 rounded-md bg-slate-200/80 border border-slate-300 text-slate-600 font-semibold">
                         Перевірка...
                     </span>
-                    <a href="index.html" class="px-2.5 py-1.5 rounded-lg hover:bg-slate-100 text-slate-700 transition-colors">Головна</a>
-                    <a href="service.html" class="px-2.5 py-1.5 rounded-lg hover:bg-slate-100 text-slate-700 transition-colors">Сервіс</a>
-                    <a href="baza.html" class="px-2.5 py-1.5 rounded-lg hover:bg-slate-100 text-slate-700 transition-colors hidden sm:inline-block">База знань</a>
+                    <a href="index.html" class="px-2.5 py-1.5 rounded-lg hover:bg-slate-200/70 text-slate-700 transition-colors">Головна</a>
+                    <a href="service.html" class="px-2.5 py-1.5 rounded-lg hover:bg-slate-200/70 text-slate-700 transition-colors">Сервіс</a>
+                    <a href="baza.html" class="px-2.5 py-1.5 rounded-lg hover:bg-slate-200/70 text-slate-700 transition-colors hidden sm:inline-block">База знань</a>
                 </div>
             </div>
 
             <!-- Хлібні крихти та швидкі розділи -->
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 py-2 border-t border-slate-100 text-xs">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 py-2 border-t border-slate-200 text-xs">
                 <nav aria-label="Breadcrumb" class="flex items-center flex-wrap gap-1.5 text-slate-500 font-medium">
-                    <a href="index.html" class="hover:text-slate-900">Портал</a>
+                    <a href="index.html" class="hover:text-slate-800">Портал</a>
                     <span>/</span>
                     <span id="breadcrumbRegion" class="text-slate-600">Область</span>
                     <span>/</span>
-                    <span id="breadcrumbCity" class="font-bold text-slate-900">Місто</span>
+                    <span id="breadcrumbCity" class="font-bold text-slate-800">Місто</span>
                     <span>/</span>
-                    <span id="breadcrumbSection" class="px-2 py-0.5 rounded bg-slate-100 text-slate-800 font-semibold text-[11px]">Резюме міста</span>
+                    <span id="breadcrumbSection" class="px-2 py-0.5 rounded bg-slate-200/80 border border-slate-300 text-slate-700 font-semibold text-[11px]">Резюме міста</span>
                 </nav>
 
                 <div class="flex items-center gap-1.5 overflow-x-auto">
@@ -235,35 +242,35 @@
                 <div class="lg:col-span-7 space-y-4">
                     <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-3">
                         <div class="flex items-center gap-2">
-                            <span id="cityRegion" class="px-2.5 py-0.5 rounded bg-slate-100 border border-slate-300 text-slate-700 text-[11px] font-bold uppercase tracking-wide">Завантаження...</span>
-                            <span class="px-2.5 py-0.5 rounded bg-emerald-50 border border-emerald-200 text-emerald-800 text-[11px] font-semibold">Профіль громади</span>
+                            <span id="cityRegion" class="px-2.5 py-0.5 rounded bg-slate-200/80 border border-slate-300 text-slate-700 text-[11px] font-bold uppercase tracking-wide">Завантаження...</span>
+                            <span class="px-2.5 py-0.5 rounded bg-slate-200/80 border border-slate-300 text-slate-700 text-[11px] font-semibold">Профіль громади</span>
                         </div>
                         <span id="cityLastSync" class="text-[11px] text-slate-500 font-medium">Оновлено: сьогодні</span>
                     </div>
 
                     <div>
-                        <h1 id="cityName" class="font-editorial text-3xl sm:text-4xl font-bold text-slate-900 tracking-tight">Завантаження...</h1>
+                        <h1 id="cityName" class="font-editorial text-3xl sm:text-4xl font-bold text-slate-800 tracking-tight">Завантаження...</h1>
                         <p id="cityDescription" class="mt-2 text-xs sm:text-sm text-slate-600 leading-relaxed whitespace-pre-wrap">
                             Резюме громади: місцеві новини, матеріали для Google Новин, депутатська діяльність та каталог сервісів міста.
                         </p>
                     </div>
 
-                    <div class="overflow-x-auto border border-slate-200 rounded-xl">
+                    <div class="overflow-x-auto border border-slate-300 rounded-xl shadow-2xs">
                         <table class="w-full text-left text-xs border-collapse">
-                            <tbody class="divide-y divide-slate-200 bg-slate-50/60">
+                            <tbody class="divide-y divide-slate-200 bg-white">
                                 <tr>
-                                    <th class="py-2 px-3 font-semibold text-slate-600 w-40 bg-slate-100/80">Поштові індекси</th>
-                                    <td id="cityIndexes" class="py-2 px-3 font-bold text-slate-900">Центральні відділення громади</td>
+                                    <th class="py-2 px-3 font-semibold text-slate-600 w-40 bg-slate-100">Поштові індекси</th>
+                                    <td id="cityIndexes" class="py-2 px-3 font-bold text-slate-800">Центральні відділення громади</td>
                                 </tr>
                                 <tr>
-                                    <th class="py-2 px-3 font-semibold text-slate-600 bg-slate-100/80">Оперативні служби</th>
-                                    <td class="py-2 px-3 text-slate-800 font-medium">
+                                    <th class="py-2 px-3 font-semibold text-slate-600 bg-slate-100">Оперативні служби</th>
+                                    <td class="py-2 px-3 text-slate-700 font-medium">
                                         101 ДСНС • 102 Поліція • 103 Швидка • 104 Аварійна газу
                                     </td>
                                 </tr>
                                 <tr>
-                                    <th class="py-2 px-3 font-semibold text-slate-600 bg-slate-100/80">Показники розділів</th>
-                                    <td class="py-2 px-3 text-slate-800">
+                                    <th class="py-2 px-3 font-semibold text-slate-600 bg-slate-100">Показники розділів</th>
+                                    <td class="py-2 px-3 text-slate-700">
                                         Новини міста: <strong id="statNewsTotal">0</strong> • Google Новини: <strong id="statGoogleNewsTotal">0</strong> • Депутатська діяльність: <strong id="statCouncilTotal">0</strong> • Підприємств: <strong id="statBusinessTotal">0</strong>
                                     </td>
                                 </tr>
@@ -273,23 +280,23 @@
                 </div>
 
                 <!-- Панорама міста -->
-                <div class="lg:col-span-5 bg-slate-50 border border-slate-200 rounded-xl p-4 flex flex-col justify-between space-y-3">
+                <div class="lg:col-span-5 bg-slate-100 border border-slate-300 shadow-xs rounded-xl p-4 flex flex-col justify-between space-y-3">
                     <div class="flex items-center justify-between">
-                        <h2 class="text-xs font-extrabold uppercase tracking-wider text-slate-800 flex items-center gap-1.5">
-                            <i class="fa-solid fa-panorama text-slate-600"></i> Панорама міста
+                        <h2 class="text-xs font-extrabold uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
+                            <i class="fa-solid fa-panorama text-slate-500"></i> Панорама міста
                         </h2>
-                        <button onclick="openPanoramaLightbox()" class="text-[11px] font-bold text-slate-700 hover:text-slate-950 flex items-center gap-1 cursor-pointer">
+                        <button onclick="openPanoramaLightbox()" class="text-[11px] font-bold text-slate-700 hover:text-slate-900 flex items-center gap-1 cursor-pointer">
                             <i class="fa-solid fa-expand"></i> На весь екран
                         </button>
                     </div>
 
-                    <div onclick="openPanoramaLightbox()" class="w-full h-48 sm:h-52 rounded-lg overflow-hidden border border-slate-300 bg-slate-200 cursor-pointer group relative">
+                    <div onclick="openPanoramaLightbox()" class="w-full h-48 sm:h-52 rounded-lg overflow-hidden border border-slate-300 bg-slate-200 shadow-inner cursor-pointer group relative">
                         <img id="cityPhoto" src="https://images.unsplash.com/photo-1513635269975-59663e0ac1ad?w=1200" alt="Панорама міста" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
                     </div>
 
                     <div class="flex items-center justify-between gap-2 pt-1">
                         <span class="text-[11px] text-slate-500">Натисніть на фото для детального перегляду</span>
-                        <button id="adminPanoramaBtn" onclick="changePhotoAdmin()" style="display: none;" class="px-3 py-1.5 bg-slate-900 hover:bg-slate-800 text-white rounded-lg text-[11px] font-bold transition-colors flex items-center gap-1.5 cursor-pointer">
+                        <button id="adminPanoramaBtn" onclick="changePhotoAdmin()" style="display: none;" class="px-3 py-1.5 bg-slate-600 hover:bg-slate-700 text-white rounded-lg text-[11px] font-bold shadow-2xs transition-colors flex items-center gap-1.5 cursor-pointer">
                             <i class="fa-solid fa-pen-to-square"></i> Оновити панораму
                         </button>
                     </div>
@@ -298,9 +305,9 @@
         </section>
 
         <!-- ПАРТНЕРСЬКИЙ БЛОК -->
-        <section class="dossier-panel px-5 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white">
+        <section class="dossier-panel px-5 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div class="flex items-center gap-3">
-                <span class="px-2 py-0.5 rounded bg-slate-100 border border-slate-300 text-[10px] font-extrabold uppercase text-slate-700">
+                <span class="px-2 py-0.5 rounded bg-slate-200/80 border border-slate-300 text-[10px] font-extrabold uppercase text-slate-700">
                     Партнерство
                 </span>
                 <p class="text-xs text-slate-600">
@@ -319,10 +326,10 @@
             <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-slate-200 pb-4">
                 <div>
                     <div class="flex items-center gap-2">
-                        <span class="px-2 py-0.5 rounded bg-slate-100 border border-slate-300 text-slate-800 text-[10px] font-bold uppercase tracking-wider">Локальна стрічка</span>
+                        <span class="px-2 py-0.5 rounded bg-slate-200/80 border border-slate-300 text-slate-700 text-[10px] font-bold uppercase tracking-wider">Локальна стрічка</span>
                         <span id="localNewsCityLabel" class="text-[11px] text-slate-500 font-semibold">Місто</span>
                     </div>
-                    <h2 id="localNewsHeading" class="font-editorial text-2xl sm:text-3xl font-bold text-slate-900 mt-1">
+                    <h2 id="localNewsHeading" class="font-editorial text-2xl sm:text-3xl font-bold text-slate-800 mt-1">
                         Новини та події громади
                     </h2>
                 </div>
@@ -348,7 +355,7 @@
 
                 <div class="relative w-full lg:w-80">
                     <i class="fa-solid fa-search absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
-                    <input type="text" id="newsSearchInput" oninput="filterNews()" placeholder="Пошук по новинах цього міста..." class="w-full pl-8 pr-3 py-1.5 text-xs bg-slate-50 border border-slate-300 rounded-lg text-slate-900 focus:outline-none focus:border-slate-700 focus:bg-white">
+                    <input type="text" id="newsSearchInput" oninput="filterNews()" placeholder="Пошук по новинах цього міста..." class="w-full pl-8 pr-3 py-1.5 text-xs bg-white border border-slate-300 rounded-lg text-slate-800 shadow-inner focus:outline-none focus:border-slate-500">
                 </div>
             </div>
 
@@ -363,18 +370,18 @@
             <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-slate-200 pb-4">
                 <div>
                     <div class="flex items-center gap-2">
-                        <span class="px-2 py-0.5 rounded bg-slate-900 text-white text-[10px] font-bold uppercase tracking-wider">Google Новини</span>
+                        <span class="px-2 py-0.5 rounded bg-slate-600 text-white text-[10px] font-bold uppercase tracking-wider shadow-2xs">Google Новини</span>
                     </div>
-                    <h2 class="font-editorial text-2xl sm:text-3xl font-bold text-slate-900 mt-1">
+                    <h2 class="font-editorial text-2xl sm:text-3xl font-bold text-slate-800 mt-1">
                         Google Новини
                     </h2>
                 </div>
 
                 <div class="flex items-center flex-wrap gap-2">
-                    <button id="gnewsScopeCityBtn" onclick="setGoogleNewsScope('city')" class="px-3 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-bold cursor-pointer">
+                    <button id="gnewsScopeCityBtn" onclick="setGoogleNewsScope('city')" class="px-3 py-1.5 rounded-lg bg-slate-600 text-white text-xs font-bold shadow-2xs cursor-pointer">
                         По місту
                     </button>
-                    <button id="gnewsScopeAllBtn" onclick="setGoogleNewsScope('all')" class="px-3 py-1.5 rounded-lg bg-slate-100 text-slate-700 border border-slate-300 text-xs font-bold cursor-pointer">
+                    <button id="gnewsScopeAllBtn" onclick="setGoogleNewsScope('all')" class="px-3 py-1.5 rounded-lg bg-white text-slate-700 border border-slate-300 shadow-2xs text-xs font-bold cursor-pointer">
                         Усі Google Новини
                     </button>
                     <button id="addGoogleNewsBtn" onclick="openAddNewsModal('gnews')" style="display: none;" class="btn-slate-primary px-3.5 py-1.5 rounded-lg text-xs flex items-center gap-1.5 cursor-pointer">
@@ -393,9 +400,9 @@
             <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-slate-200 pb-4">
                 <div>
                     <div class="flex items-center gap-2">
-                        <span class="px-2 py-0.5 rounded bg-slate-100 border border-slate-300 text-slate-800 text-[10px] font-extrabold uppercase tracking-wider">Громада та самоврядування</span>
+                        <span class="px-2 py-0.5 rounded bg-slate-200/80 border border-slate-300 text-slate-700 text-[10px] font-extrabold uppercase tracking-wider">Громада та самоврядування</span>
                     </div>
-                    <h2 class="font-editorial text-2xl sm:text-3xl font-bold text-slate-900 mt-1">
+                    <h2 class="font-editorial text-2xl sm:text-3xl font-bold text-slate-800 mt-1">
                         Депутатська діяльність
                     </h2>
                 </div>
@@ -411,7 +418,7 @@
             </div>
 
             <div class="flex flex-col sm:flex-row gap-3">
-                <select id="councilTypeFilter" onchange="renderCouncilTable()" class="px-3 py-2 text-xs bg-slate-50 border border-slate-300 rounded-lg text-slate-900 font-semibold focus:outline-none">
+                <select id="councilTypeFilter" onchange="renderCouncilTable()" class="px-3 py-2 text-xs bg-white border border-slate-300 rounded-lg text-slate-800 font-semibold shadow-2xs focus:outline-none cursor-pointer">
                     <option value="all">Усі напрямки</option>
                     <option value="Сесія та рішення">Сесії та рішення</option>
                     <option value="Депутатський запит">Депутатські запити</option>
@@ -420,14 +427,14 @@
                 </select>
                 <div class="relative flex-grow">
                     <i class="fa-solid fa-search absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
-                    <input type="text" id="councilSearchInput" oninput="renderCouncilTable()" placeholder="Пошук за темою, номером, зверненням чи статусом..." class="w-full pl-8 pr-3 py-2 text-xs bg-slate-50 border border-slate-300 rounded-lg text-slate-900 focus:outline-none focus:border-slate-700 focus:bg-white">
+                    <input type="text" id="councilSearchInput" oninput="renderCouncilTable()" placeholder="Пошук за темою, номером, зверненням чи статусом..." class="w-full pl-8 pr-3 py-2 text-xs bg-white border border-slate-300 rounded-lg text-slate-800 shadow-inner focus:outline-none focus:border-slate-500">
                 </div>
             </div>
 
-            <div class="overflow-x-auto border border-slate-200 rounded-xl">
+            <div class="overflow-x-auto border border-slate-300 rounded-xl shadow-2xs">
                 <table class="w-full text-left text-xs border-collapse">
                     <thead>
-                        <tr class="bg-slate-900 text-white uppercase text-[10px] tracking-wider">
+                        <tr class="bg-slate-600 text-white uppercase text-[10px] tracking-wider">
                             <th class="p-3">Дата / Час</th>
                             <th class="p-3">Напрямок / №</th>
                             <th class="p-3">Тема та зміст</th>
@@ -450,7 +457,7 @@
         <section id="sectionBusinessBlock" class="dossier-panel p-5 sm:p-6 space-y-5">
             <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-4">
                 <div>
-                    <h2 class="font-editorial text-2xl sm:text-3xl font-bold text-slate-900">
+                    <h2 class="font-editorial text-2xl sm:text-3xl font-bold text-slate-800">
                         Каталог підприємств та сервісів громади
                     </h2>
                     <p class="text-xs text-slate-500 mt-0.5">Сервіси, майстерні, компанії, геолокація Google Maps та відгуки</p>
@@ -463,9 +470,9 @@
             <div class="flex flex-col sm:flex-row gap-3">
                 <div class="relative flex-grow">
                     <i class="fa-solid fa-search absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
-                    <input type="text" id="businessSearchInput" oninput="filterBusinesses()" placeholder="Пошук підприємств за назвою чи послугою..." class="w-full pl-8 pr-3 py-2 text-xs bg-slate-50 border border-slate-300 rounded-lg text-slate-900 focus:outline-none focus:border-slate-700 focus:bg-white">
+                    <input type="text" id="businessSearchInput" oninput="filterBusinesses()" placeholder="Пошук підприємств за назвою чи послугою..." class="w-full pl-8 pr-3 py-2 text-xs bg-white border border-slate-300 rounded-lg text-slate-800 shadow-inner focus:outline-none focus:border-slate-500">
                 </div>
-                <select id="businessCategoryFilter" onchange="filterBusinesses()" class="px-3 py-2 text-xs bg-slate-50 border border-slate-300 rounded-lg text-slate-900 font-semibold focus:outline-none cursor-pointer">
+                <select id="businessCategoryFilter" onchange="filterBusinesses()" class="px-3 py-2 text-xs bg-white border border-slate-300 rounded-lg text-slate-800 font-semibold shadow-2xs focus:outline-none cursor-pointer">
                     <option value="all">Усі категорії</option>
                 </select>
             </div>
@@ -477,21 +484,21 @@
     </main>
 
     <!-- МОДАЛЬНЕ ВІКНО ВИБОРУ РЕГІОНУ ТА МІСТА -->
-    <div id="cityPickerModal" class="fixed inset-0 bg-slate-950/70 backdrop-blur-sm hidden items-center justify-center p-4 z-50">
-        <div class="bg-white border border-slate-300 rounded-2xl p-6 max-w-md w-full shadow-2xl space-y-4">
+    <div id="cityPickerModal" class="fixed inset-0 bg-slate-600/50 backdrop-blur-xs hidden items-center justify-center p-4 z-50">
+        <div class="bg-slate-50 border border-slate-300 rounded-2xl p-6 max-w-md w-full shadow-[0_20px_40px_-12px_rgba(71,85,105,0.3)] space-y-4">
             <div class="flex items-center justify-between border-b border-slate-200 pb-3">
-                <h3 class="text-base font-bold text-slate-900">Вибір області та міста</h3>
-                <button onclick="closeCityPickerModal()" class="text-slate-400 hover:text-slate-900 font-bold cursor-pointer">✕</button>
+                <h3 class="text-base font-bold text-slate-800">Вибір області та міста</h3>
+                <button onclick="closeCityPickerModal()" class="text-slate-400 hover:text-slate-800 font-bold cursor-pointer">✕</button>
             </div>
 
             <div class="space-y-3">
                 <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1">1. Область *</label>
-                    <select id="modalRegionSelect" onchange="onModalRegionChange(this.value)" class="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-300 rounded-lg text-slate-900 font-semibold"></select>
+                    <select id="modalRegionSelect" onchange="onModalRegionChange(this.value)" class="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-lg text-slate-800 font-semibold shadow-2xs"></select>
                 </div>
                 <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1">2. Місто / Громада *</label>
-                    <select id="modalCitySelect" class="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-300 rounded-lg text-slate-900 font-semibold"></select>
+                    <select id="modalCitySelect" class="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-lg text-slate-800 font-semibold shadow-2xs"></select>
                 </div>
             </div>
 
@@ -503,33 +510,33 @@
     </div>
 
     <!-- ЛАЙТБОКС ПАНОРАМИ МІСТА -->
-    <div id="panoramaLightboxModal" class="fixed inset-0 bg-slate-950/90 hidden items-center justify-center p-4 z-50" onclick="closePanoramaLightbox()">
-        <div class="max-w-5xl w-full space-y-3" onclick="event.stopPropagation()">
-            <div class="flex items-center justify-between text-white">
+    <div id="panoramaLightboxModal" class="fixed inset-0 bg-slate-700/75 backdrop-blur-xs hidden items-center justify-center p-4 z-50" onclick="closePanoramaLightbox()">
+        <div class="max-w-5xl w-full space-y-3 bg-slate-100 p-4 rounded-2xl border border-slate-300 shadow-[0_20px_45px_-10px_rgba(51,65,85,0.35)]" onclick="event.stopPropagation()">
+            <div class="flex items-center justify-between text-slate-800">
                 <span id="panoramaLightboxTitle" class="text-sm font-bold">Панорама міста</span>
-                <button onclick="closePanoramaLightbox()" class="px-3 py-1 bg-white/10 hover:bg-white/20 rounded-lg text-xs font-bold cursor-pointer">✕ Закрити</button>
+                <button onclick="closePanoramaLightbox()" class="px-3 py-1 bg-slate-200 hover:bg-slate-300 border border-slate-300 text-slate-800 rounded-lg text-xs font-bold cursor-pointer">✕ Закрити</button>
             </div>
-            <div class="w-full max-h-[80vh] rounded-xl overflow-hidden border border-slate-700 bg-black">
+            <div class="w-full max-h-[80vh] rounded-xl overflow-hidden border border-slate-300 bg-slate-200 shadow-inner">
                 <img id="panoramaLightboxImg" src="" alt="Панорама" class="w-full h-full max-h-[80vh] object-contain mx-auto">
             </div>
         </div>
     </div>
 
     <!-- ПЕРЕГЛЯД ПІДПРИЄМСТВА ТА ВІДГУКИ -->
-    <div id="businessDetailModal" class="fixed inset-0 z-50 hidden bg-slate-950/75 backdrop-blur-sm items-center justify-center p-3 sm:p-6 overflow-y-auto">
-        <div class="bg-white border border-slate-300 rounded-2xl p-6 sm:p-8 max-w-4xl w-full my-auto shadow-2xl space-y-6 max-h-[90vh] overflow-y-auto">
+    <div id="businessDetailModal" class="fixed inset-0 z-50 hidden bg-slate-600/50 backdrop-blur-xs items-center justify-center p-3 sm:p-6 overflow-y-auto">
+        <div class="bg-slate-50 border border-slate-300 rounded-2xl p-6 sm:p-8 max-w-4xl w-full my-auto shadow-[0_20px_45px_-12px_rgba(71,85,105,0.3)] space-y-6 max-h-[90vh] overflow-y-auto">
             <div class="flex items-center justify-between border-b border-slate-200 pb-3">
-                <span class="px-3 py-1 rounded bg-slate-100 border border-slate-300 text-slate-800 text-xs font-bold">Картка підприємства</span>
-                <button onclick="closeBusinessDetailModal()" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold cursor-pointer">✕</button>
+                <span class="px-3 py-1 rounded bg-slate-200/80 border border-slate-300 text-slate-700 text-xs font-bold">Картка підприємства</span>
+                <button onclick="closeBusinessDetailModal()" class="w-8 h-8 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold cursor-pointer">✕</button>
             </div>
 
             <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
                 <div>
-                    <h2 id="detailBusinessName" class="font-editorial text-2xl sm:text-3xl font-bold text-slate-900"></h2>
+                    <h2 id="detailBusinessName" class="font-editorial text-2xl sm:text-3xl font-bold text-slate-800"></h2>
                     <p id="detailBusinessCategory" class="text-xs text-slate-500 font-bold uppercase tracking-wider mt-1"></p>
                 </div>
-                <div class="flex items-center gap-2 bg-slate-50 px-3.5 py-2 rounded-xl border border-slate-200">
-                    <span id="detailBusinessRatingNum" class="text-sm font-extrabold text-slate-900">0.0</span>
+                <div class="flex items-center gap-2 bg-white px-3.5 py-2 rounded-xl border border-slate-300 shadow-2xs">
+                    <span id="detailBusinessRatingNum" class="text-sm font-extrabold text-slate-800">0.0</span>
                     <span class="text-amber-500 text-sm">★</span>
                     <span id="detailBusinessReviewsCount" class="text-xs text-slate-500">(0 відгуків)</span>
                 </div>
@@ -537,10 +544,10 @@
 
             <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div class="space-y-3">
-                    <div class="w-full h-56 rounded-xl overflow-hidden border border-slate-200 bg-slate-100">
+                    <div class="w-full h-56 rounded-xl overflow-hidden border border-slate-300 bg-slate-200 shadow-xs">
                         <img id="detailBusinessPhoto" src="" alt="Фото підприємства" class="w-full h-full object-cover">
                     </div>
-                    <div class="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-2 text-xs text-slate-700">
+                    <div class="p-4 bg-white rounded-xl border border-slate-300 shadow-2xs space-y-2 text-xs text-slate-700">
                         <div><i class="fa-solid fa-location-dot text-slate-500 mr-1.5"></i> <span id="detailBusinessAddress"></span></div>
                         <div><i class="fa-solid fa-phone text-slate-500 mr-1.5"></i> <span id="detailBusinessPhone"></span></div>
                         <a id="detailBusinessMapLink" href="#" target="_blank" class="btn-slate-secondary w-full mt-2 py-2 rounded-lg flex items-center justify-center gap-2">
@@ -549,16 +556,16 @@
                     </div>
                 </div>
 
-                <div class="p-4 bg-slate-50 rounded-xl border border-slate-200">
-                    <h4 class="text-xs font-extrabold text-slate-800 uppercase tracking-wider mb-2">Опис послуг та діяльності</h4>
+                <div class="p-4 bg-white rounded-xl border border-slate-300 shadow-2xs">
+                    <h4 class="text-xs font-extrabold text-slate-700 uppercase tracking-wider mb-2">Опис послуг та діяльності</h4>
                     <p id="detailBusinessDesc" class="text-xs text-slate-700 leading-relaxed whitespace-pre-wrap"></p>
                 </div>
             </div>
 
             <div class="border-t border-slate-200 pt-5 space-y-4">
-                <h3 class="text-sm font-extrabold text-slate-900">Відгуки клієнтів</h3>
+                <h3 class="text-sm font-extrabold text-slate-800">Відгуки клієнтів</h3>
 
-                <div class="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-3">
+                <div class="p-4 bg-white rounded-xl border border-slate-300 shadow-2xs space-y-3">
                     <div id="authRequiredForReview" class="text-xs text-rose-600 font-semibold hidden">Увійдіть у систему, щоб залишити відгук.</div>
                     <div id="reviewInputsContainer" class="space-y-3">
                         <div class="flex items-center gap-2">
@@ -571,7 +578,7 @@
                                 <span onclick="setRating(5)" class="text-slate-300" data-star="5">★</span>
                             </div>
                         </div>
-                        <textarea id="inputReviewText" rows="2" placeholder="Ваш відгук про роботу підприємства..." class="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-lg text-slate-900"></textarea>
+                        <textarea id="inputReviewText" rows="2" placeholder="Ваш відгук про роботу підприємства..." class="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-300 rounded-lg text-slate-800 shadow-inner"></textarea>
                         <button onclick="submitBusinessReview()" class="btn-slate-primary px-4 py-2 text-xs rounded-lg cursor-pointer">Надіслати відгук</button>
                     </div>
                 </div>
@@ -582,47 +589,47 @@
     </div>
 
     <!-- ДОДАВАННЯ ПІДПРИЄМСТВА -->
-    <div id="addBusinessModal" class="fixed inset-0 bg-slate-950/75 backdrop-blur-sm hidden items-center justify-center p-4 z-50">
-        <div class="bg-white border border-slate-300 rounded-2xl p-6 max-w-lg w-full shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
+    <div id="addBusinessModal" class="fixed inset-0 bg-slate-600/50 backdrop-blur-xs hidden items-center justify-center p-4 z-50">
+        <div class="bg-slate-50 border border-slate-300 rounded-2xl p-6 max-w-lg w-full shadow-[0_20px_45px_-12px_rgba(71,85,105,0.3)] space-y-4 max-h-[90vh] overflow-y-auto">
             <div class="flex items-center justify-between border-b border-slate-200 pb-3">
-                <h3 class="text-base font-bold text-slate-900">Додати підприємство до каталогу</h3>
-                <button onclick="closeAddBusinessModal()" class="text-slate-400 hover:text-slate-900 font-bold cursor-pointer">✕</button>
+                <h3 class="text-base font-bold text-slate-800">Додати підприємство до каталогу</h3>
+                <button onclick="closeAddBusinessModal()" class="text-slate-400 hover:text-slate-800 font-bold cursor-pointer">✕</button>
             </div>
 
             <form onsubmit="saveCityBusiness(event)" class="space-y-3">
                 <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1">Назва підприємства *</label>
-                    <input type="text" id="inputBusName" required class="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-300 rounded-lg text-slate-900">
+                    <input type="text" id="inputBusName" required class="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-lg text-slate-800 shadow-inner">
                 </div>
                 <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1">Категорія послуг *</label>
-                    <input type="text" id="inputBusCategory" required class="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-300 rounded-lg text-slate-900">
+                    <input type="text" id="inputBusCategory" required class="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-lg text-slate-800 shadow-inner">
                 </div>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
                         <label class="block text-xs font-bold text-slate-700 mb-1">Адреса</label>
-                        <input type="text" id="inputBusAddress" class="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-300 rounded-lg text-slate-900">
+                        <input type="text" id="inputBusAddress" class="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-lg text-slate-800 shadow-inner">
                     </div>
                     <div>
                         <label class="block text-xs font-bold text-slate-700 mb-1">Телефон</label>
-                        <input type="text" id="inputBusPhone" class="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-300 rounded-lg text-slate-900">
+                        <input type="text" id="inputBusPhone" class="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-lg text-slate-800 shadow-inner">
                     </div>
                 </div>
                 <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1">Посилання на Google Maps</label>
-                    <input type="url" id="inputBusMapUrl" class="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-300 rounded-lg text-slate-900">
+                    <input type="url" id="inputBusMapUrl" class="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-lg text-slate-800 shadow-inner">
                 </div>
                 <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1">Фотографія (URL)</label>
-                    <input type="url" id="inputBusPhoto" class="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-300 rounded-lg text-slate-900">
+                    <input type="url" id="inputBusPhoto" class="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-lg text-slate-800 shadow-inner">
                 </div>
                 <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1">Опис послуг *</label>
-                    <textarea id="inputBusDesc" rows="3" required class="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-300 rounded-lg text-slate-900"></textarea>
+                    <textarea id="inputBusDesc" rows="3" required class="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-lg text-slate-800 shadow-inner"></textarea>
                 </div>
                 <div class="flex items-center gap-2">
-                    <input type="checkbox" id="inputBusSponsor" class="rounded text-slate-900 w-4 h-4 cursor-pointer">
-                    <label for="inputBusSponsor" class="text-xs font-semibold text-slate-800 cursor-pointer">Партнерське / закріплене розміщення</label>
+                    <input type="checkbox" id="inputBusSponsor" class="rounded text-slate-600 w-4 h-4 cursor-pointer">
+                    <label for="inputBusSponsor" class="text-xs font-semibold text-slate-700 cursor-pointer">Партнерське / закріплене розміщення</label>
                 </div>
                 <div class="flex justify-end gap-2 pt-2">
                     <button type="button" onclick="closeAddBusinessModal()" class="btn-slate-secondary px-4 py-2 text-xs rounded-lg cursor-pointer">Скасувати</button>
@@ -633,40 +640,40 @@
     </div>
 
     <!-- ПЕРЕГЛЯД НОВИНИ / МАТЕРІАЛУ -->
-    <div id="newsDetailModal" class="fixed inset-0 z-50 hidden bg-slate-950/75 backdrop-blur-sm items-center justify-center p-3 sm:p-6 overflow-y-auto">
-        <div class="bg-white border border-slate-300 rounded-2xl p-6 sm:p-8 max-w-4xl w-full my-auto shadow-2xl space-y-5 max-h-[92vh] overflow-y-auto">
+    <div id="newsDetailModal" class="fixed inset-0 z-50 hidden bg-slate-600/50 backdrop-blur-xs items-center justify-center p-3 sm:p-6 overflow-y-auto">
+        <div class="bg-slate-50 border border-slate-300 rounded-2xl p-6 sm:p-8 max-w-4xl w-full my-auto shadow-[0_20px_45px_-12px_rgba(71,85,105,0.3)] space-y-5 max-h-[92vh] overflow-y-auto">
             <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-3">
                 <div class="flex flex-wrap items-center gap-2 text-xs">
-                    <span id="detailNewsRubric" class="px-2.5 py-0.5 rounded bg-slate-900 text-white font-bold text-[11px]">Новина</span>
-                    <span id="detailNewsCityTag" class="px-2 py-0.5 rounded bg-slate-100 border border-slate-300 text-slate-700 font-semibold text-[11px]"></span>
+                    <span id="detailNewsRubric" class="px-2.5 py-0.5 rounded bg-slate-600 text-white font-bold text-[11px] shadow-2xs">Новина</span>
+                    <span id="detailNewsCityTag" class="px-2 py-0.5 rounded bg-slate-200/80 border border-slate-300 text-slate-700 font-semibold text-[11px]"></span>
                     <span id="detailNewsDateTime" class="text-slate-500 font-medium"></span>
                     <span id="detailNewsAuthor" class="text-slate-600 font-semibold"></span>
                 </div>
-                <button onclick="closeNewsDetailModal()" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold cursor-pointer">✕</button>
+                <button onclick="closeNewsDetailModal()" class="w-8 h-8 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold cursor-pointer">✕</button>
             </div>
 
-            <h2 id="detailNewsTitle" class="font-editorial text-2xl sm:text-4xl font-bold text-slate-900 leading-tight"></h2>
+            <h2 id="detailNewsTitle" class="font-editorial text-2xl sm:text-4xl font-bold text-slate-800 leading-tight"></h2>
 
-            <div class="flex items-center justify-between bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs">
+            <div class="flex items-center justify-between bg-white border border-slate-300 shadow-2xs rounded-lg px-3 py-2 text-xs">
                 <span class="text-slate-600 truncate">Пряме посилання на матеріал</span>
-                <button onclick="copyActiveNewsLink()" class="font-bold text-slate-900 hover:underline flex items-center gap-1 cursor-pointer">
+                <button onclick="copyActiveNewsLink()" class="font-bold text-slate-700 hover:text-slate-900 hover:underline flex items-center gap-1 cursor-pointer">
                     <i class="fa-solid fa-link"></i> Копіювати URL
                 </button>
             </div>
 
-            <div id="detailGalleryContainer" class="hidden relative w-full h-64 sm:h-96 rounded-xl overflow-hidden border border-slate-300 bg-slate-900">
+            <div id="detailGalleryContainer" class="hidden relative w-full h-64 sm:h-96 rounded-xl overflow-hidden border border-slate-300 bg-slate-200 shadow-xs">
                 <img id="detailNewsPhoto" src="" alt="Фото новини" class="w-full h-full object-cover">
-                <button id="prevPhotoBtn" onclick="prevGalleryPhoto()" class="absolute left-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-white/90 text-slate-900 font-bold shadow hidden cursor-pointer">◄</button>
-                <button id="nextPhotoBtn" onclick="nextGalleryPhoto()" class="absolute right-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-white/90 text-slate-900 font-bold shadow hidden cursor-pointer">►</button>
-                <div id="galleryCounter" class="absolute bottom-3 right-3 px-2.5 py-1 bg-slate-900/80 text-white rounded-md text-[11px] font-bold hidden"></div>
+                <button id="prevPhotoBtn" onclick="prevGalleryPhoto()" class="absolute left-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-white/90 border border-slate-300 text-slate-800 font-bold shadow-sm hidden cursor-pointer">◄</button>
+                <button id="nextPhotoBtn" onclick="nextGalleryPhoto()" class="absolute right-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-white/90 border border-slate-300 text-slate-800 font-bold shadow-sm hidden cursor-pointer">►</button>
+                <div id="galleryCounter" class="absolute bottom-3 right-3 px-2.5 py-1 bg-slate-700/85 text-white rounded-md text-[11px] font-bold shadow-2xs hidden"></div>
             </div>
 
-            <div id="detailYoutubeContainer" class="hidden w-full aspect-video rounded-xl overflow-hidden border border-slate-300 bg-black"></div>
-            <div id="detailPanoramaContainer" class="hidden w-full aspect-video rounded-xl overflow-hidden border border-slate-300 bg-black"></div>
+            <div id="detailYoutubeContainer" class="hidden w-full aspect-video rounded-xl overflow-hidden border border-slate-300 bg-slate-200 shadow-xs"></div>
+            <div id="detailPanoramaContainer" class="hidden w-full aspect-video rounded-xl overflow-hidden border border-slate-300 bg-slate-200 shadow-xs"></div>
 
-            <div id="detailNewsText" class="rich-news-content text-sm sm:text-base leading-relaxed text-slate-800 p-5 rounded-xl border border-slate-200 bg-slate-50/70"></div>
+            <div id="detailNewsText" class="rich-news-content text-sm sm:text-base leading-relaxed text-slate-700 p-5 rounded-xl border border-slate-300 bg-white shadow-inner"></div>
 
-            <div id="detailAdBannerContainer" class="hidden rounded-xl p-4 border border-slate-300 bg-slate-50 flex items-center justify-between gap-4">
+            <div id="detailAdBannerContainer" class="hidden rounded-xl p-4 border border-slate-300 bg-white shadow-2xs flex items-center justify-between gap-4">
                 <div>
                     <div class="text-[10px] uppercase font-extrabold text-slate-500">Партнерська інформація</div>
                     <div id="detailAdText" class="text-xs text-slate-800 font-semibold"></div>
@@ -679,7 +686,7 @@
                     <button onclick="triggerEditNews()" class="btn-slate-secondary px-3.5 py-2 text-xs rounded-lg flex items-center gap-1.5 cursor-pointer">
                         <i class="fa-solid fa-pen-to-square"></i> Редагувати
                     </button>
-                    <button onclick="triggerDeleteNews()" class="px-3.5 py-2 bg-rose-50 hover:bg-rose-100 border border-rose-300 text-rose-700 text-xs font-bold rounded-lg flex items-center gap-1.5 cursor-pointer">
+                    <button onclick="triggerDeleteNews()" class="px-3.5 py-2 bg-rose-50 hover:bg-rose-100 border border-rose-300 text-rose-700 text-xs font-bold shadow-2xs rounded-lg flex items-center gap-1.5 cursor-pointer">
                         <i class="fa-solid fa-trash"></i> Видалити
                     </button>
                 </div>
@@ -689,11 +696,11 @@
     </div>
 
     <!-- СТВОРЕННЯ / РЕДАГУВАННЯ НОВИНИ АБО МАТЕРІАЛУ GOOGLE НОВИН -->
-    <div id="addNewsModal" class="fixed inset-0 bg-slate-950/75 backdrop-blur-sm hidden items-center justify-center p-4 z-50">
-        <div class="bg-white border border-slate-300 rounded-2xl p-6 max-w-2xl w-full shadow-2xl space-y-4 max-h-[92vh] overflow-y-auto">
+    <div id="addNewsModal" class="fixed inset-0 bg-slate-600/50 backdrop-blur-xs hidden items-center justify-center p-4 z-50">
+        <div class="bg-slate-50 border border-slate-300 rounded-2xl p-6 max-w-2xl w-full shadow-[0_20px_45px_-12px_rgba(71,85,105,0.3)] space-y-4 max-h-[92vh] overflow-y-auto">
             <div class="flex items-center justify-between border-b border-slate-200 pb-3">
-                <h3 id="addModalTitle" class="text-base font-bold text-slate-900">Публікація матеріалу</h3>
-                <button onclick="closeAddNewsModal()" class="text-slate-400 hover:text-slate-900 font-bold cursor-pointer">✕</button>
+                <h3 id="addModalTitle" class="text-base font-bold text-slate-800">Публікація матеріалу</h3>
+                <button onclick="closeAddNewsModal()" class="text-slate-400 hover:text-slate-800 font-bold cursor-pointer">✕</button>
             </div>
 
             <form onsubmit="saveCityNews(event)" class="space-y-3">
@@ -704,21 +711,21 @@
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                     <div>
                         <label class="block text-xs font-bold text-slate-700 mb-1">Потік публікації *</label>
-                        <select id="inputNewsChannel" class="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-300 rounded-lg text-slate-900 font-semibold">
+                        <select id="inputNewsChannel" class="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-lg text-slate-800 font-semibold shadow-2xs">
                             <option value="city_news">Новини міста</option>
                             <option value="google_news">Google Новини</option>
                         </select>
                     </div>
                     <div>
                         <label class="block text-xs font-bold text-slate-700 mb-1">Місто *</label>
-                        <select id="inputNewsCityBinding" class="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-300 rounded-lg text-slate-900 font-semibold">
+                        <select id="inputNewsCityBinding" class="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-lg text-slate-800 font-semibold shadow-2xs">
                             <option value="current">Поточне місто</option>
                             <option value="all">Усі міста / Загальне</option>
                         </select>
                     </div>
                     <div>
                         <label class="block text-xs font-bold text-slate-700 mb-1">Рубрика</label>
-                        <select id="inputNewsRubric" class="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-300 rounded-lg text-slate-900 font-semibold">
+                        <select id="inputNewsRubric" class="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-lg text-slate-800 font-semibold shadow-2xs">
                             <option value="Інфраструктура та комуналка">Інфраструктура та комуналка</option>
                             <option value="Авто та дороги">Авто та дороги</option>
                             <option value="Громада та суспільство">Громада та суспільство</option>
@@ -729,28 +736,28 @@
 
                 <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1">Заголовок *</label>
-                    <input type="text" id="inputNewsTitle" required placeholder="Чіткий заголовок матеріалу..." class="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-300 rounded-lg text-slate-900">
+                    <input type="text" id="inputNewsTitle" required placeholder="Чіткий заголовок матеріалу..." class="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-lg text-slate-800 shadow-inner">
                 </div>
 
                 <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1">Фотографії (URL через кому, перше фото — обкладинка)</label>
-                    <input type="text" id="inputNewsPhotos" placeholder="https://photo1.jpg, https://photo2.jpg" class="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-300 rounded-lg text-slate-900">
+                    <input type="text" id="inputNewsPhotos" placeholder="https://photo1.jpg, https://photo2.jpg" class="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-lg text-slate-800 shadow-inner">
                 </div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
                         <label class="block text-xs font-bold text-slate-700 mb-1">YouTube посилання</label>
-                        <input type="text" id="inputNewsYoutube" placeholder="https://www.youtube.com/watch?v=..." class="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-300 rounded-lg text-slate-900">
+                        <input type="text" id="inputNewsYoutube" placeholder="https://www.youtube.com/watch?v=..." class="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-lg text-slate-800 shadow-inner">
                     </div>
                     <div>
                         <label class="block text-xs font-bold text-slate-700 mb-1">3D Панорама / Iframe</label>
-                        <input type="text" id="inputNewsPanorama" placeholder="URL або <iframe ...></iframe>" class="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-300 rounded-lg text-slate-900">
+                        <input type="text" id="inputNewsPanorama" placeholder="URL або <iframe ...></iframe>" class="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-lg text-slate-800 shadow-inner">
                     </div>
                 </div>
 
                 <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1">Текст публікації *</label>
-                    <div class="flex flex-wrap items-center gap-1 p-2 bg-slate-100 border border-b-0 border-slate-300 rounded-t-lg">
+                    <div class="flex flex-wrap items-center gap-1 p-2 bg-slate-200/80 border border-b-0 border-slate-300 rounded-t-lg">
                         <button type="button" onmousedown="event.preventDefault(); formatEditor('newsRichEditor', 'bold')" class="editor-tool-btn font-bold"><i class="fa-solid fa-bold"></i></button>
                         <button type="button" onmousedown="event.preventDefault(); formatEditor('newsRichEditor', 'italic')" class="editor-tool-btn italic"><i class="fa-solid fa-italic"></i></button>
                         <button type="button" onmousedown="event.preventDefault(); formatEditor('newsRichEditor', 'underline')" class="editor-tool-btn underline"><i class="fa-solid fa-underline"></i></button>
@@ -759,12 +766,12 @@
                         <button type="button" onmousedown="event.preventDefault(); formatEditor('newsRichEditor', 'insertUnorderedList')" class="editor-tool-btn"><i class="fa-solid fa-list-ul"></i></button>
                         <button type="button" onmousedown="event.preventDefault(); insertEditorLink('newsRichEditor')" class="editor-tool-btn"><i class="fa-solid fa-link"></i></button>
                     </div>
-                    <div id="newsRichEditor" contenteditable="true" data-placeholder="Детальний текст матеріалу..." class="w-full min-h-[140px] max-h-[260px] overflow-y-auto px-3 py-2 text-xs sm:text-sm bg-white border border-slate-300 rounded-b-lg text-slate-900"></div>
+                    <div id="newsRichEditor" contenteditable="true" data-placeholder="Детальний текст матеріалу..." class="w-full min-h-[140px] max-h-[260px] overflow-y-auto px-3 py-2 text-xs sm:text-sm bg-white border border-slate-300 rounded-b-lg text-slate-800 shadow-inner"></div>
                 </div>
 
-                <div class="p-3 bg-slate-50 rounded-lg border border-slate-200 grid grid-cols-1 sm:grid-cols-2 gap-2">
-                    <input type="text" id="inputAdText" placeholder="Партнерський підпис (опціонально)" class="w-full px-3 py-1.5 text-xs bg-white border border-slate-300 rounded-lg text-slate-900">
-                    <input type="url" id="inputAdLink" placeholder="Посилання партнера (https://...)" class="w-full px-3 py-1.5 text-xs bg-white border border-slate-300 rounded-lg text-slate-900">
+                <div class="p-3 bg-white rounded-lg border border-slate-300 shadow-2xs grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    <input type="text" id="inputAdText" placeholder="Партнерський підпис (опціонально)" class="w-full px-3 py-1.5 text-xs bg-slate-50 border border-slate-300 rounded-lg text-slate-800 shadow-inner">
+                    <input type="url" id="inputAdLink" placeholder="Посилання партнера (https://...)" class="w-full px-3 py-1.5 text-xs bg-slate-50 border border-slate-300 rounded-lg text-slate-800 shadow-inner">
                 </div>
 
                 <div class="flex justify-end gap-2 pt-2">
@@ -776,18 +783,18 @@
     </div>
 
     <!-- ДОДАВАННЯ ЗАПИСУ ДО БЛОКУ «ДЕПУТАТСЬКА ДІЯЛЬНІСТЬ» -->
-    <div id="addCouncilModal" class="fixed inset-0 bg-slate-950/75 backdrop-blur-sm hidden items-center justify-center p-4 z-50">
-        <div class="bg-white border border-slate-300 rounded-2xl p-6 max-w-xl w-full shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
+    <div id="addCouncilModal" class="fixed inset-0 bg-slate-600/50 backdrop-blur-xs hidden items-center justify-center p-4 z-50">
+        <div class="bg-slate-50 border border-slate-300 rounded-2xl p-6 max-w-xl w-full shadow-[0_20px_45px_-12px_rgba(71,85,105,0.3)] space-y-4 max-h-[90vh] overflow-y-auto">
             <div class="flex items-center justify-between border-b border-slate-200 pb-3">
-                <h3 class="text-base font-bold text-slate-900">Новий запис — Депутатська діяльність</h3>
-                <button onclick="closeAddCouncilModal()" class="text-slate-400 hover:text-slate-900 font-bold cursor-pointer">✕</button>
+                <h3 class="text-base font-bold text-slate-800">Новий запис — Депутатська діяльність</h3>
+                <button onclick="closeAddCouncilModal()" class="text-slate-400 hover:text-slate-800 font-bold cursor-pointer">✕</button>
             </div>
 
             <form onsubmit="saveCouncilRecord(event)" class="space-y-3">
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
                         <label class="block text-xs font-bold text-slate-700 mb-1">Напрямок *</label>
-                        <select id="inputCouncilType" class="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-300 rounded-lg text-slate-900 font-semibold">
+                        <select id="inputCouncilType" class="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-lg text-slate-800 font-semibold shadow-2xs">
                             <option value="Сесія та рішення">Сесія та рішення</option>
                             <option value="Депутатський запит">Депутатський запит</option>
                             <option value="Звернення громадян">Звернення громадян</option>
@@ -796,18 +803,18 @@
                     </div>
                     <div>
                         <label class="block text-xs font-bold text-slate-700 mb-1">Номер / Код *</label>
-                        <input type="text" id="inputCouncilCode" required placeholder="Наприклад: № 142 / Зв-08" class="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-300 rounded-lg text-slate-900">
+                        <input type="text" id="inputCouncilCode" required placeholder="Наприклад: № 142 / Зв-08" class="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-lg text-slate-800 shadow-inner">
                     </div>
                 </div>
 
                 <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1">Тема *</label>
-                    <input type="text" id="inputCouncilTitle" required placeholder="Коротке формулювання питання чи звернення..." class="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-300 rounded-lg text-slate-900">
+                    <input type="text" id="inputCouncilTitle" required placeholder="Коротке формулювання питання чи звернення..." class="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-lg text-slate-800 shadow-inner">
                 </div>
 
                 <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1">Статус</label>
-                    <select id="inputCouncilStatus" class="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-300 rounded-lg text-slate-900 font-semibold">
+                    <select id="inputCouncilStatus" class="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-lg text-slate-800 font-semibold shadow-2xs">
                         <option value="Ухвалено">Ухвалено</option>
                         <option value="Направлено запит">Направлено запит</option>
                         <option value="В опрацюванні">В опрацюванні</option>
@@ -817,7 +824,7 @@
 
                 <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1">Деталі та результат *</label>
-                    <textarea id="inputCouncilNotes" rows="4" required placeholder="Факти, локація/округ, комісія, строковість та висновки..." class="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-300 rounded-lg text-slate-900"></textarea>
+                    <textarea id="inputCouncilNotes" rows="4" required placeholder="Факти, локація/округ, комісія, строковість та висновки..." class="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-lg text-slate-800 shadow-inner"></textarea>
                 </div>
 
                 <div class="flex justify-end gap-2 pt-2">
@@ -829,7 +836,7 @@
     </div>
 
     <!-- FOOTER -->
-    <footer class="bg-white border-t border-slate-300 text-slate-600 text-xs py-4 text-center">
+    <footer class="bg-slate-50 border-t border-slate-300 shadow-[0_-4px_12px_-4px_rgba(71,85,105,0.1)] text-slate-600 text-xs py-4 text-center">
         <p>© 2026 Neoservice.ks.ua — Портал громади та міський довідник.</p>
     </footer>
 
@@ -853,7 +860,7 @@
         let currentUser = null;
         let UKRAINE_REGIONS = {
             volyn: { name: "Волинська область", mainCity: "Луцьк", cities: { lutsk: "Луцьк", kovel: "Ковель", volodymyr: "Володимир", novovolynsk: "Нововолинськ", kivertsi: "Ківерці", rozhyshche: "Рожище", kamin_kashyrskyi: "Камінь-Каширський", luboml: "Любомль", horokhiv: "Горохів", ratne: "Ратне", manevychi: "Маневичі", tsuma: "Цумань", shatsk: "Шацьк", ivanychi: "Іваничі", lokachi: "Локачі", turiysk: "Турійськ" } },
-            rivne: { name: "Рівненська область", mainCity: "Рівне", cities: { kostopil: "Костопіль", rivne: "Рівне", varash: "Вараш", dubno: "Дубно", sarny: "Сарни", zdołbuniv: "Здолбунів", ostroh: "Острог", berezne: "Березне", radauly: "Радивилів", rokytne: "Рокитне", korets: "Корець", dubrovytsia: "Дубровиця", mluniv: "Млинів", hoschcha: "Гоща", klevan: "Клевань", zarichne: "Зарічне" } },
+            rivne: { name: "Рівненська область", mainCity: "Рівне", cities: { kostopil: "Костопіль", rivne: "Рівне", varash: "Вараш", dubno: "Дубно", sarny: "Сарни", zdolbuniv: "Здолбунів", ostroh: "Острог", berezne: "Березне", radauly: "Радивилів", rokytne: "Рокитне", korets: "Корець", dubrovytsia: "Дубровиця", mluniv: "Млинів", hoschcha: "Гоща", klevan: "Клевань", zarichne: "Зарічне" } },
             zhytomyr: { name: "Житомирська область", mainCity: "Житомир", cities: { zhytomyr: "Житомир", berdychiv: "Бердичів", korosten: "Коростень", zviahel: "Звягель", malyn: "Малин", baranivka: "Баранівка", ovruch: "Овруч", radomyshl: "Радомишль", andrushivka: "Андрушівка", olevsk: "Олевськ", chudniv: "Чуднів", chornyakhiv: "Черняхів", romaniv: "Романів", emilchyne: "Ємільчине", popilnya: "Попільня" } },
             kyiv: { name: "Київська область", mainCity: "Київ", cities: { kyiv: "Київ", bila_tserkva: "Біла Церква", brovary: "Бровари", borispil: "Бориспіль", irpin: "Ірпінь", bucha: "Буча", vasylkiv: "Васильків", fastiv: "Фастів", vyshhorod: "Вишгород", obukhiv: "Обухів", boyarka: "Боярка", pereyaslav: "Переяслав", kaharlyk: "Кагарлик", yagotyn: "Яготин", skvyra: "Сквира", ukrainka: "Українка", berezan: "Березань", bohuslav: "Богуслав", tetiyiv: "Тетіїв", tarashcha: "Тараща", hostomel: "Гостомель", vyshneve: "Вишневе", ivankiv: "Іванків", borodyanka: "Бородянка" } },
             chernihiv: { name: "Чернігівська область", mainCity: "Чернігів", cities: { chernihiv: "Чернігів", nizhyn: "Ніжин", pryluky: "Прилуки", bakhmach: "Бахмач", nosivka: "Носівка", novhorod_siverskyi: "Новгород-Сіверський", korukivka: "Корюківка", horodnya: "Городня", mena: "Мена", snosvk: "Сновськ", ichnya: "Ічня", bobrovytsia: "Бобровиця", borzna: "Борзна", oster: "Остер", semenivka: "Семенівка" } },
@@ -909,13 +916,13 @@
             if (badge) {
                 if (user) {
                     badge.textContent = user.email.split('@')[0];
-                    badge.className = "text-[11px] px-2.5 py-1 rounded-md bg-slate-900 text-white font-bold";
+                    badge.className = "text-[11px] px-2.5 py-1 rounded-md bg-slate-600 text-white font-bold shadow-2xs";
                     if (userAddNewsBtn) userAddNewsBtn.style.display = 'flex';
                     if (addGoogleNewsBtn) addGoogleNewsBtn.style.display = 'flex';
                     if (guestLoginNewsHint) guestLoginNewsHint.style.display = 'none';
                 } else {
                     badge.textContent = "Гість";
-                    badge.className = "text-[11px] px-2.5 py-1 rounded-md bg-slate-100 border border-slate-200 text-slate-600 font-semibold";
+                    badge.className = "text-[11px] px-2.5 py-1 rounded-md bg-slate-200/80 border border-slate-300 text-slate-600 font-semibold";
                     if (userAddNewsBtn) userAddNewsBtn.style.display = 'none';
                     if (addGoogleNewsBtn) addGoogleNewsBtn.style.display = 'none';
                     if (guestLoginNewsHint) guestLoginNewsHint.style.display = 'flex';
@@ -1032,7 +1039,6 @@
                 renderCurrentCity();
             });
 
-            // Новини виключно обраного міста
             unsubscribeNews = db.collection('city_news')
                 .where('cityKey', '==', storageKey)
                 .onSnapshot(snapshot => {
@@ -1054,7 +1060,6 @@
                     console.warn("Помилка підписки на новини міста:", err.message);
                 });
 
-            // Відокремлений потік Google Новин
             unsubscribeGoogleNews = db.collection('google_news')
                 .onSnapshot(snapshot => {
                     googleNewsList = [];
@@ -1443,19 +1448,19 @@
             tbody.innerHTML = '';
             filtered.forEach(r => {
                 const tr = document.createElement('tr');
-                tr.className = "hover:bg-slate-50";
+                tr.className = "hover:bg-slate-100/70 transition-colors";
                 tr.innerHTML = `
                     <td class="p-3 text-[11px] font-medium text-slate-500 whitespace-nowrap">${r.dateTime || ''}</td>
                     <td class="p-3">
-                        <div class="font-bold text-slate-900">${r.type}</div>
+                        <div class="font-bold text-slate-800">${r.type}</div>
                         <div class="text-[11px] text-slate-500 font-mono">${r.code}</div>
                     </td>
                     <td class="p-3">
-                        <div class="font-bold text-slate-900">${r.title}</div>
+                        <div class="font-bold text-slate-800">${r.title}</div>
                         <div class="text-xs text-slate-600 mt-0.5 whitespace-pre-wrap">${r.notes}</div>
                     </td>
                     <td class="p-3 whitespace-nowrap">
-                        <span class="px-2.5 py-1 rounded-md bg-slate-100 border border-slate-300 text-slate-800 text-[11px] font-bold">${r.status}</span>
+                        <span class="px-2.5 py-1 rounded-md bg-slate-200/80 border border-slate-300 text-slate-700 text-[11px] font-bold">${r.status}</span>
                     </td>
                     <td class="p-3 text-right whitespace-nowrap">
                         ${isAdmin ? `<button onclick="deleteCouncilRecord('${r.id}')" class="px-2 py-1 text-rose-600 hover:bg-rose-50 rounded text-xs font-bold cursor-pointer" title="Видалити">✕</button>` : '<span class="text-slate-400 text-[11px]">—</span>'}
@@ -1556,6 +1561,23 @@
             renderBusinessGrid();
         }
 
+        function renderPaginationControls(container, currentPage, totalPages, onPageSelect) {
+            if (!container) return;
+            container.innerHTML = '';
+            if (totalPages <= 1) return;
+
+            for (let p = 1; p <= totalPages; p++) {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.textContent = String(p);
+                btn.className = p === currentPage
+                    ? 'px-3 py-1 rounded-lg bg-slate-600 text-white text-xs font-bold shadow-2xs cursor-pointer'
+                    : 'btn-slate-secondary px-3 py-1 rounded-lg text-xs cursor-pointer';
+                btn.onclick = () => onPageSelect(p);
+                container.appendChild(btn);
+            }
+        }
+
         function renderBusinessGrid() {
             const grid = document.getElementById('cityBusinessGrid');
             const paginationContainer = document.getElementById('businessPagination');
@@ -1594,16 +1616,16 @@
                 card.className = 'dossier-card overflow-hidden flex flex-col justify-between';
                 card.innerHTML = `
                     <div>
-                        <div class="w-full h-40 overflow-hidden bg-slate-100 relative">
+                        <div class="w-full h-40 overflow-hidden bg-slate-200 border-b border-slate-200 relative">
                             <img src="${item.photo}" alt="${item.name}" class="w-full h-full object-cover">
-                            ${item.isSponsor ? '<span class="absolute top-2 right-2 px-2 py-0.5 bg-slate-900 text-white text-[10px] font-bold rounded">Партнер</span>' : ''}
+                            ${item.isSponsor ? '<span class="absolute top-2 right-2 px-2 py-0.5 bg-slate-600 text-white text-[10px] font-bold rounded shadow-2xs">Партнер</span>' : ''}
                         </div>
                         <div class="p-4 space-y-1.5">
                             <div class="flex justify-between items-center text-[11px]">
                                 <span class="font-bold text-slate-600 uppercase">${item.category}</span>
-                                <span class="font-bold text-slate-800">★ ${avgRating || '—'} (${reviews.length})</span>
+                                <span class="font-bold text-slate-700">★ ${avgRating || '—'} (${reviews.length})</span>
                             </div>
-                            <h3 class="font-editorial text-xl font-bold text-slate-900">${item.name}</h3>
+                            <h3 class="font-editorial text-xl font-bold text-slate-800">${item.name}</h3>
                             <p class="text-xs text-slate-600 line-clamp-2">${item.desc}</p>
                             <div class="pt-1 text-[11px] text-slate-500 space-y-0.5">
                                 ${item.address ? `<div><i class="fa-solid fa-location-dot mr-1"></i>${item.address}</div>` : ''}
@@ -1611,13 +1633,18 @@
                             </div>
                         </div>
                     </div>
-                    <div class="p-4 pt-2 border-t border-slate-100">
+                    <div class="p-4 pt-2 border-t border-slate-200 bg-slate-50/70">
                         <button onclick="openBusinessDetail('${item.id}')" class="btn-slate-secondary w-full py-2 rounded-lg text-xs cursor-pointer">
                             Деталі та відгуки
                         </button>
                     </div>
                 `;
                 grid.appendChild(card);
+            });
+
+            renderPaginationControls(paginationContainer, currentBusinessPage, totalPages, (page) => {
+                currentBusinessPage = page;
+                renderBusinessGrid();
             });
         }
 
@@ -1708,7 +1735,7 @@
             }
             reviews.forEach(rev => {
                 const div = document.createElement('div');
-                div.className = 'p-3 bg-slate-50 rounded-lg border border-slate-200 text-xs space-y-1';
+                div.className = 'p-3 bg-white rounded-lg border border-slate-300 shadow-2xs text-xs space-y-1';
                 div.innerHTML = `
                     <div class="flex justify-between font-bold text-slate-800">
                         <span>${rev.author.split('@')[0]} • <span class="text-amber-500">${'★'.repeat(rev.rating)}</span></span>
@@ -1724,20 +1751,27 @@
         // НОВИНИ МІСТА ТА ВІДОКРЕМЛЕНІ GOOGLE НОВИНИ
         // =========================================================
         function formatEditor(editorId, command) {
-            document.execCommand(command, false, null);
-            document.getElementById(editorId)?.focus();
+            const editor = document.getElementById(editorId);
+            editor?.focus();
+            if (typeof document.execCommand === 'function') {
+                document.execCommand(command, false, null);
+            }
         }
 
         function formatEditorBlock(editorId, tag) {
-            document.execCommand('formatBlock', false, tag);
-            document.getElementById(editorId)?.focus();
+            const editor = document.getElementById(editorId);
+            editor?.focus();
+            if (typeof document.execCommand === 'function') {
+                document.execCommand('formatBlock', false, tag);
+            }
         }
 
         function insertEditorLink(editorId) {
             const url = prompt("Введіть посилання (URL):", "https://");
-            if (url && url !== "https://") {
+            const editor = document.getElementById(editorId);
+            editor?.focus();
+            if (url && url !== "https://" && typeof document.execCommand === 'function') {
                 document.execCommand('createLink', false, url);
-                document.getElementById(editorId)?.focus();
             }
         }
 
@@ -1774,11 +1808,11 @@
             const cityBtn = document.getElementById('gnewsScopeCityBtn');
             const allBtn = document.getElementById('gnewsScopeAllBtn');
             if (scope === 'city') {
-                cityBtn.className = "px-3 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-bold cursor-pointer";
-                allBtn.className = "px-3 py-1.5 rounded-lg bg-slate-100 text-slate-700 border border-slate-300 text-xs font-bold cursor-pointer";
+                cityBtn.className = "px-3 py-1.5 rounded-lg bg-slate-600 text-white text-xs font-bold shadow-2xs cursor-pointer";
+                allBtn.className = "px-3 py-1.5 rounded-lg bg-white text-slate-700 border border-slate-300 shadow-2xs text-xs font-bold cursor-pointer";
             } else {
-                allBtn.className = "px-3 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-bold cursor-pointer";
-                cityBtn.className = "px-3 py-1.5 rounded-lg bg-slate-100 text-slate-700 border border-slate-300 text-xs font-bold cursor-pointer";
+                allBtn.className = "px-3 py-1.5 rounded-lg bg-slate-600 text-white text-xs font-bold shadow-2xs cursor-pointer";
+                cityBtn.className = "px-3 py-1.5 rounded-lg bg-white text-slate-700 border border-slate-300 shadow-2xs text-xs font-bold cursor-pointer";
             }
             renderGoogleNewsGrid();
         }
@@ -1789,15 +1823,16 @@
                 alert("Увійдіть у свій акаунт, щоб публікувати матеріали.");
                 return;
             }
+            const normalizedChannel = defaultChannel === 'google_news' ? 'google_news' : 'city_news';
             const cityName = getActiveCityData().name;
             document.getElementById('editNewsDocId').value = '';
-            document.getElementById('editNewsCollection').value = defaultChannel;
+            document.getElementById('editNewsCollection').value = normalizedChannel;
             document.getElementById('editLegacyIndex').value = '-1';
-            document.getElementById('addModalTitle').textContent = defaultChannel === 'google_news'
+            document.getElementById('addModalTitle').textContent = normalizedChannel === 'google_news'
                 ? 'Публікація у Google Новини'
                 : `Публікація новини — ${cityName}`;
 
-            document.getElementById('inputNewsChannel').value = defaultChannel;
+            document.getElementById('inputNewsChannel').value = normalizedChannel;
             document.getElementById('inputNewsCityBinding').value = 'current';
             document.getElementById('inputNewsCityBinding').options[0].textContent = cityName;
 
@@ -1949,22 +1984,22 @@
             card.onclick = () => openNewsDetail(item);
             card.innerHTML = `
                 <div>
-                    <div class="w-full h-44 overflow-hidden bg-slate-100 relative">
+                    <div class="w-full h-44 overflow-hidden bg-slate-200 border-b border-slate-200 relative">
                         <img src="${coverPhoto}" alt="${item.title}" class="w-full h-full object-cover">
-                        ${showCityBadge ? `<span class="absolute top-2 left-2 px-2 py-0.5 bg-slate-900/85 text-white rounded text-[10px] font-semibold">${cityLabel}</span>` : ''}
+                        ${showCityBadge ? `<span class="absolute top-2 left-2 px-2 py-0.5 bg-slate-700/90 text-white rounded text-[10px] font-semibold shadow-2xs">${cityLabel}</span>` : ''}
                     </div>
                     <div class="p-4 space-y-2">
                         <div class="flex items-center justify-between gap-2 text-[11px] text-slate-500 font-medium">
-                            <span class="px-2 py-0.5 rounded bg-slate-100 text-slate-800 font-bold text-[10px]">${rubricLabel}</span>
+                            <span class="px-2 py-0.5 rounded bg-slate-200/80 border border-slate-200 text-slate-700 font-bold text-[10px]">${rubricLabel}</span>
                             <span>${item.date || ''}</span>
                         </div>
-                        <h3 class="font-editorial text-xl font-bold text-slate-900 line-clamp-2 leading-snug">${item.title}</h3>
+                        <h3 class="font-editorial text-xl font-bold text-slate-800 line-clamp-2 leading-snug">${item.title}</h3>
                         <p class="text-xs text-slate-600 line-clamp-2">${previewText}</p>
                     </div>
                 </div>
-                <div class="px-4 py-3 border-t border-slate-100 flex items-center justify-between text-[11px]">
+                <div class="px-4 py-3 border-t border-slate-200 bg-slate-50/70 flex items-center justify-between text-[11px]">
                     <span class="text-slate-500 truncate">${authorEmail ? authorEmail.split('@')[0] : 'Редакція'}</span>
-                    <span class="font-bold text-slate-900">Читати матеріал ➔</span>
+                    <span class="font-bold text-slate-700">Читати матеріал ➔</span>
                 </div>
             `;
             return card;
@@ -2000,6 +2035,11 @@
 
             pageItems.forEach(item => {
                 grid.appendChild(buildArticleCardElement(item, false));
+            });
+
+            renderPaginationControls(paginationContainer, currentNewsPage, totalPages, (page) => {
+                currentNewsPage = page;
+                renderNewsGrid();
             });
         }
 

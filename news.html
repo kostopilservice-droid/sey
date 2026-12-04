@@ -205,7 +205,7 @@
                     <span>/</span>
                     <a href="gnews.html" class="hover:text-slate-800">Новини</a>
                     <span>/</span>
-                    <a id="breadcrumbCityLink" href="city.html" class="hover:text-slate-800 font-semibold text-slate-700">Місто</a>
+                    <a id="breadcrumbCityLink" href="city.html" class="hover:text-slate-800 font-semibold text-slate-700">Загальне</a>
                     <span>/</span>
                     <span id="breadcrumbArticleTitle" class="text-slate-600 truncate max-w-[200px] sm:max-w-sm">Матеріал</span>
                 </nav>
@@ -233,7 +233,7 @@
             <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-3.5">
                 <div class="flex flex-wrap items-center gap-2">
                     <span id="articleChannelBadge" class="px-2.5 py-0.5 rounded bg-slate-600 text-white text-[10px] font-bold uppercase tracking-wider shadow-2xs">Публікація</span>
-                    <span id="articleCityBadge" class="px-2.5 py-0.5 rounded bg-slate-200/80 border border-slate-300 text-slate-700 text-[11px] font-bold">Місто</span>
+                    <span id="articleCityBadge" class="px-2.5 py-0.5 rounded bg-slate-200/80 border border-slate-300 text-slate-700 text-[11px] font-bold">Загальне</span>
                     <span id="articleRubricBadge" class="px-2.5 py-0.5 rounded bg-slate-200/80 border border-slate-300 text-slate-700 text-[11px] font-semibold">Рубрика</span>
                 </div>
 
@@ -426,7 +426,14 @@
     </footer>
 
     <script>
-        const ADMIN_EMAIL = 'kostopilservice@gmail.com';
+        const ADMIN_EMAILS = [
+            "kostopilservice@gmail.com",
+            "admin@neoservice.ks.ua",
+            "olegdriganec@gmail.com"
+        ];
+        const DEFAULT_OG_IMAGE = "https://images.unsplash.com/photo-1585829365295-ab7cd400c167?w=1200";
+        const SITE_ORIGIN = "https://neoservice.ks.ua";
+
         const firebaseConfig = {
             apiKey: "AIzaSyBlKoP6-M8tdrKq88bSdnWSnak5Gpddnpk",
             authDomain: "neoservice-ks-ua.firebaseapp.com",
@@ -444,33 +451,494 @@
 
         let currentUser = null;
         let currentArticle = null;
+        let currentDocId = "";
+        let currentCollection = "google_news";
+        let currentLegacyIndex = -1;
         let currentArticlePhotos = [];
         let currentPhotoIndex = 0;
 
         const urlParams = new URLSearchParams(window.location.search);
         const paramId = (urlParams.get('id') || '').trim();
         const paramChannel = (urlParams.get('channel') || '').trim();
-        const paramLegacy = parseInt(urlParams.get('legacy') || '-1', 10);
-        const paramRegion = (urlParams.get('region') || 'rivne').trim().toLowerCase();
-        const paramCity = (urlParams.get('city') || 'kostopil').trim().toLowerCase();
+        const paramLegacy = parseInt(urlParams.get('legacy') || urlParams.get('idx') || '-1', 10);
+        const paramRegion = (urlParams.get('region') || '').trim().toLowerCase();
+        const paramCity = (urlParams.get('city') || '').trim().toLowerCase();
 
-        function syncCityLinks(cityLabelText) {
-            const cityHref = `city.html?region=${encodeURIComponent(paramRegion)}&city=${encodeURIComponent(paramCity)}`;
+        function cleanDisplayText(rawStr) {
+            return String(rawStr || '')
+                .replace(/Не нравится(?=[А-ЯІЇЄҐA-Z])/g, '')
+                .replace(/,\s*$/g, '')
+                .trim();
+        }
+
+        function stripHtmlTags(htmlStr) {
+            const temp = document.createElement('div');
+            temp.innerHTML = htmlStr || '';
+            return (temp.textContent || temp.innerText || '')
+                .replace(/\s+/g, ' ')
+                .trim();
+        }
+
+        function makeExcerpt(text, maxLen = 160) {
+            const clean = stripHtmlTags(text);
+            if (!clean) {
+                return "Публікація на порталі Neoservice.ks.ua: текст матеріалу, фото, відео та корисна інформація.";
+            }
+            if (clean.length <= maxLen) return clean;
+            return clean.slice(0, maxLen - 1).trimEnd() + "…";
+        }
+
+        function sanitizeHtml(htmlStr) {
+            const temp = document.createElement('div');
+            temp.innerHTML = htmlStr || '';
+            temp.querySelectorAll('script, style, object, embed').forEach(el => el.remove());
+            temp.querySelectorAll('*').forEach(el => {
+                for (let i = el.attributes.length - 1; i >= 0; i--) {
+                    if (el.attributes[i].name.toLowerCase().startsWith('on')) {
+                        el.removeAttribute(el.attributes[i].name);
+                    }
+                }
+            });
+            temp.querySelectorAll('a').forEach(a => {
+                const href = (a.getAttribute('href') || '').trim();
+                if (/^javascript:/i.test(href)) {
+                    a.removeAttribute('href');
+                } else if (href) {
+                    a.setAttribute('target', '_blank');
+                    a.setAttribute('rel', 'noopener noreferrer');
+                }
+            });
+            return temp.innerHTML.trim();
+        }
+
+        function toIsoDateString(rawDate) {
+            if (!rawDate) return new Date().toISOString();
+            if (typeof rawDate.toDate === "function") {
+                const d = rawDate.toDate();
+                return isNaN(d.getTime()) ? new Date().toISOString() : d.toISOString();
+            }
+            if (typeof rawDate === "object" && typeof rawDate.seconds === "number") {
+                const d = new Date(rawDate.seconds * 1000);
+                return isNaN(d.getTime()) ? new Date().toISOString() : d.toISOString();
+            }
+            const parsed = new Date(rawDate);
+            return isNaN(parsed.getTime()) ? new Date().toISOString() : parsed.toISOString();
+        }
+
+        function formatHumanDate(rawDate) {
+            const iso = toIsoDateString(rawDate);
+            const d = new Date(iso);
+            return d.toLocaleString("uk-UA", {
+                day: "numeric",
+                month: "long",
+                year: "numeric",
+                hour: "2-digit",
+                minute: "2-digit"
+            });
+        }
+
+        function normalizeImageUrl(url) {
+            const raw = String(url || "").trim();
+            if (!raw) return DEFAULT_OG_IMAGE;
+            if (/^https?:\/\//i.test(raw)) return raw;
+            if (raw.startsWith("/")) return SITE_ORIGIN + raw;
+            return DEFAULT_OG_IMAGE;
+        }
+
+        function resolveCityMeta(article) {
+            const isGeneral = article?.cityKey === "all_cities" || (!article?.cityName && !article?.city && !paramCity);
+            if (isGeneral) {
+                return {
+                    isGeneral: true,
+                    label: "Загальне / Усі міста",
+                    href: "city.html"
+                };
+            }
+            const regionSlug = (article?.regionSlug || paramRegion || "").trim().toLowerCase();
+            const citySlug = (article?.citySlug || paramCity || "").trim().toLowerCase();
+            const cityName = cleanDisplayText(article?.cityName || article?.city || citySlug || "Місто");
+            const href = (regionSlug && citySlug)
+                ? `city.html?region=${encodeURIComponent(regionSlug)}&city=${encodeURIComponent(citySlug)}`
+                : "city.html";
+            return {
+                isGeneral: false,
+                label: cityName,
+                href
+            };
+        }
+
+        function syncCityLinks(cityMeta) {
             const topBtn = document.getElementById('backToCityNavBtn');
             const topText = document.getElementById('backToCityNavText');
             const crumbCity = document.getElementById('breadcrumbCityLink');
             const bottomBtn = document.getElementById('bottomBackCityBtn');
             const bottomLabel = document.getElementById('bottomBackCityLabel');
 
-            if (topBtn) topBtn.href = cityHref;
+            if (topBtn) topBtn.href = cityMeta.href;
             if (crumbCity) {
-                crumbCity.href = cityHref;
-                if (cityLabelText) crumbCity.textContent = cityLabelText;
+                crumbCity.href = cityMeta.href;
+                crumbCity.textContent = cityMeta.isGeneral ? "Загальне" : cityMeta.label;
             }
-            if (bottomBtn) bottomBtn.href = cityHref;
-            if (topText && cityLabelText) topText.textContent = `Портал: ${cityLabelText}`;
-            if (bottomLabel && cityLabelText) bottomLabel.textContent = `До порталу: ${cityLabelText}`;
+            if (bottomBtn) bottomBtn.href = cityMeta.href;
+            if (topText) {
+                topText.textContent = cityMeta.isGeneral ? "Портал міст" : `Портал: ${cityMeta.label}`;
+            }
+            if (bottomLabel) {
+                bottomLabel.textContent = cityMeta.isGeneral ? "До порталу міст" : `До порталу: ${cityMeta.label}`;
+            }
         }
+
+        function buildCanonicalUrl(col, docId, legacyIdx) {
+            const url = new URL(`${SITE_ORIGIN}/news.html`);
+            if (docId) {
+                url.searchParams.set("id", docId);
+                url.searchParams.set("channel", col === "city_news" ? "city_news" : "google_news");
+            } else if (legacyIdx >= 0) {
+                url.searchParams.set("idx", String(legacyIdx));
+            }
+            return url.toString();
+        }
+
+        function updateSeoAndJsonLd(article, col, docId, legacyIdx) {
+            const title = cleanDisplayText(article.title || "Публікація");
+            const fullTitle = `${title} — Neoservice.ks.ua`;
+            const plainBody = stripHtmlTags(article.body || article.text || article.content || "");
+            const description = makeExcerpt(plainBody, 160);
+            const rawPhotos = Array.isArray(article.photos) && article.photos.length
+                ? article.photos
+                : (article.photo || article.image || article.coverImage ? [article.photo || article.image || article.coverImage] : []);
+            const photos = (rawPhotos.length ? rawPhotos : [DEFAULT_OG_IMAGE]).map(normalizeImageUrl);
+            const mainImage = photos[0] || DEFAULT_OG_IMAGE;
+            const canonicalUrl = buildCanonicalUrl(col, docId, legacyIdx);
+            const datePublished = toIsoDateString(article.createdAt || article.date || article.publishedAt);
+            const dateModified = toIsoDateString(article.updatedAt || article.createdAt || article.date);
+            const authorName = cleanDisplayText(article.authorName || article.author || article.userEmail || "Neoservice.ks.ua");
+
+            document.title = fullTitle;
+            const pageTitleEl = document.getElementById("pageTitle");
+            if (pageTitleEl) pageTitleEl.textContent = fullTitle;
+
+            const setMeta = (id, attr, val) => {
+                const el = document.getElementById(id);
+                if (el) el.setAttribute(attr, val);
+            };
+
+            setMeta("metaDescription", "content", description);
+            setMeta("ogTitle", "content", fullTitle);
+            setMeta("ogDescription", "content", description);
+            setMeta("ogType", "content", "article");
+            setMeta("ogImage", "content", mainImage);
+
+            const canonicalEl = document.getElementById("canonicalLink");
+            if (canonicalEl) canonicalEl.setAttribute("href", canonicalUrl);
+
+            const jsonLdPayload = {
+                "@context": "https://schema.org",
+                "@type": "NewsArticle",
+                "mainEntityOfPage": {
+                    "@type": "WebPage",
+                    "@id": canonicalUrl
+                },
+                "headline": title.slice(0, 110),
+                "description": description,
+                "image": photos,
+                "datePublished": datePublished,
+                "dateModified": dateModified,
+                "author": {
+                    "@type": "Organization",
+                    "name": authorName,
+                    "url": SITE_ORIGIN
+                },
+                "publisher": {
+                    "@type": "Organization",
+                    "name": "NEOSERVICE.KS.UA",
+                    "url": SITE_ORIGIN,
+                    "logo": {
+                        "@type": "ImageObject",
+                        "url": DEFAULT_OG_IMAGE
+                    }
+                }
+            };
+
+            let scriptEl = document.getElementById("jsonLdNews");
+            if (!scriptEl) {
+                scriptEl = document.createElement("script");
+                scriptEl.id = "jsonLdNews";
+                scriptEl.type = "application/ld+json";
+                document.head.appendChild(scriptEl);
+            }
+            scriptEl.textContent = JSON.stringify(jsonLdPayload);
+        }
+
+        function extractYoutubeId(url) {
+            if (!url) return "";
+            const match = String(url).match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|shorts\/))([A-Za-z0-9_-]{6,})/);
+            return match ? match[1] : "";
+        }
+
+        function renderGallery(photos) {
+            const galleryBox = document.getElementById("articleGalleryBox");
+            const mainImg = document.getElementById("articleMainPhoto");
+            const thumbsBox = document.getElementById("articleThumbsBox");
+            const prevBtn = document.getElementById("prevPhotoBtn");
+            const nextBtn = document.getElementById("nextPhotoBtn");
+            const counterEl = document.getElementById("photoCounterBadge");
+
+            currentArticlePhotos = Array.isArray(photos) && photos.length ? photos.map(normalizeImageUrl) : [];
+            if (!currentArticlePhotos.length) {
+                galleryBox.classList.add("hidden");
+                return;
+            }
+
+            galleryBox.classList.remove("hidden");
+            currentPhotoIndex = 0;
+
+            const showPhoto = (idx) => {
+                currentPhotoIndex = (idx + currentArticlePhotos.length) % currentArticlePhotos.length;
+                mainImg.src = currentArticlePhotos[currentPhotoIndex];
+                if (currentArticlePhotos.length > 1) {
+                    prevBtn.classList.remove("hidden");
+                    nextBtn.classList.remove("hidden");
+                    counterEl.classList.remove("hidden");
+                    counterEl.textContent = `${currentPhotoIndex + 1} / ${currentArticlePhotos.length}`;
+                } else {
+                    prevBtn.classList.add("hidden");
+                    nextBtn.classList.add("hidden");
+                    counterEl.classList.add("hidden");
+                }
+            };
+
+            window.prevArticlePhoto = () => showPhoto(currentPhotoIndex - 1);
+            window.nextArticlePhoto = () => showPhoto(currentPhotoIndex + 1);
+
+            thumbsBox.innerHTML = "";
+            if (currentArticlePhotos.length > 1) {
+                currentArticlePhotos.forEach((src, i) => {
+                    const btn = document.createElement("button");
+                    btn.type = "button";
+                    btn.className = "w-16 h-12 rounded-lg overflow-hidden border border-slate-300 shrink-0 cursor-pointer";
+                    btn.innerHTML = `<img src="${src}" alt="Мініатюра ${i + 1}" class="w-full h-full object-cover">`;
+                    btn.onclick = () => showPhoto(i);
+                    thumbsBox.appendChild(btn);
+                });
+            }
+
+            showPhoto(0);
+        }
+
+        function canEditCurrentArticle() {
+            if (!currentUser || !currentUser.email || !currentArticle) return false;
+            const email = currentUser.email.toLowerCase();
+            if (ADMIN_EMAILS.includes(email)) return true;
+            const authorEmail = currentArticle.userEmail || currentArticle.author || '';
+            return !!(authorEmail && email === authorEmail.toLowerCase());
+        }
+
+        function updateOwnerVisibility() {
+            const allowed = canEditCurrentArticle();
+            const box = document.getElementById('articleOwnerActions');
+            if (box) {
+                box.classList.toggle('hidden', !allowed);
+                box.classList.toggle('flex', allowed);
+            }
+        }
+
+        function renderArticle(article, col, docId, legacyIdx) {
+            currentArticle = article;
+            currentDocId = docId || "";
+            currentCollection = col || "google_news";
+            currentLegacyIndex = legacyIdx;
+
+            const cityMeta = resolveCityMeta(article);
+            syncCityLinks(cityMeta);
+
+            document.getElementById("articleStatusBox").classList.add("hidden");
+            document.getElementById("articleContentPanel").classList.remove("hidden");
+
+            const title = cleanDisplayText(article.title || "Без заголовка");
+            const rubricText = cleanDisplayText(article.rubric || article.category || "Громада та суспільство");
+
+            document.getElementById("articleTitle").textContent = title;
+            document.getElementById("breadcrumbArticleTitle").textContent = title;
+            document.getElementById("articleAuthor").textContent = cleanDisplayText(article.authorName || article.author || article.userEmail || "Редакція");
+            document.getElementById("articleDate").textContent = formatHumanDate(article.createdAt || article.date);
+
+            document.getElementById("articleChannelBadge").textContent =
+                currentCollection === "google_news" ? "Google Новини" : "Новини громади";
+            document.getElementById("articleCityBadge").textContent = cityMeta.label;
+            document.getElementById("articleRubricBadge").textContent = rubricText;
+
+            const rawBody = article.body || article.text || article.content || "";
+            const bodyEl = document.getElementById("articleBody");
+            if (/<[a-z][\s\S]*>/i.test(rawBody)) {
+                bodyEl.innerHTML = sanitizeHtml(rawBody);
+            } else {
+                bodyEl.innerHTML = String(rawBody)
+                    .split(/\n{2,}/)
+                    .map(p => `<p>${cleanDisplayText(p).replace(/\n/g, "<br>")}</p>`)
+                    .join("");
+            }
+
+            const photosList = Array.isArray(article.photos) && article.photos.length
+                ? article.photos
+                : (article.photo || article.image || article.coverImage ? [article.photo || article.image || article.coverImage] : []);
+            renderGallery(photosList);
+
+            const ytId = extractYoutubeId(article.youtubeUrl || article.youtube || "");
+            const extraGrid = document.getElementById("articleExtraMediaGrid");
+            const ytBox = document.getElementById("articleYoutubeBox");
+            const ytFrame = document.getElementById("articleYoutubeFrame");
+            const panoBox = document.getElementById("articlePanoramaBox");
+            const panoFrame = document.getElementById("articlePanoramaFrame");
+
+            let hasExtra = false;
+            if (ytId) {
+                hasExtra = true;
+                ytBox.classList.remove("hidden");
+                ytFrame.innerHTML = `<iframe src="https://www.youtube.com/embed/${ytId}" class="w-full h-full" allowfullscreen loading="lazy"></iframe>`;
+            } else {
+                ytBox.classList.add("hidden");
+                ytFrame.innerHTML = "";
+            }
+
+            if (article.panoramaUrl || article.panorama) {
+                const panoVal = String(article.panoramaUrl || article.panorama).trim();
+                hasExtra = true;
+                panoBox.classList.remove("hidden");
+                if (/<iframe/i.test(panoVal)) {
+                    panoFrame.innerHTML = sanitizeHtml(panoVal);
+                } else {
+                    panoFrame.innerHTML = `<iframe src="${panoVal}" class="w-full h-full" allowfullscreen loading="lazy"></iframe>`;
+                }
+            } else {
+                panoBox.classList.add("hidden");
+                panoFrame.innerHTML = "";
+            }
+            extraGrid.classList.toggle("hidden", !hasExtra);
+
+            const partnerBox = document.getElementById("articlePartnerBox");
+            if (article.adText && article.adLink) {
+                partnerBox.classList.remove("hidden");
+                partnerBox.classList.add("flex");
+                document.getElementById("articleAdText").textContent = cleanDisplayText(article.adText);
+                document.getElementById("articleAdLink").href = article.adLink;
+            } else {
+                partnerBox.classList.add("hidden");
+                partnerBox.classList.remove("flex");
+            }
+
+            updateSeoAndJsonLd(article, currentCollection, currentDocId, currentLegacyIndex);
+            updateOwnerVisibility();
+        }
+
+        window.formatEditor = function (editorId, cmd) {
+            document.getElementById(editorId)?.focus();
+            document.execCommand(cmd, false, null);
+        };
+
+        window.formatEditorBlock = function (editorId, tag) {
+            document.getElementById(editorId)?.focus();
+            document.execCommand("formatBlock", false, tag);
+        };
+
+        window.insertEditorLink = function (editorId) {
+            const url = prompt("Введіть URL посилання (https://...):");
+            if (!url) return;
+            document.getElementById(editorId)?.focus();
+            document.execCommand("createLink", false, url.trim());
+        };
+
+        window.clearEditorFormatting = function (editorId) {
+            document.getElementById(editorId)?.focus();
+            document.execCommand("removeFormat", false, null);
+        };
+
+        window.openEditArticleModal = function () {
+            if (!currentArticle || !canEditCurrentArticle()) return;
+            const modal = document.getElementById('editArticleModal');
+            document.getElementById('editNewsChannel').value = currentCollection || 'city_news';
+            document.getElementById('editNewsRubric').value = currentArticle.rubric || currentArticle.category || 'Громада та суспільство';
+            document.getElementById('editNewsTitle').value = currentArticle.title || '';
+            document.getElementById('editNewsPhotos').value = Array.isArray(currentArticle.photos)
+                ? currentArticle.photos.join(', ')
+                : (currentArticle.photo || currentArticle.image || '');
+            document.getElementById('editNewsYoutube').value = currentArticle.youtubeUrl || currentArticle.youtube || '';
+            document.getElementById('editNewsPanorama').value = currentArticle.panoramaUrl || currentArticle.panorama || '';
+            document.getElementById('editNewsRichEditor').innerHTML = currentArticle.body || currentArticle.text || currentArticle.content || '';
+            document.getElementById('editAdText').value = currentArticle.adText || '';
+            document.getElementById('editAdLink').value = currentArticle.adLink || '';
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        };
+
+        window.closeEditArticleModal = function () {
+            const modal = document.getElementById('editArticleModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        };
+
+        window.saveEditedArticle = async function (e) {
+            e.preventDefault();
+            if (!currentArticle || !canEditCurrentArticle()) return;
+
+            const nextCol = document.getElementById('editNewsChannel').value || currentCollection;
+            const rubric = document.getElementById('editNewsRubric').value;
+            const title = document.getElementById('editNewsTitle').value.trim();
+            const photosRaw = document.getElementById('editNewsPhotos').value
+                .split(',')
+                .map(s => s.trim())
+                .filter(Boolean);
+            const youtubeUrl = document.getElementById('editNewsYoutube').value.trim();
+            const panoramaUrl = document.getElementById('editNewsPanorama').value.trim();
+            const body = sanitizeHtml(document.getElementById('editNewsRichEditor').innerHTML);
+            const adText = document.getElementById('editAdText').value.trim();
+            const adLink = document.getElementById('editAdLink').value.trim();
+
+            if (!title || !stripHtmlTags(body)) {
+                alert("Заповніть заголовок та текст публікації.");
+                return;
+            }
+
+            const updatedData = {
+                ...currentArticle,
+                title,
+                rubric,
+                photos: photosRaw,
+                photo: photosRaw[0] || "",
+                youtubeUrl,
+                panoramaUrl,
+                body,
+                adText,
+                adLink,
+                updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+            };
+
+            try {
+                if (currentDocId) {
+                    if (nextCol === currentCollection) {
+                        await db.collection(currentCollection).doc(currentDocId).update(updatedData);
+                    } else {
+                        await db.collection(nextCol).doc(currentDocId).set(updatedData);
+                        await db.collection(currentCollection).doc(currentDocId).delete();
+                        currentCollection = nextCol;
+                    }
+                } else if (currentLegacyIndex >= 0 && paramRegion && paramCity) {
+                    const cityDocId = `${paramRegion}_${paramCity}`;
+                    const cityRef = db.collection('city_portals').doc(cityDocId);
+                    const snap = await cityRef.get();
+                    const newsList = snap.exists && Array.isArray(snap.data().news) ? [...snap.data().news] : [];
+                    if (newsList[currentLegacyIndex]) {
+                        newsList[currentLegacyIndex] = { ...newsList[currentLegacyIndex], ...updatedData };
+                        await cityRef.set({ news: newsList }, { merge: true });
+                    }
+                }
+
+                closeEditArticleModal();
+                renderArticle(updatedData, currentCollection, currentDocId, currentLegacyIndex);
+            } catch (err) {
+                alert("Помилка збереження: " + err.message);
+            }
+        };
 
         auth.onAuthStateChanged((user) => {
             currentUser = user;
@@ -491,31 +959,31 @@
             updateOwnerVisibility();
         });
 
-        function openQuickLoginModal() {
+        window.openQuickLoginModal = function () {
             const modal = document.getElementById('quickLoginModal');
             if (modal) {
                 modal.classList.remove('hidden');
                 modal.classList.add('flex');
             }
-        }
+        };
 
-        function closeQuickLoginModal() {
+        window.closeQuickLoginModal = function () {
             const modal = document.getElementById('quickLoginModal');
             if (modal) {
                 modal.classList.remove('flex');
                 modal.classList.add('hidden');
             }
-        }
+        };
 
-        async function handleHeaderAuthAction() {
+        window.handleHeaderAuthAction = async function () {
             if (currentUser) {
                 await auth.signOut();
             } else {
                 openQuickLoginModal();
             }
-        }
+        };
 
-        async function submitQuickLogin(e) {
+        window.submitQuickLogin = async function (e) {
             e.preventDefault();
             const email = document.getElementById('loginEmailInput').value.trim();
             const password = document.getElementById('loginPasswordInput').value;
@@ -527,510 +995,91 @@
             } catch (err) {
                 alert("Помилка входу: " + err.message);
             }
-        }
+        };
 
-        function canEditCurrentArticle() {
-            if (!currentUser || !currentUser.email || !currentArticle) return false;
-            if (currentUser.email.toLowerCase() === ADMIN_EMAIL) return true;
-            const authorEmail = currentArticle.userEmail || currentArticle.author || '';
-            return !!(authorEmail && currentUser.email.toLowerCase() === authorEmail.toLowerCase());
-        }
+        window.copyArticleLink = function () {
+            const link = buildCanonicalUrl(currentCollection, currentDocId, currentLegacyIndex);
+            navigator.clipboard?.writeText(link);
+            alert("Посилання скопійовано: " + link);
+        };
 
-        function updateOwnerVisibility() {
-            const allowed = canEditCurrentArticle();
-            const box = document.getElementById('articleOwnerActions');
-            if (box) {
-                box.classList.toggle('hidden', !allowed);
-                box.classList.toggle('flex', allowed);
-            }
-        }
-
-        function cleanDisplayText(rawStr) {
-            return String(rawStr || '')
-                .replace(/Не нравится(?=[А-ЯІЇЄҐA-Z])/g, '')
-                .replace(/,\s*$/g, '')
-                .trim();
-        }
-
-        function stripHtmlTags(htmlStr) {
-            const temp = document.createElement('div');
-            temp.innerHTML = htmlStr || '';
-            return temp.textContent || temp.innerText || '';
-        }
-
-        function sanitizeHtml(htmlStr) {
-            const temp = document.createElement('div');
-            temp.innerHTML = htmlStr || '';
-            temp.querySelectorAll('script, style, object, embed').forEach(el => el.remove());
-            temp.querySelectorAll('*').forEach(el => {
-                for (let i = el.attributes.length - 1; i >= 0; i--) {
-                    if (el.attributes[i].name.toLowerCase().startsWith('on')) {
-                        el.removeAttribute(el.attributes[i].name);
-                    }
-                }
-            });
-            temp.querySelectorAll('p, div').forEach(el => {
-                const txt = (el.textContent || '').replace(/\u00a0/g, '').trim();
-                const hasMedia = el.querySelector('img, iframe, video, blockquote, ul, ol, h3');
-                if (!txt && !hasMedia) {
-                    el.remove();
-                }
-            });
-            return temp.innerHTML.replace(/^(<br\s*\/?>|\s)+|(<br\s*\/?>|\s)+$/gi, '');
-        }
-
-        function escapeAttr(str) {
-            return String(str || '')
-                .replace(/&/g, '&amp;')
-                .replace(/"/g, '&quot;')
-                .replace(/</g, '&lt;')
-                .replace(/>/g, '&gt;');
-        }
-
-        function extractYoutubeEmbedUrl(rawUrl) {
-            const val = (rawUrl || '').trim();
-            if (!val) return null;
-            const shortMatch = val.match(/youtu\.be\/([a-zA-Z0-9_-]{6,})/);
-            if (shortMatch) return `https://www.youtube.com/embed/${shortMatch[1]}`;
-            const watchMatch = val.match(/[?&]v=([a-zA-Z0-9_-]{6,})/);
-            if (watchMatch) return `https://www.youtube.com/embed/${watchMatch[1]}`;
-            const embedMatch = val.match(/youtube\.com\/embed\/([a-zA-Z0-9_-]{6,})/);
-            if (embedMatch) return `https://www.youtube.com/embed/${embedMatch[1]}`;
-            return null;
-        }
-
-        function extractSafeEmbedUrl(rawInput) {
-            const raw = (rawInput || '').trim();
-            if (!raw) return null;
-            let src = raw;
-            if (raw.toLowerCase().startsWith('<iframe')) {
-                const temp = document.createElement('div');
-                temp.innerHTML = sanitizeHtml(raw);
-                const iframe = temp.querySelector('iframe');
-                src = (iframe?.getAttribute('src') || '').trim();
-            }
-            if (!src) return null;
+        window.deleteCurrentArticle = async function () {
+            if (!currentArticle || !canEditCurrentArticle()) return;
+            if (!confirm("Видалити цей матеріал назавжди?")) return;
             try {
-                const parsed = new URL(src);
-                if (!['https:', 'http:'].includes(parsed.protocol)) return null;
-                return parsed.href;
-            } catch {
-                return null;
-            }
-        }
-
-        function updateArticleSeo(item, plainText, coverPhoto) {
-            const title = `${item.title || 'Публікація'} | Neoservice.ks.ua`;
-            const desc = (plainText || '').slice(0, 160).trim() || 'Публікація на Neoservice.ks.ua';
-            const canonicalUrl = window.location.href;
-
-            document.title = title;
-            document.getElementById('canonicalLink')?.setAttribute('href', canonicalUrl);
-            document.getElementById('metaDescription')?.setAttribute('content', desc);
-            document.getElementById('ogTitle')?.setAttribute('content', title);
-            document.getElementById('ogDescription')?.setAttribute('content', desc);
-            if (coverPhoto) {
-                document.getElementById('ogImage')?.setAttribute('content', coverPhoto);
-            }
-
-            const ldEl = document.getElementById('jsonLdNews');
-            if (ldEl) {
-                ldEl.textContent = JSON.stringify({
-                    "@context": "https://schema.org",
-                    "@type": "NewsArticle",
-                    "mainEntityOfPage": {
-                        "@type": "WebPage",
-                        "@id": canonicalUrl
-                    },
-                    "headline": item.title || 'Публікація',
-                    "description": desc,
-                    "image": coverPhoto ? [coverPhoto] : [],
-                    "datePublished": item.createdAtMs ? new Date(item.createdAtMs).toISOString() : new Date().toISOString(),
-                    "author": {
-                        "@type": "Person",
-                        "name": (item.userEmail || item.author || 'Neoservice.ks.ua').split('@')[0]
-                    },
-                    "publisher": {
-                        "@type": "Organization",
-                        "name": "Neoservice.ks.ua"
-                    }
-                });
-            }
-        }
-
-        function renderArticleGallery() {
-            const galleryBox = document.getElementById('articleGalleryBox');
-            const mainImg = document.getElementById('articleMainPhoto');
-            const prevBtn = document.getElementById('prevPhotoBtn');
-            const nextBtn = document.getElementById('nextPhotoBtn');
-            const counter = document.getElementById('photoCounterBadge');
-            const thumbs = document.getElementById('articleThumbsBox');
-
-            if (!currentArticlePhotos.length) {
-                galleryBox.classList.add('hidden');
-                return;
-            }
-            galleryBox.classList.remove('hidden');
-
-            mainImg.src = currentArticlePhotos[currentPhotoIndex] || currentArticlePhotos[0];
-            mainImg.alt = currentArticle?.title || 'Фото матеріалу';
-
-            const multi = currentArticlePhotos.length > 1;
-            prevBtn.classList.toggle('hidden', !multi);
-            nextBtn.classList.toggle('hidden', !multi);
-            counter.classList.toggle('hidden', !multi);
-            if (multi) counter.textContent = `${currentPhotoIndex + 1} / ${currentArticlePhotos.length}`;
-
-            thumbs.innerHTML = '';
-            if (multi) {
-                currentArticlePhotos.forEach((url, idx) => {
-                    const btn = document.createElement('button');
-                    btn.type = 'button';
-                    btn.className = `w-16 h-11 rounded-lg overflow-hidden border shrink-0 cursor-pointer ${idx === currentPhotoIndex ? 'border-slate-700 ring-2 ring-slate-500' : 'border-slate-300 opacity-75 hover:opacity-100'}`;
-                    btn.innerHTML = `<img src="${escapeAttr(url)}" alt="Кадр ${idx + 1}" class="w-full h-full object-cover">`;
-                    btn.onclick = () => {
-                        currentPhotoIndex = idx;
-                        renderArticleGallery();
-                    };
-                    thumbs.appendChild(btn);
-                });
-            }
-        }
-
-        function nextArticlePhoto() {
-            if (!currentArticlePhotos.length) return;
-            currentPhotoIndex = (currentPhotoIndex + 1) % currentArticlePhotos.length;
-            renderArticleGallery();
-        }
-
-        function prevArticlePhoto() {
-            if (!currentArticlePhotos.length) return;
-            currentPhotoIndex = (currentPhotoIndex - 1 + currentArticlePhotos.length) % currentArticlePhotos.length;
-            renderArticleGallery();
-        }
-
-        function copyArticleLink() {
-            navigator.clipboard?.writeText(window.location.href).then(() => {
-                alert("Посилання скопійовано.");
-            }).catch(() => {});
-        }
-
-        function renderArticleView(item) {
-            currentArticle = item;
-            const statusBox = document.getElementById('articleStatusBox');
-            const panel = document.getElementById('articleContentPanel');
-
-            const cleanTitle = cleanDisplayText(item.title || 'Без заголовка');
-            const cityLabel = item.cityName && item.cityName !== 'Усі міста' ? cleanDisplayText(item.cityName) : '';
-            syncCityLinks(cityLabel);
-
-            const channelName = (item.collectionName || item.channel) === 'google_news' ? 'Головні новини' : 'Огляд міста';
-            document.getElementById('articleChannelBadge').textContent = channelName;
-            const cityBadge = document.getElementById('articleCityBadge');
-            if (cityLabel) {
-                cityBadge.textContent = cityLabel;
-                cityBadge.classList.remove('hidden');
-            } else {
-                cityBadge.classList.add('hidden');
-            }
-            document.getElementById('articleRubricBadge').textContent = item.rubric || 'Події та Україна';
-            document.getElementById('articleTitle').textContent = cleanTitle;
-            document.getElementById('breadcrumbArticleTitle').textContent = cleanTitle;
-
-            const authorRaw = item.userEmail || item.author || 'Редакція';
-            document.getElementById('articleAuthor').textContent = authorRaw.includes('@') ? authorRaw.split('@')[0] : authorRaw;
-            document.getElementById('articleDate').textContent = item.date || '';
-
-            currentArticlePhotos = Array.isArray(item.photos) && item.photos.length ? item.photos.filter(Boolean) : [];
-            currentPhotoIndex = 0;
-            renderArticleGallery();
-
-            const bodyEl = document.getElementById('articleBody');
-            const rawTextCleaned = cleanDisplayText(item.text || '');
-            const cleanHtml = item.htmlContent
-                ? sanitizeHtml(cleanDisplayText(item.htmlContent))
-                : `<p>${escapeAttr(rawTextCleaned).replace(/\n+/g, '</p><p>')}</p>`;
-            bodyEl.innerHTML = cleanHtml;
-            const plainText = stripHtmlTags(cleanHtml).trim();
-
-            const ytUrl = extractYoutubeEmbedUrl(item.youtube || item.video || '');
-            const panoUrl = extractSafeEmbedUrl(item.panorama || '');
-            const ytBox = document.getElementById('articleYoutubeBox');
-            const ytFrame = document.getElementById('articleYoutubeFrame');
-            const panoBox = document.getElementById('articlePanoramaBox');
-            const panoFrame = document.getElementById('articlePanoramaFrame');
-            const mediaGrid = document.getElementById('articleExtraMediaGrid');
-
-            if (ytUrl) {
-                ytBox.classList.remove('hidden');
-                ytFrame.innerHTML = `<iframe src="${escapeAttr(ytUrl)}" class="w-full h-full border-0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`;
-            } else {
-                ytBox.classList.add('hidden');
-                ytFrame.innerHTML = '';
-            }
-
-            if (panoUrl) {
-                panoBox.classList.remove('hidden');
-                panoFrame.innerHTML = `<iframe src="${escapeAttr(panoUrl)}" class="w-full h-full border-0" loading="lazy" allowfullscreen></iframe>`;
-            } else {
-                panoBox.classList.add('hidden');
-                panoFrame.innerHTML = '';
-            }
-            mediaGrid.classList.toggle('hidden', !ytUrl && !panoUrl);
-
-            const partnerBox = document.getElementById('articlePartnerBox');
-            if (item.adText && item.adLink) {
-                partnerBox.classList.remove('hidden');
-                partnerBox.classList.add('flex');
-                document.getElementById('articleAdText').textContent = item.adText;
-                document.getElementById('articleAdLink').href = item.adLink;
-            } else {
-                partnerBox.classList.add('hidden');
-                partnerBox.classList.remove('flex');
-            }
-
-            updateArticleSeo({ ...item, title: cleanTitle }, plainText, currentArticlePhotos[0] || 'https://images.unsplash.com/photo-1585829365295-ab7cd400c167?w=1200');
-            updateOwnerVisibility();
-
-            statusBox.classList.add('hidden');
-            panel.classList.remove('hidden');
-        }
-
-        function showNotFound(message) {
-            document.getElementById('articleContentPanel').classList.add('hidden');
-            const box = document.getElementById('articleStatusBox');
-            box.classList.remove('hidden');
-            box.innerHTML = `
-                <div class="text-base font-bold text-slate-800">${escapeAttr(message || 'Матеріал не знайдено')}</div>
-                <p class="text-xs text-slate-500">Можливо, публікацію було видалено або переміщено.</p>
-                <div class="pt-2 flex justify-center gap-2">
-                    <a href="gnews.html" class="btn-slate-primary px-4 py-2 rounded-lg text-xs">До стрічки новин</a>
-                    <a href="city.html" class="btn-slate-secondary px-4 py-2 rounded-lg text-xs">До порталу міста</a>
-                </div>
-            `;
-        }
-
-        async function loadArticle() {
-            syncCityLinks('');
-            try {
-                if (paramLegacy >= 0) {
-                    const storageKey = `${paramRegion}_${paramCity}`;
-                    const snap = await db.collection('city_portals').doc(storageKey).get();
-                    const newsArr = snap.exists && Array.isArray(snap.data().news) ? snap.data().news : [];
-                    if (newsArr[paramLegacy]) {
-                        renderArticleView({
-                            ...newsArr[paramLegacy],
-                            isLegacy: true,
-                            legacyIdx: paramLegacy,
-                            collectionName: 'city_portals',
-                            cityName: snap.data().name || ''
-                        });
-                        return;
-                    }
+                if (currentDocId) {
+                    await db.collection(currentCollection).doc(currentDocId).delete();
+                    window.location.href = currentCollection === "google_news" ? "gnews.html" : "city.html";
+                } else if (currentLegacyIndex >= 0 && paramRegion && paramCity) {
+                    const cityDocId = `${paramRegion}_${paramCity}`;
+                    const cityRef = db.collection('city_portals').doc(cityDocId);
+                    const snap = await cityRef.get();
+                    const newsList = snap.exists && Array.isArray(snap.data().news) ? [...snap.data().news] : [];
+                    newsList.splice(currentLegacyIndex, 1);
+                    await cityRef.set({ news: newsList }, { merge: true });
+                    window.location.href = `city.html?region=${encodeURIComponent(paramRegion)}&city=${encodeURIComponent(paramCity)}`;
                 }
-
-                if (!paramId) {
-                    showNotFound("Не вказано ідентифікатор публікації.");
-                    return;
-                }
-
-                const channelsToTry = paramChannel
-                    ? [paramChannel, 'google_news', 'city_news'].filter((v, i, a) => a.indexOf(v) === i)
-                    : ['google_news', 'city_news'];
-
-                for (const col of channelsToTry) {
-                    const docSnap = await db.collection(col).doc(paramId).get();
-                    if (docSnap.exists) {
-                        renderArticleView({
-                            docId: docSnap.id,
-                            collectionName: col,
-                            ...docSnap.data()
-                        });
-                        return;
-                    }
-                }
-
-                showNotFound("Публікацію не знайдено.");
-            } catch (err) {
-                console.error("Помилка завантаження статті:", err);
-                showNotFound("Помилка завантаження матеріалу.");
-            }
-        }
-
-        function formatEditor(editorId, command) {
-            const editor = document.getElementById(editorId);
-            editor?.focus();
-            if (typeof document.execCommand === 'function') {
-                document.execCommand(command, false, null);
-            }
-        }
-
-        function formatEditorBlock(editorId, tag) {
-            const editor = document.getElementById(editorId);
-            editor?.focus();
-            if (typeof document.execCommand === 'function') {
-                document.execCommand('formatBlock', false, tag);
-            }
-        }
-
-        function insertEditorLink(editorId) {
-            const url = prompt("Введіть посилання (URL):", "https://");
-            const editor = document.getElementById(editorId);
-            editor?.focus();
-            if (url && url !== "https://" && typeof document.execCommand === 'function') {
-                document.execCommand('createLink', false, url);
-            }
-        }
-
-        function clearEditorFormatting(editorId) {
-            const editor = document.getElementById(editorId);
-            if (!editor) return;
-            const plain = (editor.innerText || '')
-                .replace(/\r\n/g, '\n')
-                .replace(/\n{3,}/g, '\n\n')
-                .trim();
-            editor.innerHTML = plain
-                ? plain.split(/\n{2,}/).map(block => `<p>${escapeAttr(block).replace(/\n/g, '<br>')}</p>`).join('')
-                : '';
-        }
-
-        document.getElementById('editNewsRichEditor')?.addEventListener('paste', (e) => {
-            e.preventDefault();
-            const text = (e.clipboardData || window.clipboardData)?.getData('text/plain') || '';
-            const cleaned = text
-                .replace(/\r\n/g, '\n')
-                .replace(/\n{3,}/g, '\n\n')
-                .trim();
-            const paragraphs = cleaned
-                ? cleaned.split(/\n{2,}/).map(part => `<p>${escapeAttr(part).replace(/\n/g, '<br>')}</p>`).join('')
-                : '';
-            if (typeof document.execCommand === 'function') {
-                document.execCommand('insertHTML', false, paragraphs);
-            } else {
-                e.currentTarget.innerHTML += paragraphs;
-            }
-        });
-
-        function openEditArticleModal() {
-            if (!canEditCurrentArticle() || !currentArticle) return;
-            const channelVal = (currentArticle.collectionName || currentArticle.channel) === 'google_news'
-                ? 'google_news'
-                : 'city_news';
-            document.getElementById('editNewsChannel').value = channelVal;
-            document.getElementById('editNewsRubric').value = currentArticle.rubric || 'Події та Україна';
-            document.getElementById('editNewsTitle').value = cleanDisplayText(currentArticle.title || '');
-            document.getElementById('editNewsPhotos').value = Array.isArray(currentArticle.photos) ? currentArticle.photos.join(', ') : '';
-            document.getElementById('editNewsYoutube').value = currentArticle.youtube || currentArticle.video || '';
-            document.getElementById('editNewsPanorama').value = currentArticle.panorama || '';
-            document.getElementById('editNewsRichEditor').innerHTML = currentArticle.htmlContent
-                ? sanitizeHtml(cleanDisplayText(currentArticle.htmlContent))
-                : cleanDisplayText(currentArticle.text || '').replace(/\n/g, '<br>');
-            document.getElementById('editAdText').value = currentArticle.adText || '';
-            document.getElementById('editAdLink').value = currentArticle.adLink || '';
-
-            const modal = document.getElementById('editArticleModal');
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-        }
-
-        function closeEditArticleModal() {
-            const modal = document.getElementById('editArticleModal');
-            modal.classList.remove('flex');
-            modal.classList.add('hidden');
-        }
-
-        async function saveEditedArticle(e) {
-            e.preventDefault();
-            if (!canEditCurrentArticle() || !currentArticle) return;
-
-            const targetChannel = document.getElementById('editNewsChannel').value;
-            const prevCollection = currentArticle.collectionName || currentArticle.channel || 'city_news';
-            const title = cleanDisplayText(document.getElementById('editNewsTitle').value);
-            const rubric = document.getElementById('editNewsRubric').value;
-            const photosRaw = document.getElementById('editNewsPhotos').value;
-            const photos = photosRaw ? photosRaw.split(',').map(s => s.trim()).filter(Boolean) : [];
-            const youtube = document.getElementById('editNewsYoutube').value.trim();
-            const panorama = document.getElementById('editNewsPanorama').value.trim();
-            const richHtml = sanitizeHtml(cleanDisplayText(document.getElementById('editNewsRichEditor').innerHTML)).trim();
-            const plainText = stripHtmlTags(richHtml).trim();
-            const adText = document.getElementById('editAdText').value.trim();
-            const adLink = document.getElementById('editAdLink').value.trim();
-
-            if (!plainText) {
-                alert("Введіть текст публікації.");
-                return;
-            }
-
-            try {
-                if (currentArticle.isLegacy && typeof currentArticle.legacyIdx === 'number') {
-                    const storageKey = `${paramRegion}_${paramCity}`;
-                    const ref = db.collection('city_portals').doc(storageKey);
-                    const snap = await ref.get();
-                    if (snap.exists) {
-                        const arr = Array.isArray(snap.data().news) ? [...snap.data().news] : [];
-                        arr[currentArticle.legacyIdx] = {
-                            ...arr[currentArticle.legacyIdx],
-                            title, rubric, photos, youtube, panorama,
-                            text: plainText,
-                            htmlContent: richHtml,
-                            adText, adLink
-                        };
-                        await ref.update({ news: arr });
-                        renderArticleView({ ...currentArticle, title, rubric, photos, youtube, panorama, text: plainText, htmlContent: richHtml, adText, adLink });
-                    }
-                } else if (currentArticle.docId) {
-                    const payload = {
-                        channel: targetChannel,
-                        title, rubric, photos, youtube, panorama,
-                        text: plainText,
-                        htmlContent: richHtml,
-                        adText, adLink,
-                        updatedAtMs: Date.now()
-                    };
-                    if (prevCollection !== targetChannel) {
-                        const newRef = await db.collection(targetChannel).add({
-                            ...currentArticle,
-                            ...payload,
-                            createdAtMs: currentArticle.createdAtMs || Date.now()
-                        });
-                        await db.collection(prevCollection).doc(currentArticle.docId).delete();
-                        window.location.href = `news.html?id=${encodeURIComponent(newRef.id)}&channel=${encodeURIComponent(targetChannel)}&region=${encodeURIComponent(paramRegion)}&city=${encodeURIComponent(paramCity)}`;
-                        return;
-                    } else {
-                        await db.collection(targetChannel).doc(currentArticle.docId).update(payload);
-                        renderArticleView({ ...currentArticle, ...payload });
-                    }
-                }
-                closeEditArticleModal();
-            } catch (err) {
-                alert("Помилка збереження змін: " + err.message);
-            }
-        }
-
-        async function deleteCurrentArticle() {
-            if (!canEditCurrentArticle() || !currentArticle) return;
-            if (!confirm("Видалити цю публікацію назавжди?")) return;
-
-            try {
-                if (currentArticle.isLegacy && typeof currentArticle.legacyIdx === 'number') {
-                    const storageKey = `${paramRegion}_${paramCity}`;
-                    const ref = db.collection('city_portals').doc(storageKey);
-                    const snap = await ref.get();
-                    if (snap.exists) {
-                        const arr = (snap.data().news || []).filter((_, i) => i !== currentArticle.legacyIdx);
-                        await ref.update({ news: arr });
-                    }
-                } else if (currentArticle.docId) {
-                    const col = currentArticle.collectionName || currentArticle.channel || 'city_news';
-                    await db.collection(col).doc(currentArticle.docId).delete();
-                }
-                window.location.href = 'gnews.html';
             } catch (err) {
                 alert("Помилка видалення: " + err.message);
             }
+        };
+
+        async function loadArticleFromQuery() {
+            if (paramRegion && paramCity) {
+                syncCityLinks({
+                    isGeneral: false,
+                    label: cleanDisplayText(paramCity),
+                    href: `city.html?region=${encodeURIComponent(paramRegion)}&city=${encodeURIComponent(paramCity)}`
+                });
+            }
+
+            if (!paramId && paramLegacy < 0) {
+                document.getElementById("articleStatusBox").innerHTML = `
+                    <div class="text-sm font-bold text-rose-600">Не вказано ідентифікатор публікації.</div>
+                    <p class="text-xs text-slate-500">Можливо, публікацію було видалено або відкрито пряме посилання без параметрів.</p>
+                `;
+                return;
+            }
+
+            const candidateCols = paramChannel === "city_news"
+                ? ["city_news", "google_news"]
+                : ["google_news", "city_news"];
+
+            for (const col of candidateCols) {
+                if (!paramId) break;
+                try {
+                    const snap = await db.collection(col).doc(paramId).get();
+                    if (snap.exists) {
+                        renderArticle(snap.data(), col, snap.id, -1);
+                        return;
+                    }
+                } catch (err) {
+                    console.warn(`Помилка читання з ${col}:`, err.message);
+                }
+            }
+
+            if (paramRegion && paramCity && paramLegacy >= 0) {
+                try {
+                    const cityDocId = `${paramRegion}_${paramCity}`;
+                    const citySnap = await db.collection("city_portals").doc(cityDocId).get();
+                    const newsArr = citySnap.exists && Array.isArray(citySnap.data().news) ? citySnap.data().news : [];
+                    if (newsArr[paramLegacy]) {
+                        renderArticle(newsArr[paramLegacy], "city_news", "", paramLegacy);
+                        return;
+                    }
+                } catch (err) {
+                    console.warn("Помилка читання legacy-новини:", err.message);
+                }
+            }
+
+            document.getElementById("articleStatusBox").innerHTML = `
+                <div class="text-sm font-bold text-rose-600">Матеріал не знайдено або було видалено</div>
+            `;
         }
 
-        document.addEventListener('DOMContentLoaded', loadArticle);
+        document.addEventListener("DOMContentLoaded", () => {
+            loadArticleFromQuery();
+        });
     </script>
 </body>
 </html>

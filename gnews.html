@@ -1,0 +1,869 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <link rel="manifest" href="./manifest.json">
+    <meta name="theme-color" content="#94a3b8">
+    <meta name="robots" content="index, follow, max-image-preview:large">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Стрічка матеріалів для індексації та Google Новин | Neoservice.ks.ua</title>
+    <meta name="description" content="Окрема стрічка публікацій, підготовлених для Google Новин і міських порталів: пошук, фільтри за містами та рубриками, створення і редагування матеріалів.">
+
+    <!-- OpenGraph -->
+    <meta property="og:title" content="Стрічка матеріалів для Google Новин | Neoservice.ks.ua">
+    <meta property="og:description" content="Каталог публікацій, підготовлених для Google Новин і міського порталу.">
+    <meta property="og:type" content="website">
+    <meta property="og:image" content="https://images.unsplash.com/photo-1585829365295-ab7cd400c167?w=1200">
+
+    <!-- JSON-LD NewsArticle -->
+    <script id="jsonLdNewsArticle" type="application/ld+json">{}</script>
+
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Newsreader:ital,opsz,wght@0,6..72,600;0,6..72,700;1,6..72,500&display=swap" rel="stylesheet">
+
+    <!-- Firebase SDKs (Compat v9) -->
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #e5e7eb;
+            color: #1f2937;
+            overflow-x: hidden;
+        }
+
+        .font-editorial {
+            font-family: 'Newsreader', Georgia, serif;
+        }
+
+        .dossier-panel {
+            background: #f8fafc;
+            border: 1px solid #cbd5e1;
+            border-radius: 14px;
+            box-shadow: 0 4px 14px -4px rgba(71, 85, 105, 0.14);
+        }
+
+        .dossier-card {
+            background: #f8fafc;
+            border: 1px solid #cbd5e1;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px -2px rgba(71, 85, 105, 0.1);
+            transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+        }
+
+        .dossier-card:hover {
+            border-color: #64748b;
+            box-shadow: 0 12px 24px -8px rgba(71, 85, 105, 0.22);
+            transform: translateY(-2px);
+        }
+
+        .btn-slate-primary {
+            background: #64748b;
+            color: #ffffff;
+            font-weight: 700;
+            box-shadow: 0 2px 6px -1px rgba(71, 85, 105, 0.3);
+            transition: background-color 0.2s ease, box-shadow 0.2s ease;
+        }
+        .btn-slate-primary:hover {
+            background: #475569;
+            box-shadow: 0 4px 10px -2px rgba(71, 85, 105, 0.38);
+        }
+
+        .btn-slate-secondary {
+            background: #e2e8f0;
+            color: #1e293b;
+            border: 1px solid #cbd5e1;
+            font-weight: 600;
+            box-shadow: 0 1px 3px rgba(71, 85, 105, 0.12);
+            transition: background-color 0.2s ease, border-color 0.2s ease;
+        }
+        .btn-slate-secondary:hover {
+            background: #cbd5e1;
+            border-color: #94a3b8;
+        }
+
+        #gnewsRichEditor:empty:before {
+            content: attr(data-placeholder);
+            color: #94a3b8;
+            pointer-events: none;
+        }
+
+        .editor-tool-btn {
+            padding: 5px 8px;
+            border-radius: 6px;
+            background: #f8fafc;
+            border: 1px solid #cbd5e1;
+            color: #334155;
+            font-size: 11px;
+            cursor: pointer;
+            box-shadow: 0 1px 2px rgba(71, 85, 105, 0.08);
+            transition: all 0.15s;
+        }
+        .editor-tool-btn:hover {
+            background: #64748b;
+            color: #ffffff;
+            border-color: #64748b;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between bg-gray-200 text-gray-800">
+
+    <!-- ВЕРХНЯ НАВІГАЦІЯ -->
+    <header class="bg-slate-50 border-b border-slate-300 shadow-[0_4px_14px_-4px_rgba(71,85,105,0.14)] sticky top-0 z-40">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-wrap items-center justify-between min-h-14 py-2 gap-3">
+                <div class="flex items-center gap-3">
+                    <a href="index.html" class="flex items-center gap-2.5">
+                        <div class="w-8 h-8 rounded-lg bg-slate-600 text-white flex items-center justify-center font-extrabold text-sm shadow-xs">
+                            NS
+                        </div>
+                        <div>
+                            <div class="font-extrabold text-sm tracking-tight text-slate-800 uppercase">NEOSERVICE<span class="text-slate-500">.KS.UA</span></div>
+                            <div class="text-[10px] text-slate-500 font-medium">Стрічка публікацій для індексації</div>
+                        </div>
+                    </a>
+
+                    <a href="city.html" class="btn-slate-secondary px-3 py-1.5 rounded-lg text-xs flex items-center gap-1.5">
+                        <i class="fa-solid fa-city text-[11px]"></i>
+                        <span>Портал міста</span>
+                    </a>
+                </div>
+
+                <div class="flex items-center gap-2 sm:gap-3 text-xs font-semibold text-slate-700">
+                    <button id="createGNewsBtn" onclick="openGNewsModal()" style="display: none;" class="btn-slate-primary px-3.5 py-1.5 rounded-lg text-xs flex items-center gap-1.5 cursor-pointer">
+                        <i class="fa-solid fa-plus"></i> Новий матеріал
+                    </button>
+                    <a id="loginHintLink" href="index.html#auth-section" class="btn-slate-secondary px-3 py-1.5 rounded-lg text-xs flex items-center gap-1.5">
+                        <i class="fa-solid fa-right-to-bracket"></i> Увійти
+                    </a>
+                    <span id="authStatusBadge" class="text-[11px] px-2.5 py-1 rounded-md bg-slate-200/80 border border-slate-300 text-slate-600 font-semibold">
+                        Перевірка...
+                    </span>
+                    <a href="index.html" class="px-2.5 py-1.5 rounded-lg hover:bg-slate-200/70 text-slate-700 transition-colors">Головна</a>
+                    <a href="service.html" class="px-2.5 py-1.5 rounded-lg hover:bg-slate-200/70 text-slate-700 transition-colors hidden sm:inline-block">Сервіс</a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- ОСНОВНИЙ КОНТЕЙНЕР -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex-grow w-full space-y-6">
+
+        <!-- ЗАГОЛОВОК ТА ФІЛЬТРИ СТРІЧКИ -->
+        <section class="dossier-panel p-5 sm:p-6 space-y-5">
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-slate-200 pb-4">
+                <div class="space-y-1.5">
+                    <div class="flex items-center gap-2">
+                        <span class="px-2.5 py-0.5 rounded bg-slate-600 text-white text-[10px] font-bold uppercase tracking-wider shadow-2xs">Каталог публікацій</span>
+                        <span class="text-[11px] text-slate-500 font-medium">Матеріали, підготовлені для індексації та Google Новин</span>
+                    </div>
+                    <h1 class="font-editorial text-3xl sm:text-4xl font-bold text-slate-800 tracking-tight">
+                        Стрічка матеріалів для Google Новин
+                    </h1>
+                    <p class="text-xs sm:text-sm text-slate-600 max-w-3xl">
+                        Зібрані публікації з розгорнутими текстами, галереями, відео, панорамами та сценами сюжетів. Кожен матеріал відкривається на сторінці <code class="text-slate-800 font-semibold">news.html</code> з розміткою <code class="text-slate-800 font-semibold">NewsArticle</code>.
+                    </p>
+                </div>
+
+                <div class="flex items-center gap-3 text-xs bg-white px-4 py-2.5 rounded-xl border border-slate-300 shadow-2xs shrink-0">
+                    <div>
+                        <div class="text-[10px] uppercase font-bold text-slate-400">Знайдено матеріалів</div>
+                        <div id="gnewsTotalCounter" class="text-base font-extrabold text-slate-800">0</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ФІЛЬТРИ ТА ПОШУК -->
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
+                <div class="md:col-span-5 relative">
+                    <i class="fa-solid fa-search absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+                    <input type="text" id="gnewsSearchInput" oninput="currentPage = 1; renderFeed();" placeholder="Пошук за заголовком, змістом або автором..." class="w-full pl-8 pr-3 py-2 text-xs bg-white border border-slate-300 rounded-lg text-slate-800 shadow-inner focus:outline-none focus:border-slate-500">
+                </div>
+
+                <div class="md:col-span-3">
+                    <select id="gnewsCityFilter" onchange="currentPage = 1; renderFeed();" class="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-lg text-slate-800 font-semibold shadow-2xs focus:outline-none cursor-pointer">
+                        <option value="all">Усі міста та регіони</option>
+                    </select>
+                </div>
+
+                <div class="md:col-span-2">
+                    <select id="gnewsRubricFilter" onchange="currentPage = 1; renderFeed();" class="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-lg text-slate-800 font-semibold shadow-2xs focus:outline-none cursor-pointer">
+                        <option value="all">Усі рубрики</option>
+                        <option value="Інфраструктура та комуналка">Інфраструктура та комуналка</option>
+                        <option value="Авто та дороги">Авто та дороги</option>
+                        <option value="Громада та суспільство">Громада та суспільство</option>
+                        <option value="Бізнес та сервіси">Бізнес та сервіси</option>
+                    </select>
+                </div>
+
+                <div class="md:col-span-2">
+                    <select id="gnewsSourceFilter" onchange="currentPage = 1; renderFeed();" class="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-lg text-slate-800 font-semibold shadow-2xs focus:outline-none cursor-pointer">
+                        <option value="google_news">Потік: Google Новини</option>
+                        <option value="all_streams">Усі потоки (GNews + Міста)</option>
+                        <option value="city_news">Лише новини міст</option>
+                    </select>
+                </div>
+            </div>
+        </section>
+
+        <!-- СІТКА КАРТОК -->
+        <section id="gnewsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+            <div class="col-span-full dossier-panel p-8 text-center text-xs text-slate-500">
+                <i class="fa-solid fa-spinner fa-spin mr-1.5"></i> Завантаження публікацій...
+            </div>
+        </section>
+
+        <!-- ПАГІНАЦІЯ -->
+        <div id="gnewsPagination" class="flex justify-center items-center gap-2 pt-2"></div>
+    </main>
+
+    <!-- МОДАЛЬНЕ ВІКНО СТВОРЕННЯ / РЕДАГУВАННЯ МАТЕРІАЛУ -->
+    <div id="gnewsModal" class="fixed inset-0 bg-slate-600/50 backdrop-blur-xs hidden items-center justify-center p-4 z-50">
+        <div class="bg-slate-50 border border-slate-300 rounded-2xl p-6 max-w-2xl w-full shadow-[0_20px_45px_-12px_rgba(71,85,105,0.3)] space-y-4 max-h-[92vh] overflow-y-auto">
+            <div class="flex items-center justify-between border-b border-slate-200 pb-3">
+                <h3 id="gnewsModalTitle" class="text-base font-bold text-slate-800">Новий матеріал</h3>
+                <button onclick="closeGNewsModal()" class="text-slate-400 hover:text-slate-800 font-bold cursor-pointer">✕</button>
+            </div>
+
+            <form onsubmit="saveGNewsArticle(event)" class="space-y-3">
+                <input type="hidden" id="editDocId" value="">
+                <input type="hidden" id="editPrevCollection" value="google_news">
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Потік *</label>
+                        <select id="modalChannel" class="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-lg text-slate-800 font-semibold shadow-2xs">
+                            <option value="google_news">Google Новини</option>
+                            <option value="city_news">Новини міста</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Ключ міста (напр. rivne_kostopil або all_cities)</label>
+                        <input type="text" id="modalCityKey" value="rivne_kostopil" class="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-lg text-slate-800 shadow-inner">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Назва міста / регіону</label>
+                        <input type="text" id="modalCityName" value="Костопіль" class="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-lg text-slate-800 shadow-inner">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Рубрика</label>
+                        <select id="modalRubric" class="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-lg text-slate-800 font-semibold shadow-2xs">
+                            <option value="Інфраструктура та комуналка">Інфраструктура та комуналка</option>
+                            <option value="Авто та дороги">Авто та дороги</option>
+                            <option value="Громада та суспільство">Громада та суспільство</option>
+                            <option value="Бізнес та сервіси">Бізнес та сервіси</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Фотографії (URL через кому)</label>
+                        <input type="text" id="modalPhotos" placeholder="https://photo1.jpg, https://photo2.jpg" class="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-lg text-slate-800 shadow-inner">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Заголовок *</label>
+                    <input type="text" id="modalTitle" required placeholder="Заголовок публікації..." class="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-lg text-slate-800 shadow-inner">
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">YouTube посилання</label>
+                        <input type="text" id="modalYoutube" placeholder="https://www.youtube.com/watch?v=..." class="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-lg text-slate-800 shadow-inner">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">3D Панорама / Iframe</label>
+                        <input type="text" id="modalPanorama" placeholder="URL або <iframe ...></iframe>" class="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-lg text-slate-800 shadow-inner">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Текст матеріалу *</label>
+                    <div class="flex flex-wrap items-center gap-1 p-2 bg-slate-200/80 border border-b-0 border-slate-300 rounded-t-lg">
+                        <button type="button" onmousedown="event.preventDefault(); formatDoc('bold')" class="editor-tool-btn font-bold"><i class="fa-solid fa-bold"></i></button>
+                        <button type="button" onmousedown="event.preventDefault(); formatDoc('italic')" class="editor-tool-btn italic"><i class="fa-solid fa-italic"></i></button>
+                        <button type="button" onmousedown="event.preventDefault(); formatDoc('underline')" class="editor-tool-btn underline"><i class="fa-solid fa-underline"></i></button>
+                        <button type="button" onmousedown="event.preventDefault(); formatBlock('H3')" class="editor-tool-btn font-bold">H3</button>
+                        <button type="button" onmousedown="event.preventDefault(); formatBlock('BLOCKQUOTE')" class="editor-tool-btn"><i class="fa-solid fa-quote-right"></i></button>
+                        <button type="button" onmousedown="event.preventDefault(); formatDoc('insertUnorderedList')" class="editor-tool-btn"><i class="fa-solid fa-list-ul"></i></button>
+                        <button type="button" onmousedown="event.preventDefault(); addLink()" class="editor-tool-btn"><i class="fa-solid fa-link"></i></button>
+                    </div>
+                    <div id="gnewsRichEditor" contenteditable="true" data-placeholder="Основний текст статті..." class="w-full min-h-[140px] max-h-[250px] overflow-y-auto px-3 py-2 text-xs sm:text-sm bg-white border border-slate-300 rounded-b-lg text-slate-800 shadow-inner"></div>
+                </div>
+
+                <!-- БЛОК НАЛАШТУВАНЬ ТА ПЕРЕВІРКИ ПУБЛІКАЦІЇ ДЛЯ GOOGLE НОВИН -->
+                <div id="gnewsSeoOptimizerBox" class="p-3.5 bg-white rounded-xl border border-slate-300 shadow-2xs space-y-3">
+                    <div class="flex items-center justify-between gap-2 flex-wrap">
+                        <span class="text-xs font-extrabold uppercase tracking-wider text-slate-700">
+                            Параметри публікації для Google Новин (UA)
+                        </span>
+                        <button type="button" onclick="runGNewsReadinessCheck()" class="btn-slate-secondary px-2.5 py-1 rounded text-[11px] cursor-pointer">
+                            Перевірити готовність
+                        </button>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-600 mb-1">Регіон / Масштаб в Україні</label>
+                            <select id="gnewsScopeUa" class="w-full px-2.5 py-1.5 text-xs bg-slate-50 border border-slate-300 rounded-lg text-slate-800 font-semibold">
+                                <option value="Україна (загальнонаціональна подія)">Україна (загальнонаціональна подія)</option>
+                                <option value="Рівненська область / Костопіль">Рівненська область / Костопіль</option>
+                                <option value="Запорізька область / Запоріжжя">Запорізька область / Запоріжжя</option>
+                                <option value="Інший регіон України">Інший регіон України</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-600 mb-1">Підпис обкладинки / Alt-текст фото</label>
+                            <input type="text" id="gnewsPhotoAlt" placeholder="Що зображено на головному фото..." class="w-full px-2.5 py-1.5 text-xs bg-slate-50 border border-slate-300 rounded-lg text-slate-800 shadow-inner">
+                        </div>
+                    </div>
+
+                    <div id="gnewsChecklistResult" class="text-[11px] text-slate-600 bg-slate-50 border border-slate-200 rounded-lg p-2.5 space-y-1">
+                        Натисніть «Перевірити готовність», щоб оцінити заголовок, обсяг тексту, фото та метадані перед відправкою.
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-2">
+                    <input type="checkbox" id="modalAutoScenes" checked class="rounded text-slate-600 w-4 h-4 cursor-pointer">
+                    <label for="modalAutoScenes" class="text-xs font-semibold text-slate-700 cursor-pointer">Автоматично сформувати сцени сюжету для розкадровки на сторінці статті</label>
+                </div>
+
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeGNewsModal()" class="btn-slate-secondary px-4 py-2 text-xs rounded-lg cursor-pointer">Скасувати</button>
+                    <button type="submit" class="btn-slate-primary px-5 py-2 text-xs rounded-lg cursor-pointer">Зберегти</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- FOOTER -->
+    <footer class="bg-slate-50 border-t border-slate-300 shadow-[0_-4px_12px_-4px_rgba(71,85,105,0.1)] text-slate-600 text-xs py-4 text-center">
+        <p>© 2026 Neoservice.ks.ua — Портал громади та стрічка публікацій.</p>
+    </footer>
+
+    <script>
+        const ADMIN_EMAIL = 'kostopilservice@gmail.com';
+        const firebaseConfig = {
+            apiKey: "AIzaSyBlKoP6-M8tdrKq88bSdnWSnak5Gpddnpk",
+            authDomain: "neoservice-ks-ua.firebaseapp.com",
+            projectId: "neoservice-ks-ua",
+            storageBucket: "neoservice-ks-ua.firebasestorage.app",
+            messagingSenderId: "528941827813",
+            appId: "1:528941827813:web:354ef989d200087634b60c"
+        };
+
+        if (!firebase.apps.length) {
+            firebase.initializeApp(firebaseConfig);
+        }
+        const db = firebase.firestore();
+        const auth = firebase.auth();
+
+        let currentUser = null;
+        let gnewsItems = [];
+        let cityNewsItems = [];
+        let currentPage = 1;
+        const PER_PAGE = 9;
+
+        auth.onAuthStateChanged((user) => {
+            currentUser = user;
+            const badge = document.getElementById('authStatusBadge');
+            const createBtn = document.getElementById('createGNewsBtn');
+            const loginHint = document.getElementById('loginHintLink');
+            if (badge) {
+                if (user) {
+                    badge.textContent = user.email.split('@')[0];
+                    badge.className = "text-[11px] px-2.5 py-1 rounded-md bg-slate-600 text-white font-bold shadow-2xs";
+                    if (createBtn) createBtn.style.display = 'flex';
+                    if (loginHint) loginHint.style.display = 'none';
+                } else {
+                    badge.textContent = "Гість";
+                    badge.className = "text-[11px] px-2.5 py-1 rounded-md bg-slate-200/80 border border-slate-300 text-slate-600 font-semibold";
+                    if (createBtn) createBtn.style.display = 'none';
+                    if (loginHint) loginHint.style.display = 'flex';
+                }
+            }
+            renderFeed();
+        });
+
+        function canEdit(item) {
+            const u = currentUser || auth.currentUser;
+            if (!u) return false;
+            if (u.email && u.email.toLowerCase() === ADMIN_EMAIL) return true;
+            const author = item.userEmail || item.author || '';
+            return !!(author && u.email && u.email.toLowerCase() === author.toLowerCase());
+        }
+
+        function stripHtml(html) {
+            const div = document.createElement('div');
+            div.innerHTML = html || '';
+            return div.textContent || div.innerText || '';
+        }
+
+        function sanitizeHtml(html) {
+            const div = document.createElement('div');
+            div.innerHTML = html || '';
+            div.querySelectorAll('script, style, object, embed').forEach(el => el.remove());
+            div.querySelectorAll('*').forEach(el => {
+                for (let i = el.attributes.length - 1; i >= 0; i--) {
+                    if (el.attributes[i].name.toLowerCase().startsWith('on')) {
+                        el.removeAttribute(el.attributes[i].name);
+                    }
+                }
+            });
+            return div.innerHTML;
+        }
+
+        function buildScenesFromText(title, plainText, photos) {
+            const list = Array.isArray(photos) && photos.length
+                ? photos
+                : ['https://images.unsplash.com/photo-1585829365295-ab7cd400c167?w=1200'];
+            const sentences = (plainText || '').split(/(?<=[.!?…])\s+/).map(s => s.trim()).filter(Boolean);
+            if (!sentences.length) {
+                return [{ title: title || 'Кадр 1', narration: title || '', photo: list[0], duration: 6 }];
+            }
+            const chunks = [];
+            for (let i = 0; i < sentences.length; i += 2) {
+                chunks.push(sentences.slice(i, i + 2).join(' '));
+            }
+            return chunks.slice(0, 6).map((chunk, idx) => {
+                const words = chunk.split(/\s+/).filter(Boolean).length;
+                return {
+                    title: idx === 0 ? (title || `Сцена ${idx + 1}`) : `Сцена ${idx + 1}`,
+                    narration: chunk,
+                    photo: list[idx % list.length],
+                    duration: Math.max(5, Math.min(18, Math.round(words / 2.3)))
+                };
+            });
+        }
+
+        function buildGoogleNewsPayload({
+            title,
+            plainText,
+            richHtml,
+            photos = [],
+            photoAlt = '',
+            scopeUa = 'Україна',
+            authorName = 'Редакція Neoservice.ks.ua',
+            publisherName = 'Neoservice.ks.ua',
+            canonicalUrl = window.location.href,
+            publishedIso = new Date().toISOString(),
+            modifiedIso = new Date().toISOString()
+        }) {
+            const cleanTitle = (title || '').trim();
+            const cleanText = (plainText || '').trim();
+            const validPhotos = (Array.isArray(photos) ? photos : []).map(u => u.trim()).filter(Boolean);
+            const mainImage = validPhotos[0] || 'https://images.unsplash.com/photo-1585829365295-ab7cd400c167?w=1200';
+            const description = cleanText.slice(0, 160);
+
+            const jsonLd = {
+                "@context": "https://schema.org",
+                "@type": "NewsArticle",
+                "mainEntityOfPage": {
+                    "@type": "WebPage",
+                    "@id": canonicalUrl
+                },
+                "headline": cleanTitle,
+                "description": description,
+                "image": validPhotos.length ? validPhotos : [mainImage],
+                "datePublished": publishedIso,
+                "dateModified": modifiedIso,
+                "inLanguage": "uk-UA",
+                "isAccessibleForFree": true,
+                "articleSection": scopeUa,
+                "author": {
+                    "@type": "Person",
+                    "name": authorName
+                },
+                "publisher": {
+                    "@type": "Organization",
+                    "name": publisherName,
+                    "logo": {
+                        "@type": "ImageObject",
+                        "url": mainImage
+                    }
+                }
+            };
+
+            return {
+                title: cleanTitle,
+                description,
+                photoAlt: (photoAlt || cleanTitle).trim(),
+                scopeUa,
+                htmlContent: richHtml,
+                text: cleanText,
+                photos: validPhotos,
+                jsonLd
+            };
+        }
+
+        function injectNewsArticleJsonLd(jsonLdObj) {
+            let scriptEl = document.getElementById('jsonLdNewsArticle');
+            if (!scriptEl) {
+                scriptEl = document.createElement('script');
+                scriptEl.id = 'jsonLdNewsArticle';
+                scriptEl.type = 'application/ld+json';
+                document.head.appendChild(scriptEl);
+            }
+            scriptEl.textContent = JSON.stringify(jsonLdObj, null, 2);
+        }
+
+        function runGNewsReadinessCheck() {
+            const out = document.getElementById('gnewsChecklistResult');
+            if (!out) return;
+
+            const title = (document.getElementById('modalTitle')?.value || '').trim();
+            const editorEl = document.getElementById('gnewsRichEditor');
+            const text = (editorEl ? (editorEl.innerText || editorEl.textContent || '') : '').trim();
+            const photosRaw = (document.getElementById('modalPhotos')?.value || '').trim();
+            const hasPhoto = photosRaw.split(',').map(s => s.trim()).filter(Boolean).length > 0;
+            const alt = (document.getElementById('gnewsPhotoAlt')?.value || '').trim();
+
+            const titleOk = title.length >= 25 && title.length <= 120;
+            const bodyOk = text.length >= 300;
+            const photoOk = hasPhoto;
+            const altOk = alt.length >= 8;
+
+            const row = (ok, label) =>
+                `<div><strong class="${ok ? 'text-emerald-700' : 'text-amber-700'}">${ok ? '✓' : '!'}</strong> ${label}</div>`;
+
+            out.innerHTML = [
+                row(titleOk, `Заголовок (${title.length} симв.) — оптимально 25–120 символів без клікбейту`),
+                row(bodyOk, `Обсяг тексту (${text.length} симв.) — бажано від 300+ символів із фактами та деталями`),
+                row(photoOk, 'Додано головне фото у високій якості'),
+                row(altOk, 'Заповнено опис фото (alt) для пошуку та доступності')
+            ].join('');
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            db.collection('google_news').onSnapshot(snap => {
+                gnewsItems = [];
+                snap.forEach(doc => gnewsItems.push({ docId: doc.id, collectionName: 'google_news', ...doc.data() }));
+                rebuildCityFilterOptions();
+                renderFeed();
+            }, err => console.warn(err));
+
+            db.collection('city_news').onSnapshot(snap => {
+                cityNewsItems = [];
+                snap.forEach(doc => cityNewsItems.push({ docId: doc.id, collectionName: 'city_news', ...doc.data() }));
+                rebuildCityFilterOptions();
+                renderFeed();
+            }, err => console.warn(err));
+        });
+
+        function rebuildCityFilterOptions() {
+            const select = document.getElementById('gnewsCityFilter');
+            if (!select) return;
+            const prev = select.value;
+            const all = [...gnewsItems, ...cityNewsItems];
+            const map = new Map();
+            all.forEach(it => {
+                if (it.cityKey && it.cityKey !== 'all_cities' && it.cityName) {
+                    map.set(it.cityKey, it.cityName);
+                }
+            });
+            select.innerHTML = `<option value="all">Усі міста та регіони</option>`;
+            [...map.entries()].sort((a, b) => a[1].localeCompare(b[1], 'uk')).forEach(([k, name]) => {
+                const opt = document.createElement('option');
+                opt.value = k;
+                opt.textContent = name;
+                if (k === prev) opt.selected = true;
+                select.appendChild(opt);
+            });
+        }
+
+        function getArticleUrl(item) {
+            const col = item.collectionName || item.channel || 'google_news';
+            const parts = (item.cityKey && item.cityKey.includes('_')) ? item.cityKey.split('_') : ['rivne', 'kostopil'];
+            const rKey = item.regionKey || parts[0] || 'rivne';
+            const cKey = parts.slice(1).join('_') || 'kostopil';
+            const params = new URLSearchParams({
+                id: item.docId || '',
+                channel: col,
+                region: rKey,
+                city: cKey
+            });
+            return `news.html?${params.toString()}`;
+        }
+
+        function renderFeed() {
+            const grid = document.getElementById('gnewsGrid');
+            const counter = document.getElementById('gnewsTotalCounter');
+            const pagination = document.getElementById('gnewsPagination');
+            if (!grid) return;
+
+            const sourceFilter = document.getElementById('gnewsSourceFilter')?.value || 'google_news';
+            const cityFilter = document.getElementById('gnewsCityFilter')?.value || 'all';
+            const rubricFilter = document.getElementById('gnewsRubricFilter')?.value || 'all';
+            const query = (document.getElementById('gnewsSearchInput')?.value || '').trim().toLowerCase();
+
+            let baseList = [];
+            if (sourceFilter === 'google_news') baseList = [...gnewsItems];
+            else if (sourceFilter === 'city_news') baseList = [...cityNewsItems];
+            else baseList = [...gnewsItems, ...cityNewsItems];
+
+            baseList.sort((a, b) => (b.createdAtMs || 0) - (a.createdAtMs || 0));
+
+            const filtered = baseList.filter(it => {
+                const cityOk = cityFilter === 'all' || it.cityKey === cityFilter;
+                const rubricOk = rubricFilter === 'all' || (it.rubric || 'Громада та суспільство') === rubricFilter;
+                const plain = stripHtml(it.htmlContent || it.text || '').toLowerCase();
+                const author = (it.userEmail || it.author || '').toLowerCase();
+                const qOk = !query || (it.title || '').toLowerCase().includes(query) || plain.includes(query) || author.includes(query);
+                return cityOk && rubricOk && qOk;
+            });
+
+            if (counter) counter.textContent = String(filtered.length);
+            grid.innerHTML = '';
+            if (pagination) pagination.innerHTML = '';
+
+            if (!filtered.length) {
+                grid.innerHTML = `<div class="col-span-full dossier-panel p-8 text-center text-xs text-slate-500">За обраними параметрами матеріалів поки немає.</div>`;
+                return;
+            }
+
+            const totalPages = Math.ceil(filtered.length / PER_PAGE);
+            currentPage = Math.min(Math.max(1, currentPage), totalPages);
+            const slice = filtered.slice((currentPage - 1) * PER_PAGE, currentPage * PER_PAGE);
+
+            slice.forEach(item => {
+                const cover = (Array.isArray(item.photos) && item.photos[0]) || 'https://images.unsplash.com/photo-1585829365295-ab7cd400c167?w=1200';
+                const preview = stripHtml(item.htmlContent || item.text || '');
+                const url = getArticleUrl(item);
+                const col = item.collectionName || item.channel || 'google_news';
+                const isGNews = col === 'google_news';
+                const editable = canEdit(item);
+                const docIdSafe = (item.docId || '').replace(/'/g, "\\'");
+
+                const card = document.createElement('article');
+                card.className = 'dossier-card overflow-hidden flex flex-col justify-between';
+                card.innerHTML = `
+                    <div>
+                        <a href="${url}" class="block w-full h-44 overflow-hidden bg-slate-200 border-b border-slate-200 relative">
+                            <img src="${cover}" alt="${(item.photoAlt || item.title || '').replace(/"/g, '&quot;')}" class="w-full h-full object-cover">
+                            <span class="absolute top-2 left-2 px-2 py-0.5 rounded text-[10px] font-bold shadow-2xs ${isGNews ? 'bg-slate-700 text-white' : 'bg-white/90 text-slate-700 border border-slate-300'}">
+                                ${isGNews ? 'Google Новини' : 'Новини міста'}
+                            </span>
+                            ${item.cityName ? `<span class="absolute top-2 right-2 px-2 py-0.5 rounded bg-white/90 border border-slate-300 text-slate-700 text-[10px] font-semibold shadow-2xs">${item.cityName}</span>` : ''}
+                        </a>
+                        <div class="p-4 space-y-2">
+                            <div class="flex items-center justify-between gap-2 text-[11px] text-slate-500">
+                                <span class="px-2 py-0.5 rounded bg-slate-200/80 text-slate-700 font-bold text-[10px]">${item.rubric || 'Громада та суспільство'}</span>
+                                <span>${item.date || ''}</span>
+                            </div>
+                            <h2 class="font-editorial text-xl font-bold text-slate-800 line-clamp-2 leading-snug">
+                                <a href="${url}" class="hover:text-slate-600 transition-colors">${item.title || ''}</a>
+                            </h2>
+                            <p class="text-xs text-slate-600 line-clamp-2">${preview}</p>
+                        </div>
+                    </div>
+                    <div class="px-4 py-3 border-t border-slate-200 bg-slate-50/70 flex items-center justify-between gap-2 text-[11px]">
+                        <span class="text-slate-500 truncate">${(item.userEmail || item.author || 'Редакція').split('@')[0]}</span>
+                        <div class="flex items-center gap-3 shrink-0">
+                            ${editable ? `<button type="button" onclick="openEditGNewsModal('${col}', '${docIdSafe}')" class="font-bold text-slate-600 hover:text-slate-900 flex items-center gap-1 cursor-pointer"><i class="fa-solid fa-pen"></i> Редагувати</button>` : ''}
+                            <a href="${url}" class="font-bold text-slate-700 hover:text-slate-900">Читати ➔</a>
+                        </div>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+
+            if (totalPages > 1) {
+                for (let p = 1; p <= totalPages; p++) {
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.textContent = String(p);
+                    btn.className = p === currentPage
+                        ? 'px-3 py-1 rounded-lg bg-slate-600 text-white text-xs font-bold shadow-2xs cursor-pointer'
+                        : 'btn-slate-secondary px-3 py-1 rounded-lg text-xs cursor-pointer';
+                    btn.onclick = () => { currentPage = p; renderFeed(); };
+                    pagination.appendChild(btn);
+                }
+            }
+        }
+
+        function formatDoc(cmd) {
+            document.getElementById('gnewsRichEditor')?.focus();
+            if (typeof document.execCommand === 'function') document.execCommand(cmd, false, null);
+        }
+
+        function formatBlock(tag) {
+            document.getElementById('gnewsRichEditor')?.focus();
+            if (typeof document.execCommand === 'function') document.execCommand('formatBlock', false, tag);
+        }
+
+        function addLink() {
+            const url = prompt("Введіть посилання (URL):", "https://");
+            document.getElementById('gnewsRichEditor')?.focus();
+            if (url && url !== "https://" && typeof document.execCommand === 'function') {
+                document.execCommand('createLink', false, url);
+            }
+        }
+
+        function openGNewsModal() {
+            const u = currentUser || auth.currentUser;
+            if (!u) return;
+            document.getElementById('editDocId').value = '';
+            document.getElementById('editPrevCollection').value = 'google_news';
+            document.getElementById('gnewsModalTitle').textContent = 'Новий матеріал для Google Новин';
+            document.getElementById('modalChannel').value = 'google_news';
+            document.getElementById('modalCityKey').value = 'rivne_kostopil';
+            document.getElementById('modalCityName').value = 'Костопіль';
+            document.getElementById('modalRubric').value = 'Громада та суспільство';
+            document.getElementById('gnewsScopeUa').value = 'Україна (загальнонаціональна подія)';
+            ['modalPhotos', 'modalTitle', 'modalYoutube', 'modalPanorama', 'gnewsPhotoAlt'].forEach(id => {
+                document.getElementById(id).value = '';
+            });
+            document.getElementById('gnewsRichEditor').innerHTML = '';
+            document.getElementById('gnewsChecklistResult').innerHTML = 'Натисніть «Перевірити готовність», щоб оцінити заголовок, обсяг тексту, фото та метадані перед відправкою.';
+            document.getElementById('modalAutoScenes').checked = true;
+            const modal = document.getElementById('gnewsModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function openEditGNewsModal(col, docId) {
+            const pool = col === 'city_news' ? cityNewsItems : gnewsItems;
+            const item = pool.find(x => x.docId === docId);
+            if (!item || !canEdit(item)) return;
+
+            document.getElementById('editDocId').value = item.docId;
+            document.getElementById('editPrevCollection').value = col;
+            document.getElementById('gnewsModalTitle').textContent = 'Редагувати матеріал';
+            document.getElementById('modalChannel').value = col;
+            document.getElementById('modalCityKey').value = item.cityKey || 'rivne_kostopil';
+            document.getElementById('modalCityName').value = item.cityName || 'Костопіль';
+            document.getElementById('modalRubric').value = item.rubric || 'Громада та суспільство';
+            document.getElementById('gnewsScopeUa').value = item.scopeUa || 'Україна (загальнонаціональна подія)';
+            document.getElementById('modalPhotos').value = Array.isArray(item.photos) ? item.photos.join(', ') : '';
+            document.getElementById('modalTitle').value = item.title || '';
+            document.getElementById('modalYoutube').value = item.youtube || item.video || '';
+            document.getElementById('modalPanorama').value = item.panorama || '';
+            document.getElementById('gnewsPhotoAlt').value = item.photoAlt || '';
+            document.getElementById('gnewsRichEditor').innerHTML = item.htmlContent ? sanitizeHtml(item.htmlContent) : (item.text || '').replace(/\n/g, '<br>');
+            document.getElementById('modalAutoScenes').checked = false;
+
+            runGNewsReadinessCheck();
+
+            const modal = document.getElementById('gnewsModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeGNewsModal() {
+            const modal = document.getElementById('gnewsModal');
+            modal.classList.remove('flex');
+            modal.classList.add('hidden');
+        }
+
+        async function saveGNewsArticle(e) {
+            e.preventDefault();
+            const u = currentUser || auth.currentUser;
+            if (!u) return;
+
+            const editId = document.getElementById('editDocId').value.trim();
+            const prevCol = document.getElementById('editPrevCollection').value || 'google_news';
+            const channel = document.getElementById('modalChannel').value;
+            const cityKey = document.getElementById('modalCityKey').value.trim() || 'all_cities';
+            const cityName = document.getElementById('modalCityName').value.trim() || 'Усі міста';
+            const regionKey = cityKey.includes('_') ? cityKey.split('_')[0] : 'rivne';
+            const rubric = document.getElementById('modalRubric').value;
+            const scopeUa = document.getElementById('gnewsScopeUa').value;
+            const photoAlt = document.getElementById('gnewsPhotoAlt').value.trim();
+            const photosRaw = document.getElementById('modalPhotos').value;
+            const photos = photosRaw ? photosRaw.split(',').map(s => s.trim()).filter(Boolean) : [];
+            const title = document.getElementById('modalTitle').value.trim();
+            const youtube = document.getElementById('modalYoutube').value.trim();
+            const panorama = document.getElementById('modalPanorama').value.trim();
+            const richHtml = sanitizeHtml(document.getElementById('gnewsRichEditor').innerHTML).trim();
+            const plainText = stripHtml(richHtml).trim();
+            const autoScenes = document.getElementById('modalAutoScenes').checked;
+
+            if (!plainText) {
+                alert("Введіть текст матеріалу.");
+                return;
+            }
+
+            const nowIso = new Date().toISOString();
+            const seoData = buildGoogleNewsPayload({
+                title,
+                plainText,
+                richHtml,
+                photos,
+                photoAlt,
+                scopeUa,
+                authorName: u.email,
+                publisherName: 'Neoservice.ks.ua',
+                publishedIso: nowIso,
+                modifiedIso: nowIso
+            });
+            injectNewsArticleJsonLd(seoData.jsonLd);
+
+            try {
+                const payload = {
+                    channel,
+                    cityKey,
+                    cityName,
+                    regionKey,
+                    rubric,
+                    scopeUa: seoData.scopeUa,
+                    photoAlt: seoData.photoAlt,
+                    description: seoData.description,
+                    jsonLd: seoData.jsonLd,
+                    photos: seoData.photos,
+                    title: seoData.title,
+                    youtube,
+                    panorama,
+                    text: seoData.text,
+                    htmlContent: seoData.htmlContent
+                };
+                if (autoScenes) {
+                    payload.storyScenes = buildScenesFromText(seoData.title, seoData.text, seoData.photos);
+                }
+
+                if (editId) {
+                    payload.updatedAtMs = Date.now();
+                    if (prevCol !== channel) {
+                        const existing = (prevCol === 'city_news' ? cityNewsItems : gnewsItems).find(x => x.docId === editId) || {};
+                        await db.collection(channel).add({
+                            ...payload,
+                            userEmail: existing.userEmail || u.email,
+                            author: existing.author || u.email,
+                            date: existing.date || new Date().toLocaleDateString('uk-UA'),
+                            createdAtMs: existing.createdAtMs || Date.now()
+                        });
+                        await db.collection(prevCol).doc(editId).delete();
+                    } else {
+                        await db.collection(channel).doc(editId).update(payload);
+                    }
+                } else {
+                    const dateStr = new Date().toLocaleString('uk-UA', {
+                        day: 'numeric',
+                        month: 'long',
+                        year: 'numeric',
+                        hour: '2-digit',
+                        minute: '2-digit'
+                    });
+                    await db.collection(channel).add({
+                        ...payload,
+                        userEmail: u.email,
+                        author: u.email,
+                        date: dateStr,
+                        createdAtMs: Date.now()
+                    });
+                }
+                closeGNewsModal();
+            } catch (err) {
+                alert("Помилка збереження: " + err.message);
+            }
+        }
+    </script>
+</body>
+</html>

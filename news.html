@@ -50,13 +50,6 @@
             box-shadow: 0 4px 14px -4px rgba(71, 85, 105, 0.14);
         }
 
-        .dossier-card {
-            background: #f8fafc;
-            border: 1px solid #cbd5e1;
-            border-radius: 12px;
-            box-shadow: 0 2px 8px -2px rgba(71, 85, 105, 0.1);
-        }
-
         .btn-slate-primary {
             background: #64748b;
             color: #ffffff;
@@ -84,31 +77,37 @@
 
         .rich-news-content {
             font-size: 1rem;
-            line-height: 1.75;
+            line-height: 1.78;
             color: #1e293b;
         }
         .rich-news-content p {
-            margin: 0.65rem 0;
+            margin: 0.7rem 0;
+        }
+        .rich-news-content p:first-child {
+            margin-top: 0;
+        }
+        .rich-news-content p:last-child {
+            margin-bottom: 0;
         }
         .rich-news-content h3 {
             font-size: 1.2rem;
             font-weight: 700;
             color: #0f172a;
-            margin: 1rem 0 0.4rem;
+            margin: 1rem 0 0.45rem;
         }
         .rich-news-content ul {
             list-style-type: disc;
             padding-left: 1.5rem;
-            margin: 0.6rem 0;
+            margin: 0.65rem 0;
         }
         .rich-news-content ol {
             list-style-type: decimal;
             padding-left: 1.5rem;
-            margin: 0.6rem 0;
+            margin: 0.65rem 0;
         }
         .rich-news-content blockquote {
             border-left: 3px solid #64748b;
-            padding: 0.55rem 1rem;
+            padding: 0.6rem 1rem;
             margin: 0.85rem 0;
             font-style: italic;
             color: #334155;
@@ -202,7 +201,7 @@
     </header>
 
     <!-- ОСНОВНИЙ КОНТЕЙНЕР -->
-    <main class="max-w-4xl mx-auto px-4 sm:px-6 py-6 flex-grow w-full space-y-6">
+    <main class="max-w-3xl mx-auto px-4 sm:px-6 py-6 flex-grow w-full space-y-5">
 
         <!-- СТАН ЗАВАНТАЖЕННЯ АБО ПОМИЛКИ -->
         <div id="articleStatusBox" class="dossier-panel p-8 text-center space-y-3">
@@ -243,9 +242,9 @@
                 </div>
             </div>
 
-            <!-- Акуратна галерея фото -->
+            <!-- Галерея фото -->
             <div id="articleGalleryBox" class="space-y-2">
-                <div class="relative w-full max-w-2xl mx-auto h-52 sm:h-64 rounded-xl overflow-hidden border border-slate-300 bg-slate-200 shadow-xs">
+                <div class="relative w-full h-56 sm:h-72 rounded-xl overflow-hidden border border-slate-300 bg-slate-200 shadow-xs">
                     <img id="articleMainPhoto" src="" alt="Фото матеріалу" class="w-full h-full object-cover">
                     <button id="prevPhotoBtn" type="button" onclick="prevArticlePhoto()" class="hidden absolute left-2.5 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-white/90 border border-slate-300 text-slate-800 font-bold text-xs cursor-pointer shadow-xs">◄</button>
                     <button id="nextPhotoBtn" type="button" onclick="nextArticlePhoto()" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-white/90 border border-slate-300 text-slate-800 font-bold text-xs cursor-pointer shadow-xs">►</button>
@@ -257,20 +256,20 @@
             <!-- Текст статті -->
             <div id="articleBody" class="rich-news-content bg-white p-5 sm:p-6 rounded-xl border border-slate-300 shadow-2xs"></div>
 
-            <!-- Додаткові медіа: YouTube та 3D-панорама -->
-            <div id="articleExtraMediaGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4 hidden">
-                <div id="articleYoutubeBox" class="hidden p-3 bg-white rounded-xl border border-slate-300 shadow-2xs space-y-2">
+            <!-- Відео та 3D-панорама -->
+            <div id="articleExtraMediaGrid" class="space-y-4 hidden">
+                <div id="articleYoutubeBox" class="hidden p-4 bg-white rounded-xl border border-slate-300 shadow-2xs space-y-2.5">
                     <div class="text-xs font-extrabold uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
-                        <i class="fa-brands fa-youtube text-rose-600"></i> Відео
+                        <i class="fa-brands fa-youtube text-rose-600"></i> Відеоматеріал
                     </div>
                     <div id="articleYoutubeFrame" class="w-full aspect-video rounded-lg overflow-hidden border border-slate-200 bg-slate-100"></div>
                 </div>
 
-                <div id="articlePanoramaBox" class="hidden p-3 bg-white rounded-xl border border-slate-300 shadow-2xs space-y-2">
+                <div id="articlePanoramaBox" class="hidden p-4 bg-white rounded-xl border border-slate-300 shadow-2xs space-y-2.5">
                     <div class="text-xs font-extrabold uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
                         <i class="fa-solid fa-vr-cardboard text-slate-600"></i> 3D Панорама
                     </div>
-                    <div id="articlePanoramaFrame" class="w-full h-52 rounded-lg overflow-hidden border border-slate-200 bg-slate-100"></div>
+                    <div id="articlePanoramaFrame" class="w-full h-64 rounded-lg overflow-hidden border border-slate-200 bg-slate-100"></div>
                 </div>
             </div>
 
@@ -285,26 +284,6 @@
                 </a>
             </div>
         </article>
-
-        <!-- РОБОЧИЙ БЛОК СЦЕН / СУБТИТРІВ (ВИДИМИЙ ЛИШЕ АВТОРУ / АДМІНУ) -->
-        <section id="storyScenesSection" class="dossier-panel p-5 sm:p-6 space-y-4 hidden">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-200 pb-3">
-                <div>
-                    <div class="text-[10px] font-extrabold uppercase tracking-wider text-slate-500">Інструменти автора</div>
-                    <h2 class="font-editorial text-xl font-bold text-slate-800">Сцени та субтитри</h2>
-                </div>
-                <div class="flex items-center flex-wrap gap-2">
-                    <button type="button" onclick="copyStoryScript()" class="btn-slate-secondary px-3 py-1.5 rounded-lg text-xs flex items-center gap-1.5 cursor-pointer">
-                        <i class="fa-regular fa-copy"></i> Копіювати текст
-                    </button>
-                    <button type="button" onclick="downloadStorySrt()" class="btn-slate-primary px-3.5 py-1.5 rounded-lg text-xs flex items-center gap-1.5 cursor-pointer">
-                        <i class="fa-solid fa-closed-captioning"></i> Завантажити .SRT
-                    </button>
-                </div>
-            </div>
-
-            <div id="storyScenesGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5"></div>
-        </section>
 
         <!-- ЗВОРОТНА НАВІГАЦІЯ -->
         <section class="dossier-panel p-4 flex flex-col sm:flex-row items-center justify-between gap-3">
@@ -447,7 +426,6 @@
         let currentArticle = null;
         let currentArticlePhotos = [];
         let currentPhotoIndex = 0;
-        let currentScenes = [];
 
         const urlParams = new URLSearchParams(window.location.search);
         const paramId = (urlParams.get('id') || '').trim();
@@ -545,10 +523,13 @@
                 box.classList.toggle('hidden', !allowed);
                 box.classList.toggle('flex', allowed);
             }
-            const scenesSection = document.getElementById('storyScenesSection');
-            if (scenesSection) {
-                scenesSection.classList.toggle('hidden', !allowed || !currentScenes.length);
-            }
+        }
+
+        function cleanDisplayText(rawStr) {
+            return String(rawStr || '')
+                .replace(/Не нравится(?=[А-ЯІЇЄҐA-Z])/g, '')
+                .replace(/,\s*$/g, '')
+                .trim();
         }
 
         function stripHtmlTags(htmlStr) {
@@ -611,32 +592,6 @@
             }
         }
 
-        function buildScenesFallback(item, plainText, photos) {
-            if (Array.isArray(item.storyScenes) && item.storyScenes.length > 0) {
-                return item.storyScenes;
-            }
-            const list = Array.isArray(photos) && photos.length
-                ? photos
-                : ['https://images.unsplash.com/photo-1585829365295-ab7cd400c167?w=1200'];
-            const sentences = (plainText || '').split(/(?<=[.!?…])\s+/).map(s => s.trim()).filter(Boolean);
-            if (!sentences.length) {
-                return [{ title: item.title || 'Кадр 1', narration: item.title || '', photo: list[0], duration: 6 }];
-            }
-            const chunks = [];
-            for (let i = 0; i < sentences.length; i += 2) {
-                chunks.push(sentences.slice(i, i + 2).join(' '));
-            }
-            return chunks.slice(0, 6).map((chunk, idx) => {
-                const words = chunk.split(/\s+/).filter(Boolean).length;
-                return {
-                    title: idx === 0 ? (item.title || `Сцена ${idx + 1}`) : `Сцена ${idx + 1}`,
-                    narration: chunk,
-                    photo: list[idx % list.length],
-                    duration: Math.max(5, Math.min(18, Math.round(words / 2.3)))
-                };
-            });
-        }
-
         function updateArticleSeo(item, plainText, coverPhoto) {
             const title = `${item.title || 'Публікація'} | Neoservice.ks.ua`;
             const desc = (plainText || '').slice(0, 160).trim() || 'Публікація на Neoservice.ks.ua';
@@ -677,26 +632,31 @@
         }
 
         function renderArticleGallery() {
+            const galleryBox = document.getElementById('articleGalleryBox');
             const mainImg = document.getElementById('articleMainPhoto');
             const prevBtn = document.getElementById('prevPhotoBtn');
             const nextBtn = document.getElementById('nextPhotoBtn');
             const counter = document.getElementById('photoCounterBadge');
             const thumbs = document.getElementById('articleThumbsBox');
 
-            const fallback = 'https://images.unsplash.com/photo-1585829365295-ab7cd400c167?w=1200';
-            const photos = currentArticlePhotos.length ? currentArticlePhotos : [fallback];
-            mainImg.src = photos[currentPhotoIndex] || fallback;
+            if (!currentArticlePhotos.length) {
+                galleryBox.classList.add('hidden');
+                return;
+            }
+            galleryBox.classList.remove('hidden');
+
+            mainImg.src = currentArticlePhotos[currentPhotoIndex] || currentArticlePhotos[0];
             mainImg.alt = currentArticle?.title || 'Фото матеріалу';
 
-            const multi = photos.length > 1;
+            const multi = currentArticlePhotos.length > 1;
             prevBtn.classList.toggle('hidden', !multi);
             nextBtn.classList.toggle('hidden', !multi);
             counter.classList.toggle('hidden', !multi);
-            if (multi) counter.textContent = `${currentPhotoIndex + 1} / ${photos.length}`;
+            if (multi) counter.textContent = `${currentPhotoIndex + 1} / ${currentArticlePhotos.length}`;
 
             thumbs.innerHTML = '';
             if (multi) {
-                photos.forEach((url, idx) => {
+                currentArticlePhotos.forEach((url, idx) => {
                     const btn = document.createElement('button');
                     btn.type = 'button';
                     btn.className = `w-16 h-11 rounded-lg overflow-hidden border shrink-0 cursor-pointer ${idx === currentPhotoIndex ? 'border-slate-700 ring-2 ring-slate-500' : 'border-slate-300 opacity-75 hover:opacity-100'}`;
@@ -722,72 +682,6 @@
             renderArticleGallery();
         }
 
-        function renderStoryScenes(scenes) {
-            const grid = document.getElementById('storyScenesGrid');
-            currentScenes = Array.isArray(scenes) ? scenes : [];
-            grid.innerHTML = '';
-            currentScenes.forEach((sc, i) => {
-                const card = document.createElement('div');
-                card.className = 'dossier-card overflow-hidden flex flex-col justify-between';
-                card.innerHTML = `
-                    <div>
-                        <div class="w-full h-28 bg-slate-200 border-b border-slate-200 overflow-hidden">
-                            <img src="${escapeAttr(sc.photo || currentArticlePhotos[0] || '')}" alt="${escapeAttr(sc.title || `Сцена ${i + 1}`)}" class="w-full h-full object-cover">
-                        </div>
-                        <div class="p-3 space-y-1">
-                            <div class="flex items-center justify-between text-[10px] font-bold text-slate-500">
-                                <span>КАДР ${i + 1}</span>
-                                <span>~${sc.duration || 6} сек</span>
-                            </div>
-                            <h3 class="text-xs font-extrabold text-slate-800">${sc.title || `Сцена ${i + 1}`}</h3>
-                            <p class="text-[11px] text-slate-600 leading-relaxed">${sc.narration || ''}</p>
-                        </div>
-                    </div>
-                `;
-                grid.appendChild(card);
-            });
-            updateOwnerVisibility();
-        }
-
-        function formatSrtTime(totalSeconds) {
-            const sec = Math.max(0, Math.floor(totalSeconds));
-            const h = String(Math.floor(sec / 3600)).padStart(2, '0');
-            const m = String(Math.floor((sec % 3600) / 60)).padStart(2, '0');
-            const s = String(sec % 60).padStart(2, '0');
-            return `${h}:${m}:${s},000`;
-        }
-
-        function downloadStorySrt() {
-            if (!currentScenes.length) return;
-            let cursor = 0;
-            const blocks = currentScenes.map((sc, idx) => {
-                const dur = Number(sc.duration) || 6;
-                const start = formatSrtTime(cursor);
-                const end = formatSrtTime(cursor + dur);
-                cursor += dur;
-                return `${idx + 1}\n${start} --> ${end}\n${sc.narration || sc.title || ''}`;
-            });
-            const blob = new Blob([blocks.join('\n\n') + '\n'], { type: 'text/plain;charset=utf-8' });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = `story_${currentArticle?.docId || 'article'}.srt`;
-            document.body.appendChild(a);
-            a.click();
-            a.remove();
-            URL.revokeObjectURL(url);
-        }
-
-        function copyStoryScript() {
-            if (!currentScenes.length) return;
-            const text = currentScenes.map((sc, i) => `[Кадр ${i + 1} • ${sc.title || ''}]\n${sc.narration || ''}`).join('\n\n');
-            navigator.clipboard?.writeText(text).then(() => {
-                alert("Текст сценарію скопійовано.");
-            }).catch(() => {
-                alert("Не вдалося скопіювати автоматично.");
-            });
-        }
-
         function copyArticleLink() {
             navigator.clipboard?.writeText(window.location.href).then(() => {
                 alert("Посилання скопійовано.");
@@ -799,7 +693,8 @@
             const statusBox = document.getElementById('articleStatusBox');
             const panel = document.getElementById('articleContentPanel');
 
-            const cityLabel = item.cityName && item.cityName !== 'Усі міста' ? item.cityName : '';
+            const cleanTitle = cleanDisplayText(item.title || 'Без заголовка');
+            const cityLabel = item.cityName && item.cityName !== 'Усі міста' ? cleanDisplayText(item.cityName) : '';
             syncCityLinks(cityLabel);
 
             const channelName = (item.collectionName || item.channel) === 'google_news' ? 'Головні новини' : 'Огляд міста';
@@ -812,21 +707,22 @@
                 cityBadge.classList.add('hidden');
             }
             document.getElementById('articleRubricBadge').textContent = item.rubric || 'Події та Україна';
-            document.getElementById('articleTitle').textContent = item.title || 'Без заголовка';
-            document.getElementById('breadcrumbArticleTitle').textContent = item.title || 'Матеріал';
+            document.getElementById('articleTitle').textContent = cleanTitle;
+            document.getElementById('breadcrumbArticleTitle').textContent = cleanTitle;
 
             const authorRaw = item.userEmail || item.author || 'Редакція';
             document.getElementById('articleAuthor').textContent = authorRaw.includes('@') ? authorRaw.split('@')[0] : authorRaw;
             document.getElementById('articleDate').textContent = item.date || '';
 
-            currentArticlePhotos = Array.isArray(item.photos) && item.photos.length ? item.photos : [];
+            currentArticlePhotos = Array.isArray(item.photos) && item.photos.length ? item.photos.filter(Boolean) : [];
             currentPhotoIndex = 0;
             renderArticleGallery();
 
             const bodyEl = document.getElementById('articleBody');
+            const rawTextCleaned = cleanDisplayText(item.text || '');
             const cleanHtml = item.htmlContent
-                ? sanitizeHtml(item.htmlContent)
-                : `<p>${escapeAttr(item.text || '').replace(/\n+/g, '</p><p>')}</p>`;
+                ? sanitizeHtml(cleanDisplayText(item.htmlContent))
+                : `<p>${escapeAttr(rawTextCleaned).replace(/\n+/g, '</p><p>')}</p>`;
             bodyEl.innerHTML = cleanHtml;
             const plainText = stripHtmlTags(cleanHtml).trim();
 
@@ -866,8 +762,7 @@
                 partnerBox.classList.remove('flex');
             }
 
-            renderStoryScenes(buildScenesFallback(item, plainText, currentArticlePhotos));
-            updateArticleSeo(item, plainText, currentArticlePhotos[0] || 'https://images.unsplash.com/photo-1585829365295-ab7cd400c167?w=1200');
+            updateArticleSeo({ ...item, title: cleanTitle }, plainText, currentArticlePhotos[0] || 'https://images.unsplash.com/photo-1585829365295-ab7cd400c167?w=1200');
             updateOwnerVisibility();
 
             statusBox.classList.add('hidden');
@@ -876,7 +771,6 @@
 
         function showNotFound(message) {
             document.getElementById('articleContentPanel').classList.add('hidden');
-            document.getElementById('storyScenesSection').classList.add('hidden');
             const box = document.getElementById('articleStatusBox');
             box.classList.remove('hidden');
             box.innerHTML = `
@@ -968,13 +862,13 @@
                 : 'city_news';
             document.getElementById('editNewsChannel').value = channelVal;
             document.getElementById('editNewsRubric').value = currentArticle.rubric || 'Події та Україна';
-            document.getElementById('editNewsTitle').value = currentArticle.title || '';
+            document.getElementById('editNewsTitle').value = cleanDisplayText(currentArticle.title || '');
             document.getElementById('editNewsPhotos').value = Array.isArray(currentArticle.photos) ? currentArticle.photos.join(', ') : '';
             document.getElementById('editNewsYoutube').value = currentArticle.youtube || currentArticle.video || '';
             document.getElementById('editNewsPanorama').value = currentArticle.panorama || '';
             document.getElementById('editNewsRichEditor').innerHTML = currentArticle.htmlContent
-                ? sanitizeHtml(currentArticle.htmlContent)
-                : (currentArticle.text || '').replace(/\n/g, '<br>');
+                ? sanitizeHtml(cleanDisplayText(currentArticle.htmlContent))
+                : cleanDisplayText(currentArticle.text || '').replace(/\n/g, '<br>');
             document.getElementById('editAdText').value = currentArticle.adText || '';
             document.getElementById('editAdLink').value = currentArticle.adLink || '';
 
@@ -995,13 +889,13 @@
 
             const targetChannel = document.getElementById('editNewsChannel').value;
             const prevCollection = currentArticle.collectionName || currentArticle.channel || 'city_news';
-            const title = document.getElementById('editNewsTitle').value.trim();
+            const title = cleanDisplayText(document.getElementById('editNewsTitle').value);
             const rubric = document.getElementById('editNewsRubric').value;
             const photosRaw = document.getElementById('editNewsPhotos').value;
             const photos = photosRaw ? photosRaw.split(',').map(s => s.trim()).filter(Boolean) : [];
             const youtube = document.getElementById('editNewsYoutube').value.trim();
             const panorama = document.getElementById('editNewsPanorama').value.trim();
-            const richHtml = sanitizeHtml(document.getElementById('editNewsRichEditor').innerHTML).trim();
+            const richHtml = sanitizeHtml(cleanDisplayText(document.getElementById('editNewsRichEditor').innerHTML)).trim();
             const plainText = stripHtmlTags(richHtml).trim();
             const adText = document.getElementById('editAdText').value.trim();
             const adLink = document.getElementById('editAdLink').value.trim();

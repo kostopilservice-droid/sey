@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <link rel="manifest" href="./manifest.json">
+    <meta name="theme-color" content="#94a3b8">
+    <meta name="robots" content="index, follow, max-image-preview:large">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title id="pageTitle">Матеріал | Neoservice.ks.ua</title>
+    <meta id="metaDescription" name="description" content="Публікація міського порталу Neoservice.ks.ua">
+
+    <meta id="ogTitle" property="og:title" content="Матеріал | Neoservice.ks.ua">
+    <meta id="ogDescription" property="og:description" content="Публікація міського порталу Neoservice.ks.ua">
+    <meta id="ogType" property="og:type" content="article">
+    <meta id="ogImage" property="og:image" content="https://images.unsplash.com/photo-1585829365295-ab7cd400c167?w=1200">
+
+    <script id="jsonLdArticle" type="application/ld+json">{}</script>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Newsreader:ital,opsz,wght@0,6..72,600;0,6..72,700;1,6..72,500&display=swap" rel="stylesheet">
+
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #e5e7eb;
+            color: #1f2937;
+            overflow-x: hidden;
+        }
+        .font-editorial {
+            font-family: 'Newsreader', Georgia, serif;
+        }
+        .dossier-panel {
+            background: #f8fafc;
+            border: 1px solid #cbd5e1;
+            border-radius: 14px;
+            box-shadow: 0 4px 14px -4px rgba(71, 85, 105, 0.14);
+        }
+        .btn-slate-primary {
+            background: #64748b;
+            color: #ffffff;
+            font-weight: 700;
+            transition: background-color 0.2s ease;
+        }
+        .btn-slate-primary:hover {
+            background: #475569;
+        }
+        .btn-slate-secondary {
+            background: #e2e8f0;
+            color: #1e293b;
+            border: 1px solid #cbd5e1;
+            font-weight: 600;
+            transition: background-color 0.2s ease;
+        }
+        .btn-slate-secondary:hover {
+            background: #cbd5e1;
+        }
+        .rich-news-content h3 {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: #1e293b;
+            margin: 0.7rem 0 0.4rem;
+        }
+        .rich-news-content ul {
+            list-style-type: disc;
+            padding-left: 1.5rem;
+            margin: 0.5rem 0;
+        }
+        .rich-news-content ol {
+            list-style-type: decimal;
+            padding-left: 1.5rem;
+            margin: 0.5rem 0;
+        }
+        .rich-news-content blockquote {
+            border-left: 3px solid #64748b;
+            padding: 0.5rem 1rem;
+            margin: 0.75rem 0;
+            font-style: italic;
+            color: #334155;
+            background: #f1f5f9;
+            border-radius: 0 8px 8px 0;
+        }
+        .rich-news-content a {
+            color: #2563eb;
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between bg-gray-200 text-gray-800">
+
+    <header class="bg-slate-50 border-b border-slate-300 shadow-[0_4px_14px_-4px_rgba(71,85,105,0.14)] sticky top-0 z-40">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-3">
+            <a href="index.html" class="flex items-center gap-2.5">
+                <div class="w-8 h-8 rounded-lg bg-slate-600 text-white flex items-center justify-center font-extrabold text-sm">
+                    NS
+                </div>
+                <div class="font-extrabold text-sm tracking-tight text-slate-800 uppercase">
+                    NEOSERVICE<span class="text-slate-500">.KS.UA</span>
+                </div>
+            </a>
+
+            <div class="flex items-center gap-2 text-xs font-semibold">
+                <a id="backToCityLink" href="city.html" class="btn-slate-secondary px-3 py-1.5 rounded-lg flex items-center gap-1.5">
+                    <i class="fa-solid fa-arrow-left"></i> До міста
+                </a>
+                <a href="index.html" class="px-2.5 py-1.5 rounded-lg hover:bg-slate-200/70 text-slate-700">Головна</a>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-5xl mx-auto px-4 sm:px-6 py-6 flex-grow w-full">
+        <article id="articleCard" class="dossier-panel p-6 sm:p-8 space-y-5">
+            <div id="articleLoading" class="py-12 text-center text-xs text-slate-500">
+                Завантаження публікації...
+            </div>
+
+            <div id="articleContent" class="hidden space-y-5">
+                <div class="flex flex-wrap items-center gap-2 text-xs border-b border-slate-200 pb-3">
+                    <span id="articleChannelBadge" class="px-2.5 py-0.5 rounded bg-slate-600 text-white font-bold text-[11px]">Публікація</span>
+                    <span id="articleRubricBadge" class="px-2.5 py-0.5 rounded bg-slate-200/80 border border-slate-300 text-slate-700 font-bold text-[11px]">Рубрика</span>
+                    <span id="articleCityBadge" class="px-2.5 py-0.5 rounded bg-slate-200/80 border border-slate-300 text-slate-700 font-semibold text-[11px]"></span>
+                    <span id="articleDate" class="text-slate-500 font-medium"></span>
+                    <span id="articleAuthor" class="text-slate-600 font-semibold"></span>
+                </div>
+
+                <h1 id="articleTitle" class="font-editorial text-3xl sm:text-4xl font-bold text-slate-800 leading-tight"></h1>
+
+                <div class="flex items-center justify-between bg-white border border-slate-300 rounded-lg px-3 py-2 text-xs">
+                    <span id="articlePermalinkText" class="text-slate-500 truncate"></span>
+                    <button onclick="copyArticleUrl()" class="font-bold text-slate-700 hover:text-slate-900 flex items-center gap-1 cursor-pointer ml-2 whitespace-nowrap">
+                        <i class="fa-solid fa-link"></i> Копіювати посилання
+                    </button>
+                </div>
+
+                <div id="articleGallery" class="hidden relative w-full h-64 sm:h-96 rounded-xl overflow-hidden border border-slate-300 bg-slate-200">
+                    <img id="articleMainPhoto" src="" alt="" class="w-full h-full object-cover">
+                    <button id="prevPhotoBtn" onclick="prevPhoto()" class="hidden absolute left-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-white/90 border border-slate-300 text-slate-800 font-bold cursor-pointer">◄</button>
+                    <button id="nextPhotoBtn" onclick="nextPhoto()" class="hidden absolute right-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-white/90 border border-slate-300 text-slate-800 font-bold cursor-pointer">►</button>
+                    <div id="photoCounter" class="hidden absolute bottom-3 right-3 px-2.5 py-1 bg-slate-700/85 text-white rounded-md text-[11px] font-bold"></div>
+                </div>
+
+                <div id="articleYoutube" class="hidden w-full aspect-video rounded-xl overflow-hidden border border-slate-300 bg-slate-200"></div>
+                <div id="articlePanorama" class="hidden w-full aspect-video rounded-xl overflow-hidden border border-slate-300 bg-slate-200"></div>
+
+                <div id="articleBody" class="rich-news-content text-sm sm:text-base leading-relaxed text-slate-700 p-5 rounded-xl border border-slate-300 bg-white"></div>
+
+                <div id="articlePartnerBox" class="hidden rounded-xl p-4 border border-slate-300 bg-white flex items-center justify-between gap-4">
+                    <div>
+                        <div class="text-[10px] uppercase font-extrabold text-slate-500">Партнерська інформація</div>
+                        <div id="articlePartnerText" class="text-xs text-slate-800 font-semibold"></div>
+                    </div>
+                    <a id="articlePartnerLink" href="#" target="_blank" rel="noopener noreferrer" class="btn-slate-secondary px-4 py-2 text-xs rounded-lg whitespace-nowrap">Перейти ➔</a>
+                </div>
+
+                <div class="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-slate-200">
+                    <button id="deleteArticleBtn" onclick="deleteCurrentArticle()" class="hidden px-3.5 py-2 bg-rose-50 hover:bg-rose-100 border border-rose-300 text-rose-700 text-xs font-bold rounded-lg items-center gap-1.5 cursor-pointer">
+                        <i class="fa-solid fa-trash"></i> Видалити матеріал
+                    </button>
+                    <a id="backToCityBottomLink" href="city.html" class="btn-slate-primary px-5 py-2 text-xs rounded-lg ml-auto">
+                        Повернутися до міста
+                    </a>
+                </div>
+            </div>
+        </article>
+    </main>
+
+    <footer class="bg-slate-50 border-t border-slate-300 shadow-[0_-4px_12px_-4px_rgba(71,85,105,0.1)] text-slate-600 text-xs py-4 text-center">
+        <p>© 2026 Neoservice.ks.ua — Портал громади та міський довідник.</p>
+    </footer>
+
+    <script>
+        const ADMIN_EMAIL = 'kostopilservice@gmail.com';
+        const firebaseConfig = {
+            apiKey: "AIzaSyBlKoP6-M8tdrKq88bSdnWSnak5Gpddnpk",
+            authDomain: "neoservice-ks-ua.firebaseapp.com",
+            projectId: "neoservice-ks-ua",
+            storageBucket: "neoservice-ks-ua.firebasestorage.app",
+            messagingSenderId: "528941827813",
+            appId: "1:528941827813:web:354ef989d200087634b60c"
+        };
+
+        if (!firebase.apps.length) {
+            firebase.initializeApp(firebaseConfig);
+        }
+        const db = firebase.firestore();
+        const auth = firebase.auth();
+
+        let loadedArticle = null;
+        let currentPhotoIndex = 0;
+
+        function stripHtml(html) {
+            const div = document.createElement('div');
+            div.innerHTML = html || '';
+            return div.textContent || div.innerText || '';
+        }
+
+        function sanitizeHtml(html) {
+            const div = document.createElement('div');
+            div.innerHTML = html || '';
+            div.querySelectorAll('script, style, object, embed').forEach(el => el.remove());
+            div.querySelectorAll('*').forEach(el => {
+                for (let i = el.attributes.length - 1; i >= 0; i--) {
+                    if (el.attributes[i].name.toLowerCase().startsWith('on')) {
+                        el.removeAttribute(el.attributes[i].name);
+                    }
+                }
+            });
+            return div.innerHTML;
+        }
+
+        function copyArticleUrl() {
+            navigator.clipboard?.writeText(window.location.href).then(() => alert("Посилання скопійовано."));
+        }
+
+        function updatePhotoView() {
+            if (!loadedArticle?.photos?.length) return;
+            document.getElementById('articleMainPhoto').src = loadedArticle.photos[currentPhotoIndex];
+            document.getElementById('photoCounter').textContent = `${currentPhotoIndex + 1} / ${loadedArticle.photos.length}`;
+        }
+
+        function nextPhoto() {
+            if (!loadedArticle?.photos?.length) return;
+            currentPhotoIndex = (currentPhotoIndex + 1) % loadedArticle.photos.length;
+            updatePhotoView();
+        }
+
+        function prevPhoto() {
+            if (!loadedArticle?.photos?.length) return;
+            currentPhotoIndex = (currentPhotoIndex - 1 + loadedArticle.photos.length) % loadedArticle.photos.length;
+            updatePhotoView();
+        }
+
+        function getSafeYoutubeEmbedUrl(rawUrl) {
+            try {
+                const parsed = new URL(rawUrl.trim());
+                if (!['https:', 'http:'].includes(parsed.protocol)) return null;
+                let videoId = '';
+                if (parsed.hostname.includes('youtu.be')) {
+                    videoId = parsed.pathname.replace('/', '').split('/')[0];
+                } else if (parsed.hostname.includes('youtube.com')) {
+                    if (parsed.pathname.startsWith('/embed/')) {
+                        videoId = parsed.pathname.split('/embed/')[1]?.split('/')[0] || '';
+                    } else {
+                        videoId = parsed.searchParams.get('v') || '';
+                    }
+                }
+                if (!videoId) return null;
+                return `https://www.youtube.com/embed/${encodeURIComponent(videoId)}`;
+            } catch {
+                return null;
+            }
+        }
+
+        function renderPanoramaEmbed(panoBox, rawPano) {
+            const raw = (rawPano || '').trim();
+            if (!raw) return;
+
+            if (raw.toLowerCase().startsWith('<iframe')) {
+                const safeHtml = sanitizeHtml(raw);
+                const temp = document.createElement('div');
+                temp.innerHTML = safeHtml;
+                const iframe = temp.querySelector('iframe');
+                const src = iframe?.getAttribute('src') || '';
+                try {
+                    const parsed = new URL(src);
+                    if (['https:', 'http:'].includes(parsed.protocol)) {
+                        panoBox.classList.remove('hidden');
+                        panoBox.innerHTML = '';
+                        const cleanIframe = document.createElement('iframe');
+                        cleanIframe.src = parsed.href;
+                        cleanIframe.className = 'w-full h-full';
+                        cleanIframe.frameBorder = '0';
+                        cleanIframe.allowFullscreen = true;
+                        panoBox.appendChild(cleanIframe);
+                    }
+                } catch {}
+                return;
+            }
+
+            try {
+                const parsed = new URL(raw);
+                if (['https:', 'http:'].includes(parsed.protocol)) {
+                    panoBox.classList.remove('hidden');
+                    panoBox.innerHTML = '';
+                    const cleanIframe = document.createElement('iframe');
+                    cleanIframe.src = parsed.href;
+                    cleanIframe.className = 'w-full h-full';
+                    cleanIframe.frameBorder = '0';
+                    cleanIframe.allowFullscreen = true;
+                    panoBox.appendChild(cleanIframe);
+                }
+            } catch {}
+        }
+
+        function renderArticle(item, collectionName, docId, legacyMeta = null) {
+            loadedArticle = { ...item, collectionName, docId, legacyMeta };
+            currentPhotoIndex = 0;
+
+            const plainText = stripHtml(item.htmlContent || item.text || '').trim();
+            const desc = plainText.slice(0, 160);
+            const cover = (item.photos && item.photos.length)
+                ? item.photos[0]
+                : 'https://images.unsplash.com/photo-1585829365295-ab7cd400c167?w=1200';
+            const authorEmail = item.userEmail || item.author || '';
+
+            document.title = `${item.title} | Neoservice.ks.ua`;
+            document.getElementById('metaDescription').setAttribute('content', desc);
+            document.getElementById('ogTitle').setAttribute('content', item.title);
+            document.getElementById('ogDescription').setAttribute('content', desc);
+            document.getElementById('ogImage').setAttribute('content', cover);
+
+            document.getElementById('jsonLdArticle').textContent = JSON.stringify({
+                "@context": "https://schema.org",
+                "@type": "NewsArticle",
+                "headline": item.title,
+                "description": desc,
+                "image": [cover],
+                "datePublished": item.date || new Date().toISOString(),
+                "author": {
+                    "@type": "Organization",
+                    "name": authorEmail ? authorEmail.split('@')[0] : "Neoservice.ks.ua"
+                }
+            });
+
+            document.getElementById('articleChannelBadge').textContent = collectionName === 'google_news' ? 'Google Новини' : 'Новини міста';
+            document.getElementById('articleRubricBadge').textContent = item.rubric || 'Громада та суспільство';
+            document.getElementById('articleCityBadge').textContent = item.cityName ? `Місто: ${item.cityName}` : '';
+            document.getElementById('articleDate').textContent = item.date || '';
+            document.getElementById('articleAuthor').textContent = authorEmail ? `• ${authorEmail.split('@')[0]}` : '';
+            document.getElementById('articleTitle').textContent = item.title;
+            document.getElementById('articlePermalinkText').textContent = window.location.href;
+
+            if (item.photos && item.photos.length > 0) {
+                document.getElementById('articleGallery').classList.remove('hidden');
+                document.getElementById('articleMainPhoto').src = item.photos[0];
+                document.getElementById('articleMainPhoto').alt = item.title;
+                const multi = item.photos.length > 1;
+                document.getElementById('prevPhotoBtn').classList.toggle('hidden', !multi);
+                document.getElementById('nextPhotoBtn').classList.toggle('hidden', !multi);
+                document.getElementById('photoCounter').classList.toggle('hidden', !multi);
+                if (multi) document.getElementById('photoCounter').textContent = `1 / ${item.photos.length}`;
+            }
+
+            const yt = item.youtube || item.video;
+            if (yt) {
+                const embedUrl = getSafeYoutubeEmbedUrl(yt);
+                if (embedUrl) {
+                    const ytBox = document.getElementById('articleYoutube');
+                    ytBox.classList.remove('hidden');
+                    ytBox.innerHTML = '';
+                    const iframe = document.createElement('iframe');
+                    iframe.src = embedUrl;
+                    iframe.className = 'w-full h-full';
+                    iframe.frameBorder = '0';
+                    iframe.allowFullscreen = true;
+                    ytBox.appendChild(iframe);
+                }
+            }
+
+            if (item.panorama) {
+                renderPanoramaEmbed(document.getElementById('articlePanorama'), item.panorama);
+            }
+
+            document.getElementById('articleBody').innerHTML = item.htmlContent
+                ? sanitizeHtml(item.htmlContent)
+                : plainText.replace(/\n/g, '<br>');
+
+            if (item.adText) {
+                const partnerLink = document.getElementById('articlePartnerLink');
+                let safeHref = '#';
+                if (item.adLink) {
+                    try {
+                        const parsedLink = new URL(item.adLink.trim());
+                        if (['https:', 'http:'].includes(parsedLink.protocol)) {
+                            safeHref = parsedLink.href;
+                        }
+                    } catch {}
+                }
+                document.getElementById('articlePartnerBox').classList.remove('hidden');
+                document.getElementById('articlePartnerText').textContent = item.adText;
+                partnerLink.href = safeHref;
+            }
+
+            document.getElementById('articleLoading').classList.add('hidden');
+            document.getElementById('articleContent').classList.remove('hidden');
+            refreshDeleteButtonState();
+        }
+
+        function refreshDeleteButtonState() {
+            const btn = document.getElementById('deleteArticleBtn');
+            const user = auth.currentUser;
+            if (!btn || !loadedArticle || !user) {
+                btn?.classList.add('hidden');
+                return;
+            }
+            const authorEmail = loadedArticle.userEmail || loadedArticle.author || '';
+            const allowed = user.email.toLowerCase() === ADMIN_EMAIL || (authorEmail && user.email === authorEmail);
+            btn.classList.toggle('hidden', !allowed);
+            btn.classList.toggle('flex', allowed);
+        }
+
+        async function deleteCurrentArticle() {
+            if (!loadedArticle) return;
+            if (!confirm("Видалити цей матеріал?")) return;
+
+            if (loadedArticle.legacyMeta) {
+                const { portalDocId, idx } = loadedArticle.legacyMeta;
+                const portalRef = db.collection('city_portals').doc(portalDocId);
+                const snap = await portalRef.get();
+                if (snap.exists) {
+                    const data = snap.data();
+                    const newsArr = Array.isArray(data.news) ? [...data.news] : [];
+                    newsArr.splice(idx, 1);
+                    await portalRef.update({ news: newsArr });
+                }
+            } else if (loadedArticle.docId && loadedArticle.collectionName) {
+                await db.collection(loadedArticle.collectionName).doc(loadedArticle.docId).delete();
+            }
+
+            window.location.href = document.getElementById('backToCityLink').href;
+        }
+
+        auth.onAuthStateChanged(() => refreshDeleteButtonState());
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            const params = new URLSearchParams(window.location.search);
+            const id = params.get('id');
+            const legacyIdxRaw = params.get('legacy');
+            const channelParam = params.get('channel');
+            const region = params.get('region') || 'rivne';
+            const city = params.get('city') || 'kostopil';
+            const cityUrl = `city.html?region=${encodeURIComponent(region)}&city=${encodeURIComponent(city)}`;
+
+            document.getElementById('backToCityLink').href = cityUrl;
+            document.getElementById('backToCityBottomLink').href = cityUrl;
+
+            if (!id && legacyIdxRaw === null) {
+                document.getElementById('articleLoading').textContent = "Не вказано ідентифікатор публікації.";
+                return;
+            }
+
+            if (legacyIdxRaw !== null) {
+                const idx = parseInt(legacyIdxRaw, 10);
+                const portalDocId = `${region}_${city}`;
+                try {
+                    const portalSnap = await db.collection('city_portals').doc(portalDocId).get();
+                    if (portalSnap.exists) {
+                        const data = portalSnap.data();
+                        const item = Array.isArray(data.news) ? data.news[idx] : null;
+                        if (item) {
+                            renderArticle(
+                                { ...item, cityName: item.cityName || data.name || '' },
+                                'city_portals',
+                                null,
+                                { portalDocId, idx }
+                            );
+                            return;
+                        }
+                    }
+                } catch (e) {
+                    console.warn("Помилка завантаження архівної новини:", e.message);
+                }
+            }
+
+            if (id) {
+                const collectionsToTry = channelParam
+                    ? [channelParam, channelParam === 'google_news' ? 'city_news' : 'google_news']
+                    : ['google_news', 'city_news'];
+
+                for (const col of collectionsToTry) {
+                    try {
+                        const snap = await db.collection(col).doc(id).get();
+                        if (snap.exists) {
+                            renderArticle(snap.data(), col, snap.id);
+                            return;
+                        }
+                    } catch (e) {
+                        console.warn("Помилка завантаження з колекції", col, e.message);
+                    }
+                }
+            }
+
+            document.getElementById('articleLoading').textContent = "Публікацію не знайдено або вона була видалена.";
+        });
+    </script>
+</body>
+</html>

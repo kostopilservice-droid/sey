@@ -2,17 +2,28 @@
 <html lang="uk">
 <head>
     <link rel="manifest" href="./manifest.json">
-    <meta name="theme-color" content="#0c1a30">
+    <meta name="theme-color" content="#0f172a">
+    <meta name="robots" content="index, follow, max-image-preview:large">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Міський Портал — Neoservice</title>
-    
+    <title id="pageTitle">Міський Портал — Резюме громади | Neoservice.ks.ua</title>
+    <meta id="metaDescription" name="description" content="Портал та резюме міста: локальні новини, матеріали для Google Новин, депутатська діяльність та підприємства.">
+
+    <!-- OpenGraph / Discover Meta -->
+    <meta id="ogTitle" property="og:title" content="Міський Портал — Резюме громади | Neoservice.ks.ua">
+    <meta id="ogDescription" property="og:description" content="Резюме громади, міські новини, депутатська діяльність та каталог сервісів.">
+    <meta id="ogType" property="og:type" content="website">
+    <meta id="ogImage" property="og:image" content="https://images.unsplash.com/photo-1513635269975-59663e0ac1ad?w=1200">
+
+    <!-- JSON-LD Structured Data -->
+    <script id="jsonLdNews" type="application/ld+json">{}</script>
+
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Font Awesome Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <!-- Google Fonts -->
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Newsreader:ital,opsz,wght@0,6..72,600;0,6..72,700;1,6..72,500&display=swap" rel="stylesheet">
 
     <!-- Firebase SDKs (Compat v9) -->
     <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
@@ -20,603 +31,808 @@
     <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
 
     <style>
-        body { 
-            font-family: 'Plus Jakarta Sans', sans-serif; 
-            background-color: #050b14; 
-            color: #f8fafc; 
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f1f5f9;
+            color: #0f172a;
             overflow-x: hidden;
-            position: relative;
         }
 
-        body::before {
-            content: '';
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100vw;
-            height: 100vh;
-            background-image: 
-                linear-gradient(to bottom, rgba(5, 11, 20, 0.88), rgba(3, 7, 18, 0.95)),
-                url('https://images.unsplash.com/photo-1519501025264-65ba15a82390?w=1600');
-            background-size: cover;
-            background-position: center;
-            background-repeat: no-repeat;
-            opacity: 0.16;
-            pointer-events: none;
-            z-index: 0;
+        .font-editorial {
+            font-family: 'Newsreader', Georgia, serif;
         }
 
-        .font-serif-sacred { font-family: 'Cormorant Garamond', serif; }
-        
-        .city-card { 
-            background: rgba(15, 23, 42, 0.88); 
-            backdrop-filter: blur(16px); 
-            border: 1.5px solid rgba(253, 224, 71, 0.35); 
-            border-radius: 20px; 
-            transition: all 0.3s ease;
-            position: relative;
-            z-index: 10;
-        }
-        
-        .news-card, .business-card {
-            background: rgba(10, 16, 30, 0.92);
-            border: 1px solid rgba(253, 224, 71, 0.2);
-            border-radius: 16px;
-            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
-        }
-        .news-card:hover, .business-card:hover {
-            transform: translateY(-4px);
-            border-color: rgba(245, 158, 11, 0.6);
-            box-shadow: 0 12px 32px -8px rgba(245, 158, 11, 0.25);
+        .dossier-panel {
+            background: #ffffff;
+            border: 1px solid #cbd5e1;
+            border-radius: 14px;
+            box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
         }
 
-        .admin-ad-zone { 
-            border: 2px dashed rgba(245, 158, 11, 0.6); 
-            background: radial-gradient(ellipse at top, rgba(245, 158, 11, 0.12) 0%, rgba(15, 23, 42, 0.8) 100%);
-            position: relative;
-            z-index: 10;
+        .dossier-card {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
         }
-        
-        .btn-divine { 
-            background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); 
-            color: #0f172a; 
-            font-weight: 800; 
-            box-shadow: 0 4px 15px rgba(245, 158, 11, 0.25);
-            transition: all 0.3s ease;
-        }
-        .btn-divine:hover { transform: scale(1.02); box-shadow: 0 6px 20px rgba(245, 158, 11, 0.4); }
 
-        .divine-fullscreen-modal {
-            background: radial-gradient(circle at top, rgba(12, 26, 48, 0.98) 0%, rgba(3, 7, 18, 0.99) 100%);
-            box-shadow: inset 0 0 180px rgba(253, 224, 71, 0.15);
+        .dossier-card:hover {
+            border-color: #64748b;
+            box-shadow: 0 8px 20px -6px rgba(15, 23, 42, 0.12);
+            transform: translateY(-2px);
         }
-        .god-light-beam {
-            position: absolute;
-            top: 0;
-            left: 50%;
-            transform: translateX(-50%);
-            width: 140%;
-            height: 550px;
-            background: radial-gradient(ellipse at top, rgba(253, 224, 71, 0.25) 0%, rgba(217, 119, 6, 0.08) 50%, transparent 80%);
-            pointer-events: none;
+
+        .btn-slate-primary {
+            background: #0f172a;
+            color: #ffffff;
+            font-weight: 700;
+            transition: background-color 0.2s ease;
         }
-        .sacred-scroll {
-            background: rgba(15, 23, 42, 0.96);
-            border: 1.5px solid rgba(253, 224, 71, 0.4);
-            backdrop-filter: blur(20px);
-            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.6);
+        .btn-slate-primary:hover {
+            background: #1e293b;
+        }
+
+        .btn-slate-secondary {
+            background: #f8fafc;
+            color: #0f172a;
+            border: 1px solid #cbd5e1;
+            font-weight: 600;
+            transition: background-color 0.2s ease, border-color 0.2s ease;
+        }
+        .btn-slate-secondary:hover {
+            background: #f1f5f9;
+            border-color: #94a3b8;
+        }
+
+        .nav-tab-btn.active {
+            background: #0f172a;
+            color: #ffffff;
+            border-color: #0f172a;
+        }
+
+        .rubric-pill.active {
+            background: #0f172a;
+            color: #ffffff;
+            border-color: #0f172a;
         }
 
         #newsRichEditor:empty:before {
             content: attr(data-placeholder);
-            color: #64748b;
+            color: #94a3b8;
             pointer-events: none;
         }
-        #newsRichEditor h3, .rich-news-content h3 {
-            font-size: 1.25rem;
+
+        .rich-news-content h3 {
+            font-size: 1.2rem;
             font-weight: 700;
-            color: #fde047;
-            margin: 0.5rem 0;
+            color: #0f172a;
+            margin: 0.6rem 0 0.35rem;
         }
-        #newsRichEditor ul, .rich-news-content ul {
+        .rich-news-content ul {
             list-style-type: disc;
             padding-left: 1.5rem;
-            margin: 0.5rem 0;
+            margin: 0.45rem 0;
         }
-        #newsRichEditor ol, .rich-news-content ol {
+        .rich-news-content ol {
             list-style-type: decimal;
             padding-left: 1.5rem;
-            margin: 0.5rem 0;
+            margin: 0.45rem 0;
         }
-        #newsRichEditor blockquote, .rich-news-content blockquote {
-            border-left: 3px solid #f59e0b;
-            padding-left: 1rem;
-            margin: 0.75rem 0;
+        .rich-news-content blockquote {
+            border-left: 3px solid #334155;
+            padding: 0.45rem 0.9rem;
+            margin: 0.65rem 0;
             font-style: italic;
-            color: #fcd34d;
-            background: rgba(245, 158, 11, 0.08);
-            padding-top: 0.4rem;
-            padding-bottom: 0.4rem;
+            color: #334155;
+            background: #f8fafc;
             border-radius: 0 8px 8px 0;
         }
-        #newsRichEditor a, .rich-news-content a {
-            color: #60a5fa;
+        .rich-news-content a {
+            color: #1d4ed8;
             text-decoration: underline;
         }
+
         .editor-tool-btn {
             padding: 5px 8px;
             border-radius: 6px;
-            background: #0f172a;
-            border: 1px solid #334155;
-            color: #e2e8f0;
+            background: #ffffff;
+            border: 1px solid #cbd5e1;
+            color: #1e293b;
             font-size: 11px;
             cursor: pointer;
             transition: all 0.15s;
         }
         .editor-tool-btn:hover {
-            background: #f59e0b;
-            color: #0f172a;
-            border-color: #f59e0b;
+            background: #0f172a;
+            color: #ffffff;
+            border-color: #0f172a;
         }
     </style>
 </head>
 <body class="min-h-screen flex flex-col justify-between">
 
-    <!-- НАВІГАЦІЯ -->
-    <header class="border-b border-amber-500/30 bg-slate-950/90 sticky top-0 z-50 backdrop-blur-md">
-        <div class="max-w-6xl mx-auto px-4 flex flex-wrap items-center justify-between h-auto sm:h-14 py-2.5 sm:py-0 gap-2">
-            
-            <a href="index.html" class="flex items-center gap-2 group">
-                <div class="w-8 h-8 rounded-lg bg-gradient-to-tr from-amber-500 to-amber-600 flex items-center justify-center text-lg font-bold shadow-md group-hover:scale-105 transition-transform">🕊️</div>
-                <div>
-                    <div class="font-black text-sm tracking-wider uppercase">NEOSERVICE<span class="text-amber-500">.KS.UA</span></div>
-                    <div class="text-[8px] opacity-75 tracking-widest uppercase text-amber-200/80">Всеукраїнський портал</div>
-                </div>
-            </a>
+    <!-- ВЕРХНЯ НАВІГАЦІЯ -->
+    <header class="bg-white border-b border-slate-300 sticky top-0 z-40">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-wrap items-center justify-between min-h-14 py-2 gap-3">
+                <div class="flex items-center gap-4">
+                    <a href="index.html" class="flex items-center gap-2.5 group">
+                        <div class="w-8 h-8 rounded-lg bg-slate-900 text-white flex items-center justify-center font-extrabold text-sm">
+                            NS
+                        </div>
+                        <div>
+                            <div class="font-extrabold text-sm tracking-tight text-slate-900 uppercase">NEOSERVICE<span class="text-slate-500">.KS.UA</span></div>
+                            <div class="text-[10px] text-slate-500 font-medium">Міський аналітичний портал</div>
+                        </div>
+                    </a>
 
-            <!-- КНОПКА ВИБОРУ МІСТА ТА ОБЛАСТІ -->
-            <div class="flex items-center gap-2">
-                <button onclick="openCityPickerModal()" class="px-3.5 py-1.5 bg-slate-900 hover:bg-slate-800 border border-amber-500/50 rounded-xl text-amber-300 text-xs font-bold transition-all flex items-center gap-2 shadow-sm cursor-pointer">
-                    <i class="fa-solid fa-location-dot text-amber-400"></i>
-                    <span id="currentCityBtnText">Завантаження...</span>
-                    <i class="fa-solid fa-chevron-down text-[10px] opacity-70"></i>
-                </button>
+                    <button onclick="openCityPickerModal()" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 border border-slate-300 rounded-lg text-slate-900 text-xs font-bold transition-colors flex items-center gap-2 cursor-pointer">
+                        <i class="fa-solid fa-location-dot text-slate-700"></i>
+                        <span id="currentCityBtnText">Завантаження...</span>
+                        <i class="fa-solid fa-chevron-down text-[10px] text-slate-500"></i>
+                    </button>
+                </div>
+
+                <div class="flex items-center gap-2 sm:gap-3 text-xs font-semibold text-slate-700">
+                    <div id="adminBackupTools" class="hidden items-center gap-1.5 pr-2 border-r border-slate-200">
+                        <button onclick="exportDatabaseJson()" class="px-2.5 py-1 bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-800 rounded-lg text-[11px] font-bold flex items-center gap-1 cursor-pointer" title="Експортувати базу даних JSON">
+                            <i class="fa-solid fa-download"></i> Експорт
+                        </button>
+                        <label class="px-2.5 py-1 bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-800 rounded-lg text-[11px] font-bold flex items-center gap-1 cursor-pointer" title="Імпортувати базу даних JSON">
+                            <i class="fa-solid fa-upload"></i> Імпорт
+                            <input type="file" accept=".json" onchange="importDatabaseJson(event)" class="hidden">
+                        </label>
+                    </div>
+
+                    <span id="authStatusBadge" class="text-[11px] px-2.5 py-1 rounded-md bg-slate-100 border border-slate-200 text-slate-600 font-semibold">
+                        Перевірка...
+                    </span>
+                    <a href="index.html" class="px-2.5 py-1.5 rounded-lg hover:bg-slate-100 text-slate-700 transition-colors">Головна</a>
+                    <a href="service.html" class="px-2.5 py-1.5 rounded-lg hover:bg-slate-100 text-slate-700 transition-colors">Сервіс</a>
+                    <a href="baza.html" class="px-2.5 py-1.5 rounded-lg hover:bg-slate-100 text-slate-700 transition-colors hidden sm:inline-block">База знань</a>
+                </div>
             </div>
 
-            <div class="flex items-center gap-3 text-xs font-semibold">
-                <!-- КНОПКИ АДМІНІСТРАТОРА (РЕЗЕРВНЕ КОПІЮВАННЯ) -->
-                <div id="adminBackupTools" class="hidden items-center gap-1.5">
-                    <button onclick="exportDatabaseJson()" class="px-2.5 py-1 bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 text-amber-300 rounded-lg text-[10px] font-bold flex items-center gap-1 transition-all cursor-pointer" title="Експортувати базу даних у файл JSON">
-                        <i class="fa-solid fa-download"></i> Експорт
-                    </button>
-                    <label class="px-2.5 py-1 bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 text-amber-300 rounded-lg text-[10px] font-bold flex items-center gap-1 transition-all cursor-pointer" title="Імпортувати базу даних з файлу JSON">
-                        <i class="fa-solid fa-upload"></i> Імпорт
-                        <input type="file" accept=".json" onchange="importDatabaseJson(event)" class="hidden">
-                    </label>
-                </div>
+            <!-- Хлібні крихти та швидкі розділи -->
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 py-2 border-t border-slate-100 text-xs">
+                <nav aria-label="Breadcrumb" class="flex items-center flex-wrap gap-1.5 text-slate-500 font-medium">
+                    <a href="index.html" class="hover:text-slate-900">Портал</a>
+                    <span>/</span>
+                    <span id="breadcrumbRegion" class="text-slate-600">Область</span>
+                    <span>/</span>
+                    <span id="breadcrumbCity" class="font-bold text-slate-900">Місто</span>
+                    <span>/</span>
+                    <span id="breadcrumbSection" class="px-2 py-0.5 rounded bg-slate-100 text-slate-800 font-semibold text-[11px]">Резюме міста</span>
+                </nav>
 
-                <div id="authStatusBadge" class="text-[10px] px-2 py-0.5 rounded-md bg-slate-900 border border-slate-700 text-slate-400">
-                    Перевірка...
+                <div class="flex items-center gap-1.5 overflow-x-auto">
+                    <button id="tabOverviewBtn" onclick="switchPortalSection('overview')" class="nav-tab-btn active px-3 py-1 rounded-lg border border-slate-300 text-[11px] font-bold whitespace-nowrap cursor-pointer">
+                        Усе резюме
+                    </button>
+                    <button id="tabNewsBtn" onclick="switchPortalSection('news')" class="nav-tab-btn px-3 py-1 rounded-lg border border-slate-300 bg-white text-slate-700 text-[11px] font-bold whitespace-nowrap cursor-pointer">
+                        Новини міста
+                    </button>
+                    <button id="tabGoogleNewsBtn" onclick="switchPortalSection('googlenews')" class="nav-tab-btn px-3 py-1 rounded-lg border border-slate-300 bg-white text-slate-700 text-[11px] font-bold whitespace-nowrap cursor-pointer">
+                        Google Новини
+                    </button>
+                    <button id="tabCouncilBtn" onclick="switchPortalSection('council')" class="nav-tab-btn px-3 py-1 rounded-lg border border-slate-300 bg-white text-slate-700 text-[11px] font-bold whitespace-nowrap cursor-pointer">
+                        Депутатська діяльність
+                    </button>
+                    <button id="tabBusinessBtn" onclick="switchPortalSection('business')" class="nav-tab-btn px-3 py-1 rounded-lg border border-slate-300 bg-white text-slate-700 text-[11px] font-bold whitespace-nowrap cursor-pointer">
+                        Підприємства
+                    </button>
                 </div>
-                <a href="index.html" class="hover:text-amber-400 transition-colors flex items-center gap-1"><i class="fa-solid fa-house text-amber-500"></i> Головна</a>
-                <a href="service.html" class="hover:text-amber-400 transition-colors flex items-center gap-1"><i class="fa-solid fa-wrench text-amber-500"></i> Сервіс</a>
             </div>
         </div>
     </header>
 
-    <!-- ГОЛОВНИЙ КОНТЕЙНЕР МІСТА -->
-    <main class="max-w-6xl mx-auto px-4 py-8 flex-grow space-y-6 w-full relative z-10">
-        
-        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-            <div class="lg:col-span-2 city-card p-6 flex flex-col justify-between shadow-2xl relative overflow-hidden">
-                <div class="absolute -right-10 -bottom-10 w-40 h-40 bg-amber-500/5 rounded-full blur-3xl pointer-events-none"></div>
-                <div>
-                    <span id="cityRegion" class="px-3.5 py-1 rounded-full bg-amber-500/20 text-amber-300 text-xs font-bold border border-amber-500/40 shadow-sm">Завантаження...</span>
-                    <h1 id="cityName" class="font-serif-sacred text-4xl sm:text-5xl font-bold text-amber-300 mt-3 mb-3 tracking-tight">Завантаження...</h1>
-                    <p id="cityDescription" class="text-xs sm:text-sm text-slate-300 leading-relaxed whitespace-pre-wrap font-normal">
-                        Офіційний інформаційний портал громади. Архівні хроніки, розклад руху транспорту, контактні дані та новини регіону.
-                    </p>
+    <!-- ОСНОВНИЙ КОНТЕЙНЕР -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex-grow w-full space-y-6">
+
+        <!-- БЛОК «РЕЗЮМЕ МІСТА» + ПАНОРАМА МІСТА -->
+        <section class="dossier-panel p-5 sm:p-6">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                <div class="lg:col-span-7 space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-3">
+                        <div class="flex items-center gap-2">
+                            <span id="cityRegion" class="px-2.5 py-0.5 rounded bg-slate-100 border border-slate-300 text-slate-700 text-[11px] font-bold uppercase tracking-wide">Завантаження...</span>
+                            <span class="px-2.5 py-0.5 rounded bg-emerald-50 border border-emerald-200 text-emerald-800 text-[11px] font-semibold">Профіль громади</span>
+                        </div>
+                        <span id="cityLastSync" class="text-[11px] text-slate-500 font-medium">Оновлено: сьогодні</span>
+                    </div>
+
+                    <div>
+                        <h1 id="cityName" class="font-editorial text-3xl sm:text-4xl font-bold text-slate-900 tracking-tight">Завантаження...</h1>
+                        <p id="cityDescription" class="mt-2 text-xs sm:text-sm text-slate-600 leading-relaxed whitespace-pre-wrap">
+                            Резюме громади: місцеві новини, матеріали для Google Новин, депутатська діяльність та каталог сервісів міста.
+                        </p>
+                    </div>
+
+                    <div class="overflow-x-auto border border-slate-200 rounded-xl">
+                        <table class="w-full text-left text-xs border-collapse">
+                            <tbody class="divide-y divide-slate-200 bg-slate-50/60">
+                                <tr>
+                                    <th class="py-2 px-3 font-semibold text-slate-600 w-40 bg-slate-100/80">Поштові індекси</th>
+                                    <td id="cityIndexes" class="py-2 px-3 font-bold text-slate-900">Центральні відділення громади</td>
+                                </tr>
+                                <tr>
+                                    <th class="py-2 px-3 font-semibold text-slate-600 bg-slate-100/80">Оперативні служби</th>
+                                    <td class="py-2 px-3 text-slate-800 font-medium">
+                                        101 ДСНС • 102 Поліція • 103 Швидка • 104 Аварійна газу
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <th class="py-2 px-3 font-semibold text-slate-600 bg-slate-100/80">Показники розділів</th>
+                                    <td class="py-2 px-3 text-slate-800">
+                                        Новини міста: <strong id="statNewsTotal">0</strong> • Google Новини: <strong id="statGoogleNewsTotal">0</strong> • Депутатська діяльність: <strong id="statCouncilTotal">0</strong> • Підприємств: <strong id="statBusinessTotal">0</strong>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
                 </div>
-                <div class="mt-6 pt-4 border-t border-slate-800/80 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400">
-                    <div class="flex items-center gap-1.5"><i class="fa-solid fa-envelope-open-text text-amber-400"></i> Поштові індекси: <span id="cityIndexes" class="text-amber-100 font-bold">Центральне відділення</span></div>
-                    <div class="text-[11px] italic opacity-75">🕊️ Активна інформаційна мережа</div>
+
+                <!-- Панорама міста -->
+                <div class="lg:col-span-5 bg-slate-50 border border-slate-200 rounded-xl p-4 flex flex-col justify-between space-y-3">
+                    <div class="flex items-center justify-between">
+                        <h2 class="text-xs font-extrabold uppercase tracking-wider text-slate-800 flex items-center gap-1.5">
+                            <i class="fa-solid fa-panorama text-slate-600"></i> Панорама міста
+                        </h2>
+                        <button onclick="openPanoramaLightbox()" class="text-[11px] font-bold text-slate-700 hover:text-slate-950 flex items-center gap-1 cursor-pointer">
+                            <i class="fa-solid fa-expand"></i> На весь екран
+                        </button>
+                    </div>
+
+                    <div onclick="openPanoramaLightbox()" class="w-full h-48 sm:h-52 rounded-lg overflow-hidden border border-slate-300 bg-slate-200 cursor-pointer group relative">
+                        <img id="cityPhoto" src="https://images.unsplash.com/photo-1513635269975-59663e0ac1ad?w=1200" alt="Панорама міста" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
+                    </div>
+
+                    <div class="flex items-center justify-between gap-2 pt-1">
+                        <span class="text-[11px] text-slate-500">Натисніть на фото для детального перегляду</span>
+                        <button id="adminPanoramaBtn" onclick="changePhotoAdmin()" style="display: none;" class="px-3 py-1.5 bg-slate-900 hover:bg-slate-800 text-white rounded-lg text-[11px] font-bold transition-colors flex items-center gap-1.5 cursor-pointer">
+                            <i class="fa-solid fa-pen-to-square"></i> Оновити панораму
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ПАРТНЕРСЬКИЙ БЛОК -->
+        <section class="dossier-panel px-5 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white">
+            <div class="flex items-center gap-3">
+                <span class="px-2 py-0.5 rounded bg-slate-100 border border-slate-300 text-[10px] font-extrabold uppercase text-slate-700">
+                    Партнерство
+                </span>
+                <p class="text-xs text-slate-600">
+                    Розміщення компанії у каталозі громади або партнерська публікація на порталі.
+                </p>
+            </div>
+            <a id="adLink" href="service.html" class="btn-slate-secondary px-4 py-1.5 rounded-lg text-xs whitespace-nowrap text-center">
+                Розмістити інформацію ➔
+            </a>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- РОЗДІЛ 1: ЛОКАЛЬНІ НОВИНИ КОНКРЕТНОГО МІСТА                -->
+        <!-- ========================================================= -->
+        <section id="sectionNewsBlock" class="dossier-panel p-5 sm:p-6 space-y-5">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-slate-200 pb-4">
+                <div>
+                    <div class="flex items-center gap-2">
+                        <span class="px-2 py-0.5 rounded bg-slate-100 border border-slate-300 text-slate-800 text-[10px] font-bold uppercase tracking-wider">Локальна стрічка</span>
+                        <span id="localNewsCityLabel" class="text-[11px] text-slate-500 font-semibold">Місто</span>
+                    </div>
+                    <h2 id="localNewsHeading" class="font-editorial text-2xl sm:text-3xl font-bold text-slate-900 mt-1">
+                        Новини та події громади
+                    </h2>
+                </div>
+
+                <div class="flex items-center gap-2">
+                    <button id="userAddNewsBtn" onclick="openAddNewsModal('city')" style="display: none;" class="btn-slate-primary px-4 py-2 rounded-lg text-xs flex items-center gap-1.5 cursor-pointer">
+                        <i class="fa-solid fa-plus"></i> Додати новину міста
+                    </button>
+                    <a id="guestLoginNewsHint" href="index.html#auth-section" class="btn-slate-secondary px-3.5 py-2 rounded-lg text-xs flex items-center gap-1.5">
+                        <i class="fa-solid fa-right-to-bracket"></i> Увійти для публікації
+                    </a>
                 </div>
             </div>
 
-            <!-- ПАНОРАМА МІСТА ТА КНОПКА ЗМІНИ -->
-            <div class="city-card p-5 flex flex-col items-center text-center justify-between shadow-2xl">
-                <h3 class="text-xs font-bold uppercase tracking-wider text-amber-400 mb-2 flex items-center gap-1.5">
-                    <i class="fa-solid fa-camera"></i> Панорама міста
-                </h3>
-                <div class="w-full h-40 rounded-2xl overflow-hidden border border-amber-500/30 mb-3 bg-slate-950 shadow-inner group relative">
-                    <img id="cityPhoto" src="https://images.unsplash.com/photo-1513635269975-59663e0ac1ad?w=500" alt="Вид міста" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+                <div id="newsRubricBar" class="flex items-center gap-1.5 overflow-x-auto pb-1">
+                    <button onclick="selectNewsRubric('all', this)" class="rubric-pill active px-3 py-1 rounded-lg border border-slate-300 text-xs font-semibold whitespace-nowrap cursor-pointer">Усі новини міста</button>
+                    <button onclick="selectNewsRubric('Інфраструктура та комуналка', this)" class="rubric-pill px-3 py-1 rounded-lg border border-slate-300 bg-white text-slate-700 text-xs font-semibold whitespace-nowrap cursor-pointer">Інфраструктура</button>
+                    <button onclick="selectNewsRubric('Авто та дороги', this)" class="rubric-pill px-3 py-1 rounded-lg border border-slate-300 bg-white text-slate-700 text-xs font-semibold whitespace-nowrap cursor-pointer">Авто та дороги</button>
+                    <button onclick="selectNewsRubric('Громада та суспільство', this)" class="rubric-pill px-3 py-1 rounded-lg border border-slate-300 bg-white text-slate-700 text-xs font-semibold whitespace-nowrap cursor-pointer">Громада</button>
+                    <button onclick="selectNewsRubric('Бізнес та сервіси', this)" class="rubric-pill px-3 py-1 rounded-lg border border-slate-300 bg-white text-slate-700 text-xs font-semibold whitespace-nowrap cursor-pointer">Бізнес та сервіси</button>
                 </div>
-                <!-- Кнопка оновлення панорами (Тільки для адміністратора) -->
-                <button id="adminPanoramaBtn" onclick="changePhotoAdmin()" style="display: none;" class="w-full py-2 bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 text-amber-300 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1.5 shadow-sm cursor-pointer">
-                    <i class="fa-solid fa-pen-to-square"></i> Оновити панораму міста
+
+                <div class="relative w-full lg:w-80">
+                    <i class="fa-solid fa-search absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+                    <input type="text" id="newsSearchInput" oninput="filterNews()" placeholder="Пошук по новинах цього міста..." class="w-full pl-8 pr-3 py-1.5 text-xs bg-slate-50 border border-slate-300 rounded-lg text-slate-900 focus:outline-none focus:border-slate-700 focus:bg-white">
+                </div>
+            </div>
+
+            <div id="cityNewsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+            <div id="newsPagination" class="flex justify-center items-center gap-2 pt-3 border-t border-slate-200"></div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- РОЗДІЛ 2: ВІДОКРЕМЛЕНИЙ ПОТІК «GOOGLE НОВИНИ»              -->
+        <!-- ========================================================= -->
+        <section id="sectionGoogleNewsBlock" class="dossier-panel p-5 sm:p-6 space-y-5">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-slate-200 pb-4">
+                <div>
+                    <div class="flex items-center gap-2">
+                        <span class="px-2 py-0.5 rounded bg-slate-900 text-white text-[10px] font-bold uppercase tracking-wider">Google Новини</span>
+                    </div>
+                    <h2 class="font-editorial text-2xl sm:text-3xl font-bold text-slate-900 mt-1">
+                        Google Новини
+                    </h2>
+                </div>
+
+                <div class="flex items-center flex-wrap gap-2">
+                    <button id="gnewsScopeCityBtn" onclick="setGoogleNewsScope('city')" class="px-3 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-bold cursor-pointer">
+                        По місту
+                    </button>
+                    <button id="gnewsScopeAllBtn" onclick="setGoogleNewsScope('all')" class="px-3 py-1.5 rounded-lg bg-slate-100 text-slate-700 border border-slate-300 text-xs font-bold cursor-pointer">
+                        Усі Google Новини
+                    </button>
+                    <button id="addGoogleNewsBtn" onclick="openAddNewsModal('gnews')" style="display: none;" class="btn-slate-primary px-3.5 py-1.5 rounded-lg text-xs flex items-center gap-1.5 cursor-pointer">
+                        <i class="fa-solid fa-plus"></i> Додати у Google Новини
+                    </button>
+                </div>
+            </div>
+
+            <div id="googleNewsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- РОЗДІЛ 3: ДЕПУТАТСЬКА ДІЯЛЬНІСТЬ                           -->
+        <!-- ========================================================= -->
+        <section id="sectionCouncilBlock" class="dossier-panel p-5 sm:p-6 space-y-5">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-slate-200 pb-4">
+                <div>
+                    <div class="flex items-center gap-2">
+                        <span class="px-2 py-0.5 rounded bg-slate-100 border border-slate-300 text-slate-800 text-[10px] font-extrabold uppercase tracking-wider">Громада та самоврядування</span>
+                    </div>
+                    <h2 class="font-editorial text-2xl sm:text-3xl font-bold text-slate-900 mt-1">
+                        Депутатська діяльність
+                    </h2>
+                </div>
+
+                <div class="flex items-center gap-2">
+                    <button onclick="exportCouncilCsv()" class="btn-slate-secondary px-3 py-2 rounded-lg text-xs flex items-center gap-1.5 cursor-pointer" title="Експортувати дані у CSV">
+                        <i class="fa-solid fa-file-csv"></i> CSV
+                    </button>
+                    <button id="addCouncilItemBtn" onclick="openAddCouncilModal()" style="display: none;" class="btn-slate-primary px-4 py-2 rounded-lg text-xs flex items-center gap-1.5 cursor-pointer">
+                        <i class="fa-solid fa-plus"></i> Додати запис
+                    </button>
+                </div>
+            </div>
+
+            <div class="flex flex-col sm:flex-row gap-3">
+                <select id="councilTypeFilter" onchange="renderCouncilTable()" class="px-3 py-2 text-xs bg-slate-50 border border-slate-300 rounded-lg text-slate-900 font-semibold focus:outline-none">
+                    <option value="all">Усі напрямки</option>
+                    <option value="Сесія та рішення">Сесії та рішення</option>
+                    <option value="Депутатський запит">Депутатські запити</option>
+                    <option value="Звернення громадян">Звернення громадян</option>
+                    <option value="Звіт про роботу">Звіти про роботу</option>
+                </select>
+                <div class="relative flex-grow">
+                    <i class="fa-solid fa-search absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+                    <input type="text" id="councilSearchInput" oninput="renderCouncilTable()" placeholder="Пошук за темою, номером, зверненням чи статусом..." class="w-full pl-8 pr-3 py-2 text-xs bg-slate-50 border border-slate-300 rounded-lg text-slate-900 focus:outline-none focus:border-slate-700 focus:bg-white">
+                </div>
+            </div>
+
+            <div class="overflow-x-auto border border-slate-200 rounded-xl">
+                <table class="w-full text-left text-xs border-collapse">
+                    <thead>
+                        <tr class="bg-slate-900 text-white uppercase text-[10px] tracking-wider">
+                            <th class="p-3">Дата / Час</th>
+                            <th class="p-3">Напрямок / №</th>
+                            <th class="p-3">Тема та зміст</th>
+                            <th class="p-3">Статус</th>
+                            <th class="p-3 text-right">Дія</th>
+                        </tr>
+                    </thead>
+                    <tbody id="councilTableBody" class="divide-y divide-slate-200 bg-white">
+                        <tr>
+                            <td colspan="5" class="p-6 text-center text-slate-500">Завантаження даних...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- РОЗДІЛ 4: КАТАЛОГ ПІДПРИЄМСТВ ТА СЕРВІСІВ ГРОМАДИ         -->
+        <!-- ========================================================= -->
+        <section id="sectionBusinessBlock" class="dossier-panel p-5 sm:p-6 space-y-5">
+            <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-4">
+                <div>
+                    <h2 class="font-editorial text-2xl sm:text-3xl font-bold text-slate-900">
+                        Каталог підприємств та сервісів громади
+                    </h2>
+                    <p class="text-xs text-slate-500 mt-0.5">Сервіси, майстерні, компанії, геолокація Google Maps та відгуки</p>
+                </div>
+                <button id="adminAddBusinessBtn" onclick="openAddBusinessModal()" style="display: none;" class="btn-slate-primary px-4 py-2 rounded-lg text-xs flex items-center gap-1.5 cursor-pointer">
+                    <i class="fa-solid fa-plus"></i> Додати підприємство
                 </button>
             </div>
-        </div>
 
-        <!-- РЕКЛАМНА ЗОНА АДМІНІСТРАТОРА -->
-        <div class="admin-ad-zone rounded-2xl p-5 flex flex-col sm:flex-row items-center justify-between gap-4 shadow-2xl">
-            <div class="flex items-center gap-3.5">
-                <div class="w-12 h-12 rounded-2xl bg-amber-500/20 border border-amber-500/40 flex items-center justify-center text-amber-400 text-xl shadow-md">📢</div>
-                <div>
-                    <h4 class="text-sm font-bold text-amber-300 flex items-center gap-2">Ексклюзивний рекламний простір громади</h4>
-                    <p class="text-xs text-slate-400">Розміщення офіційних банерів та пропозицій бізнесу узгоджується виключно через адміністрацію порталу.</p>
-                </div>
-            </div>
-            <div id="adminAdContainer" class="w-full sm:w-auto text-right">
-                <a id="adLink" href="service.html" class="px-5 py-2.5 bg-gradient-to-r from-amber-500 to-amber-600 text-slate-950 font-extrabold text-xs rounded-xl shadow-lg inline-block transition-transform hover:scale-105">
-                    Спонсор міста: Замовити банер ➔
-                </a>
-            </div>
-        </div>
-
-        <!-- КАТАЛОГ ПІДПРИЄМСТВ ТА СЕРВІСІВ -->
-        <div class="city-card p-6 space-y-5 shadow-2xl">
-            <div class="flex flex-wrap items-center justify-between gap-3 border-b border-amber-500/20 pb-4">
-                <div>
-                    <h3 class="text-xl font-bold text-amber-300 flex items-center gap-2">
-                        <i class="fa-solid fa-store text-amber-400"></i> Каталог підприємств та послуг громади
-                    </h3>
-                    <p class="text-xs text-slate-400 mt-0.5">Офіційні представництва, СТО, магазини та сервіси міста з геолокацією Google Maps та відгуками</p>
-                </div>
-                <!-- Кнопка додавання підприємства (Тільки для адміністратора) -->
-                <button id="adminAddBusinessBtn" onclick="openAddBusinessModal()" style="display: none;" class="btn-divine px-4 py-2 rounded-xl text-xs flex items-center gap-2 shadow-md cursor-pointer">
-                    <i class="fa-solid fa-plus-circle"></i> Додати підприємство
-                </button>
-            </div>
-
-            <!-- ПОШУК ТА ФІЛЬТРАЦІЯ ПО ОРГАНІЗАЦІЯХ -->
             <div class="flex flex-col sm:flex-row gap-3">
                 <div class="relative flex-grow">
-                    <i class="fa-solid fa-search absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-500 text-xs"></i>
-                    <input type="text" id="businessSearchInput" oninput="filterBusinesses()" placeholder="Пошук підприємств за назвою чи послугою..." class="w-full pl-9 pr-4 py-2 text-xs bg-slate-950 border border-slate-700 rounded-xl text-white focus:outline-none focus:border-amber-400">
+                    <i class="fa-solid fa-search absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+                    <input type="text" id="businessSearchInput" oninput="filterBusinesses()" placeholder="Пошук підприємств за назвою чи послугою..." class="w-full pl-8 pr-3 py-2 text-xs bg-slate-50 border border-slate-300 rounded-lg text-slate-900 focus:outline-none focus:border-slate-700 focus:bg-white">
                 </div>
-                <div class="flex items-center gap-2">
-                    <select id="businessCategoryFilter" onchange="filterBusinesses()" class="px-3 py-2 text-xs bg-slate-950 border border-slate-700 rounded-xl text-amber-300 font-bold focus:outline-none cursor-pointer">
-                        <option value="all">Усі категорії</option>
-                    </select>
-                </div>
+                <select id="businessCategoryFilter" onchange="filterBusinesses()" class="px-3 py-2 text-xs bg-slate-50 border border-slate-300 rounded-lg text-slate-900 font-semibold focus:outline-none cursor-pointer">
+                    <option value="all">Усі категорії</option>
+                </select>
             </div>
-            
+
             <div id="cityBusinessGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
-            
-            <!-- ПАГІНАЦІЯ ПІДПРИЄМСТВ -->
-            <div id="businessPagination" class="flex justify-center items-center gap-2 pt-4 border-t border-slate-800/80"></div>
-        </div>
-
-        <!-- СТРІЧКА НОВИН МІСТА -->
-        <div class="city-card p-6 space-y-5 shadow-2xl">
-            <div class="flex flex-wrap items-center justify-between gap-3 border-b border-amber-500/20 pb-4">
-                <div>
-                    <h3 class="text-xl font-bold text-amber-300 flex items-center gap-2">
-                        <i class="fa-solid fa-newspaper text-amber-400"></i> Новини та події громади
-                    </h3>
-                    <p class="text-xs text-slate-400 mt-0.5">Клацніть на картку новини, щоб відкрити її у повноекранному форматі з YouTube, 3D-панорамою та медіа</p>
-                </div>
-                <!-- Кнопка додавання новини (Для всіх зареєстрованих користувачів) -->
-                <button id="userAddNewsBtn" onclick="openAddNewsModal()" style="display: none;" class="btn-divine px-4 py-2 rounded-xl text-xs flex items-center gap-2 shadow-md cursor-pointer">
-                    <i class="fa-solid fa-plus-circle"></i> Додати новину міста
-                </button>
-                <!-- Підказка для гостей -->
-                <a id="guestLoginNewsHint" href="index.html#auth-section" class="px-3.5 py-2 bg-slate-900 hover:bg-slate-800 border border-amber-500/30 text-amber-300/90 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-all">
-                    <i class="fa-solid fa-right-to-bracket text-amber-400"></i> Увійдіть, щоб додати новину
-                </a>
-            </div>
-
-            <!-- ПОШУК ПО НОВИНАХ -->
-            <div class="relative">
-                <i class="fa-solid fa-search absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-500 text-xs"></i>
-                <input type="text" id="newsSearchInput" oninput="filterNews()" placeholder="Пошук новин за заголовком чи змістом..." class="w-full pl-9 pr-4 py-2 text-xs bg-slate-950 border border-slate-700 rounded-xl text-white focus:outline-none focus:border-amber-400">
-            </div>
-            
-            <div id="cityNewsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
-
-            <!-- ПАГІНАЦІЯ НОВИН -->
-            <div id="newsPagination" class="flex justify-center items-center gap-2 pt-4 border-t border-slate-800/80"></div>
-        </div>
+            <div id="businessPagination" class="flex justify-center items-center gap-2 pt-3 border-t border-slate-200"></div>
+        </section>
 
     </main>
 
     <!-- МОДАЛЬНЕ ВІКНО ВИБОРУ РЕГІОНУ ТА МІСТА -->
-    <div id="cityPickerModal" class="fixed inset-0 bg-slate-950/85 backdrop-blur-md hidden items-center justify-center p-4 z-50">
-        <div class="bg-slate-900 border border-amber-500/40 rounded-2xl p-6 max-w-md w-full shadow-2xl space-y-4">
-            <div class="flex items-center justify-between border-b border-slate-800 pb-3">
-                <h3 class="text-base font-bold text-amber-300 flex items-center gap-2">
-                    📍 Вибір області та міста
-                </h3>
-                <button onclick="closeCityPickerModal()" class="text-slate-400 hover:text-white font-bold cursor-pointer">✕</button>
+    <div id="cityPickerModal" class="fixed inset-0 bg-slate-950/70 backdrop-blur-sm hidden items-center justify-center p-4 z-50">
+        <div class="bg-white border border-slate-300 rounded-2xl p-6 max-w-md w-full shadow-2xl space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-200 pb-3">
+                <h3 class="text-base font-bold text-slate-900">Вибір області та міста</h3>
+                <button onclick="closeCityPickerModal()" class="text-slate-400 hover:text-slate-900 font-bold cursor-pointer">✕</button>
             </div>
 
             <div class="space-y-3">
                 <div>
-                    <label class="block text-[11px] font-bold text-slate-300 mb-1">1. Область *</label>
-                    <select id="modalRegionSelect" onchange="onModalRegionChange(this.value)" class="w-full px-3.5 py-2 text-xs bg-slate-950 border border-slate-700 rounded-xl text-amber-300 font-bold focus:outline-none cursor-pointer"></select>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">1. Область *</label>
+                    <select id="modalRegionSelect" onchange="onModalRegionChange(this.value)" class="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-300 rounded-lg text-slate-900 font-semibold"></select>
                 </div>
                 <div>
-                    <label class="block text-[11px] font-bold text-slate-300 mb-1">2. Місто *</label>
-                    <select id="modalCitySelect" class="w-full px-3.5 py-2 text-xs bg-slate-950 border border-slate-700 rounded-xl text-white font-bold focus:outline-none cursor-pointer"></select>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">2. Місто / Громада *</label>
+                    <select id="modalCitySelect" class="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-300 rounded-lg text-slate-900 font-semibold"></select>
                 </div>
             </div>
 
             <div class="flex justify-end gap-2 pt-2">
-                <button onclick="closeCityPickerModal()" class="px-4 py-2 bg-slate-800 text-slate-300 text-xs font-bold rounded-xl cursor-pointer">Скасувати</button>
-                <button onclick="applyCitySelection()" class="btn-divine px-5 py-2 text-xs rounded-xl cursor-pointer">Перейти до міста</button>
+                <button onclick="closeCityPickerModal()" class="btn-slate-secondary px-4 py-2 text-xs rounded-lg cursor-pointer">Скасувати</button>
+                <button onclick="applyCitySelection()" class="btn-slate-primary px-5 py-2 text-xs rounded-lg cursor-pointer">Перейти</button>
             </div>
         </div>
     </div>
 
-    <!-- 1. ПОВНОЕКРАННЕ ВІКНО ПЕРЕГЛЯДУ ПІДПРИЄМСТВА -->
-    <div id="businessDetailModal" class="fixed inset-0 z-50 hidden divine-fullscreen-modal backdrop-blur-2xl items-center justify-center p-3 sm:p-6 overflow-y-auto">
-        <div class="god-light-beam"></div>
+    <!-- ЛАЙТБОКС ПАНОРАМИ МІСТА -->
+    <div id="panoramaLightboxModal" class="fixed inset-0 bg-slate-950/90 hidden items-center justify-center p-4 z-50" onclick="closePanoramaLightbox()">
+        <div class="max-w-5xl w-full space-y-3" onclick="event.stopPropagation()">
+            <div class="flex items-center justify-between text-white">
+                <span id="panoramaLightboxTitle" class="text-sm font-bold">Панорама міста</span>
+                <button onclick="closePanoramaLightbox()" class="px-3 py-1 bg-white/10 hover:bg-white/20 rounded-lg text-xs font-bold cursor-pointer">✕ Закрити</button>
+            </div>
+            <div class="w-full max-h-[80vh] rounded-xl overflow-hidden border border-slate-700 bg-black">
+                <img id="panoramaLightboxImg" src="" alt="Панорама" class="w-full h-full max-h-[80vh] object-contain mx-auto">
+            </div>
+        </div>
+    </div>
 
-        <div class="relative w-full max-w-4xl my-auto z-10 flex flex-col max-h-[95vh]">
-            <div class="flex items-center justify-between border-b border-amber-500/30 pb-3 mb-3">
-                <div class="flex items-center gap-2">
-                    <span class="px-3.5 py-1 rounded-full bg-amber-500/20 text-amber-300 text-xs font-bold border border-amber-500/40 shadow-sm">⭐ Бізнес-представництво</span>
-                </div>
-                <button onclick="closeBusinessDetailModal()" class="w-9 h-9 rounded-full bg-amber-500/10 border border-amber-500/40 text-amber-400 hover:bg-amber-500 hover:text-slate-950 flex items-center justify-center font-bold transition-all shadow-md cursor-pointer">✕</button>
+    <!-- ПЕРЕГЛЯД ПІДПРИЄМСТВА ТА ВІДГУКИ -->
+    <div id="businessDetailModal" class="fixed inset-0 z-50 hidden bg-slate-950/75 backdrop-blur-sm items-center justify-center p-3 sm:p-6 overflow-y-auto">
+        <div class="bg-white border border-slate-300 rounded-2xl p-6 sm:p-8 max-w-4xl w-full my-auto shadow-2xl space-y-6 max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between border-b border-slate-200 pb-3">
+                <span class="px-3 py-1 rounded bg-slate-100 border border-slate-300 text-slate-800 text-xs font-bold">Картка підприємства</span>
+                <button onclick="closeBusinessDetailModal()" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold cursor-pointer">✕</button>
             </div>
 
-            <div class="sacred-scroll rounded-3xl p-6 sm:p-8 relative overflow-y-auto max-h-[85vh] space-y-6">
-                <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-                    <div>
-                        <h2 id="detailBusinessName" class="font-serif-sacred text-2xl sm:text-3xl font-bold text-amber-300"></h2>
-                        <p id="detailBusinessCategory" class="text-xs text-amber-400/80 font-bold uppercase tracking-wider mt-1"></p>
+            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                <div>
+                    <h2 id="detailBusinessName" class="font-editorial text-2xl sm:text-3xl font-bold text-slate-900"></h2>
+                    <p id="detailBusinessCategory" class="text-xs text-slate-500 font-bold uppercase tracking-wider mt-1"></p>
+                </div>
+                <div class="flex items-center gap-2 bg-slate-50 px-3.5 py-2 rounded-xl border border-slate-200">
+                    <span id="detailBusinessRatingNum" class="text-sm font-extrabold text-slate-900">0.0</span>
+                    <span class="text-amber-500 text-sm">★</span>
+                    <span id="detailBusinessReviewsCount" class="text-xs text-slate-500">(0 відгуків)</span>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="space-y-3">
+                    <div class="w-full h-56 rounded-xl overflow-hidden border border-slate-200 bg-slate-100">
+                        <img id="detailBusinessPhoto" src="" alt="Фото підприємства" class="w-full h-full object-cover">
                     </div>
-                    <div id="detailBusinessRatingBlock" class="flex items-center gap-2 bg-slate-950/80 px-4 py-2 rounded-2xl border border-amber-500/30">
-                        <div id="detailBusinessStars" class="text-amber-400 text-sm">★★★★★</div>
-                        <span id="detailBusinessRatingNum" class="text-xs font-bold text-white">0.0</span>
-                        <span id="detailBusinessReviewsCount" class="text-[10px] text-slate-400">(0 відгуків)</span>
+                    <div class="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-2 text-xs text-slate-700">
+                        <div><i class="fa-solid fa-location-dot text-slate-500 mr-1.5"></i> <span id="detailBusinessAddress"></span></div>
+                        <div><i class="fa-solid fa-phone text-slate-500 mr-1.5"></i> <span id="detailBusinessPhone"></span></div>
+                        <a id="detailBusinessMapLink" href="#" target="_blank" class="btn-slate-secondary w-full mt-2 py-2 rounded-lg flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-map-location-dot"></i> Відкрити на Google Maps
+                        </a>
                     </div>
                 </div>
 
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <div class="space-y-4">
-                        <div class="w-full h-56 rounded-2xl overflow-hidden border border-amber-500/30 bg-slate-950 shadow-inner">
-                            <img id="detailBusinessPhoto" src="" alt="Фото підприємства" class="w-full h-full object-cover">
-                        </div>
-                        <div class="p-4 bg-slate-900/80 rounded-2xl border border-slate-800 space-y-2 text-xs">
-                            <div class="flex items-center gap-2 text-slate-300"><i class="fa-solid fa-location-dot text-amber-400"></i> <span id="detailBusinessAddress"></span></div>
-                            <div class="flex items-center gap-2 text-slate-300"><i class="fa-solid fa-phone text-amber-400"></i> <span id="detailBusinessPhone"></span></div>
-                            <a id="detailBusinessMapLink" href="#" target="_blank" class="w-full mt-2 py-2 bg-blue-600/20 hover:bg-blue-600/30 border border-blue-500/40 text-blue-300 font-bold rounded-xl flex items-center justify-center gap-2 transition-all">
-                                <i class="fa-solid fa-map-location-dot"></i> Відкрити на Google Maps ➔
-                            </a>
-                        </div>
-                    </div>
-
-                    <div class="space-y-4">
-                        <div class="p-4 bg-slate-900/80 rounded-2xl border border-slate-800">
-                            <h4 class="text-xs font-bold text-amber-300 uppercase tracking-wider mb-2">Про підприємство / послуги</h4>
-                            <p id="detailBusinessDesc" class="text-xs text-slate-300 leading-relaxed whitespace-pre-wrap"></p>
-                        </div>
-                    </div>
+                <div class="p-4 bg-slate-50 rounded-xl border border-slate-200">
+                    <h4 class="text-xs font-extrabold text-slate-800 uppercase tracking-wider mb-2">Опис послуг та діяльності</h4>
+                    <p id="detailBusinessDesc" class="text-xs text-slate-700 leading-relaxed whitespace-pre-wrap"></p>
                 </div>
+            </div>
 
-                <!-- БЛОК ВІДГУКІВ ТА ОЦІНОК -->
-                <div class="border-t border-amber-500/30 pt-5 space-y-4">
-                    <h3 class="text-base font-bold text-amber-300 flex items-center gap-2">
-                        <i class="fa-solid fa-comments text-amber-400"></i> Відгуки клієнтів та оцінки
-                    </h3>
+            <div class="border-t border-slate-200 pt-5 space-y-4">
+                <h3 class="text-sm font-extrabold text-slate-900">Відгуки клієнтів</h3>
 
-                    <div id="reviewFormWrapper" class="p-4 bg-slate-950/80 rounded-2xl border border-amber-500/20 space-y-3">
-                        <div class="text-xs font-bold text-amber-400">Залишити свій відгук та оцінку</div>
-                        <div id="authRequiredForReview" class="text-xs text-rose-400 hidden">⚠️ Будь ласка, увійдіть у систему, щоб залишати відгуки та оцінки підприємствам.</div>
-                        <div id="reviewInputsContainer" class="space-y-3">
-                            <div class="flex items-center gap-2">
-                                <span class="text-xs text-slate-300">Ваша оцінка:</span>
-                                <div class="flex gap-1 text-lg cursor-pointer" id="interactiveStars">
-                                    <span onclick="setRating(1)" class="text-slate-600 hover:text-amber-400" data-star="1">★</span>
-                                    <span onclick="setRating(2)" class="text-slate-600 hover:text-amber-400" data-star="2">★</span>
-                                    <span onclick="setRating(3)" class="text-slate-600 hover:text-amber-400" data-star="3">★</span>
-                                    <span onclick="setRating(4)" class="text-slate-600 hover:text-amber-400" data-star="4">★</span>
-                                    <span onclick="setRating(5)" class="text-slate-600 hover:text-amber-400" data-star="5">★</span>
-                                </div>
+                <div class="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-3">
+                    <div id="authRequiredForReview" class="text-xs text-rose-600 font-semibold hidden">Увійдіть у систему, щоб залишити відгук.</div>
+                    <div id="reviewInputsContainer" class="space-y-3">
+                        <div class="flex items-center gap-2">
+                            <span class="text-xs font-semibold text-slate-700">Оцінка:</span>
+                            <div class="flex gap-1 text-lg cursor-pointer" id="interactiveStars">
+                                <span onclick="setRating(1)" class="text-slate-300" data-star="1">★</span>
+                                <span onclick="setRating(2)" class="text-slate-300" data-star="2">★</span>
+                                <span onclick="setRating(3)" class="text-slate-300" data-star="3">★</span>
+                                <span onclick="setRating(4)" class="text-slate-300" data-star="4">★</span>
+                                <span onclick="setRating(5)" class="text-slate-300" data-star="5">★</span>
                             </div>
-                            <textarea id="inputReviewText" rows="2" placeholder="Напишіть ваш відгук або враження про обслуговування..." class="w-full px-3.5 py-2 text-xs bg-slate-900 border border-slate-700 rounded-xl text-white focus:outline-none focus:border-amber-400"></textarea>
-                            <button onclick="submitBusinessReview()" class="btn-divine px-4 py-2 text-xs rounded-xl cursor-pointer">Надіслати відгук</button>
                         </div>
+                        <textarea id="inputReviewText" rows="2" placeholder="Ваш відгук про роботу підприємства..." class="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-lg text-slate-900"></textarea>
+                        <button onclick="submitBusinessReview()" class="btn-slate-primary px-4 py-2 text-xs rounded-lg cursor-pointer">Надіслати відгук</button>
                     </div>
-
-                    <div id="businessReviewsList" class="space-y-3"></div>
                 </div>
 
-                <div class="flex justify-end pt-3 border-t border-amber-500/30">
-                    <button onclick="closeBusinessDetailModal()" class="btn-divine px-6 py-2.5 text-xs rounded-xl cursor-pointer">Закрити вікно</button>
-                </div>
+                <div id="businessReviewsList" class="space-y-2.5"></div>
             </div>
         </div>
     </div>
 
-    <!-- 2. МОДАЛЬНЕ ВІКНО ДОДАВАННЯ ПІДПРИЄМСТВА -->
-    <div id="addBusinessModal" class="fixed inset-0 bg-slate-950/85 backdrop-blur-md hidden items-center justify-center p-4 z-50">
-        <div class="bg-slate-900 border border-amber-500/40 rounded-2xl p-6 max-w-lg w-full shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
-            <div class="flex items-center justify-between border-b border-slate-800 pb-3">
-                <h3 class="text-lg font-bold text-amber-300 flex items-center gap-2">🏪 Додати підприємство до каталогу</h3>
-                <button onclick="closeAddBusinessModal()" class="text-slate-400 hover:text-white text-sm font-bold cursor-pointer">✕</button>
+    <!-- ДОДАВАННЯ ПІДПРИЄМСТВА -->
+    <div id="addBusinessModal" class="fixed inset-0 bg-slate-950/75 backdrop-blur-sm hidden items-center justify-center p-4 z-50">
+        <div class="bg-white border border-slate-300 rounded-2xl p-6 max-w-lg w-full shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between border-b border-slate-200 pb-3">
+                <h3 class="text-base font-bold text-slate-900">Додати підприємство до каталогу</h3>
+                <button onclick="closeAddBusinessModal()" class="text-slate-400 hover:text-slate-900 font-bold cursor-pointer">✕</button>
             </div>
 
-            <form onsubmit="saveCityBusiness(event)" class="space-y-3.5">
+            <form onsubmit="saveCityBusiness(event)" class="space-y-3">
                 <div>
-                    <label class="block text-[11px] font-bold text-slate-300 mb-1">Назва підприємства / бренду *</label>
-                    <input type="text" id="inputBusName" required placeholder="Наприклад: СТО «АвтоМайстер»..." class="w-full px-3.5 py-2 text-xs bg-slate-950 border border-slate-700 rounded-xl text-white focus:outline-none focus:border-amber-400">
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Назва підприємства *</label>
+                    <input type="text" id="inputBusName" required class="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-300 rounded-lg text-slate-900">
                 </div>
                 <div>
-                    <label class="block text-[11px] font-bold text-slate-300 mb-1">Категорія послуг *</label>
-                    <input type="text" id="inputBusCategory" required placeholder="Наприклад: Автосервіс / Комп'ютерна діагностика..." class="w-full px-3.5 py-2 text-xs bg-slate-950 border border-slate-700 rounded-xl text-white focus:outline-none focus:border-amber-400">
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Категорія послуг *</label>
+                    <input type="text" id="inputBusCategory" required class="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-300 rounded-lg text-slate-900">
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Адреса</label>
+                        <input type="text" id="inputBusAddress" class="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-300 rounded-lg text-slate-900">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Телефон</label>
+                        <input type="text" id="inputBusPhone" class="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-300 rounded-lg text-slate-900">
+                    </div>
                 </div>
                 <div>
-                    <label class="block text-[11px] font-bold text-slate-300 mb-1">Адреса та телефон</label>
-                    <input type="text" id="inputBusAddress" placeholder="вул. Центральна, 10" class="w-full px-3.5 py-2 text-xs bg-slate-950 border border-slate-700 rounded-xl text-white mb-2 focus:outline-none focus:border-amber-400">
-                    <input type="text" id="inputBusPhone" placeholder="+38 (097) 000-00-00" class="w-full px-3.5 py-2 text-xs bg-slate-950 border border-slate-700 rounded-xl text-white focus:outline-none focus:border-amber-400">
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Посилання на Google Maps</label>
+                    <input type="url" id="inputBusMapUrl" class="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-300 rounded-lg text-slate-900">
                 </div>
                 <div>
-                    <label class="block text-[11px] font-bold text-slate-300 mb-1">Посилання на Google Maps (Мітка / Геолокація)</label>
-                    <input type="url" id="inputBusMapUrl" placeholder="https://maps.google.com/?q=..." class="w-full px-3.5 py-2 text-xs bg-slate-950 border border-slate-700 rounded-xl text-white focus:outline-none focus:border-amber-400">
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Фотографія (URL)</label>
+                    <input type="url" id="inputBusPhoto" class="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-300 rounded-lg text-slate-900">
                 </div>
                 <div>
-                    <label class="block text-[11px] font-bold text-slate-300 mb-1">Посилання на фотографію</label>
-                    <input type="url" id="inputBusPhoto" placeholder="https://images.unsplash.com/..." class="w-full px-3.5 py-2 text-xs bg-slate-950 border border-slate-700 rounded-xl text-white focus:outline-none focus:border-amber-400">
-                </div>
-                <div>
-                    <label class="block text-[11px] font-bold text-slate-300 mb-1">Детальний опис послуг *</label>
-                    <textarea id="inputBusDesc" rows="4" required placeholder="Опишіть діяльність підприємства..." class="w-full px-3.5 py-2 text-xs bg-slate-950 border border-slate-700 rounded-xl text-white focus:outline-none focus:border-amber-400"></textarea>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Опис послуг *</label>
+                    <textarea id="inputBusDesc" rows="3" required class="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-300 rounded-lg text-slate-900"></textarea>
                 </div>
                 <div class="flex items-center gap-2">
-                    <input type="checkbox" id="inputBusSponsor" class="rounded accent-amber-500 w-4 h-4 cursor-pointer">
-                    <label for="inputBusSponsor" class="text-xs font-bold text-amber-400 cursor-pointer">⭐ Преміум / Спонсорський статус (розміщення нагорі каталогу)</label>
+                    <input type="checkbox" id="inputBusSponsor" class="rounded text-slate-900 w-4 h-4 cursor-pointer">
+                    <label for="inputBusSponsor" class="text-xs font-semibold text-slate-800 cursor-pointer">Партнерське / закріплене розміщення</label>
                 </div>
-
                 <div class="flex justify-end gap-2 pt-2">
-                    <button type="button" onclick="closeAddBusinessModal()" class="px-4 py-2 bg-slate-800 text-slate-300 text-xs font-bold rounded-xl hover:bg-slate-700 cursor-pointer">Скасувати</button>
-                    <button type="submit" class="btn-divine px-5 py-2 text-xs rounded-xl cursor-pointer">Зберегти підприємство</button>
+                    <button type="button" onclick="closeAddBusinessModal()" class="btn-slate-secondary px-4 py-2 text-xs rounded-lg cursor-pointer">Скасувати</button>
+                    <button type="submit" class="btn-slate-primary px-5 py-2 text-xs rounded-lg cursor-pointer">Зберегти</button>
                 </div>
             </form>
         </div>
     </div>
 
-    <!-- 3. ПОВНОЕКРАННЕ ВІКНО ПЕРЕГЛЯДУ НОВИНИ -->
-    <div id="newsDetailModal" class="fixed inset-0 z-50 hidden divine-fullscreen-modal backdrop-blur-2xl items-center justify-center p-3 sm:p-6 overflow-y-auto">
-        <div class="god-light-beam"></div>
-
-        <div class="relative w-full max-w-5xl my-auto z-10 flex flex-col max-h-[95vh]">
-            <div class="flex items-center justify-between border-b border-amber-500/30 pb-3 mb-3">
-                <div class="flex items-center gap-2">
-                    <span id="detailNewsTag" class="px-3.5 py-1 rounded-full bg-amber-500/20 text-amber-300 text-xs font-bold border border-amber-500/40 shadow-sm">📢 Новина міста</span>
-                    <span id="detailNewsDate" class="text-xs font-semibold italic text-slate-400"></span>
-                    <span id="detailNewsAuthor" class="text-xs text-amber-300/80 font-semibold"></span>
+    <!-- ПЕРЕГЛЯД НОВИНИ / МАТЕРІАЛУ -->
+    <div id="newsDetailModal" class="fixed inset-0 z-50 hidden bg-slate-950/75 backdrop-blur-sm items-center justify-center p-3 sm:p-6 overflow-y-auto">
+        <div class="bg-white border border-slate-300 rounded-2xl p-6 sm:p-8 max-w-4xl w-full my-auto shadow-2xl space-y-5 max-h-[92vh] overflow-y-auto">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-3">
+                <div class="flex flex-wrap items-center gap-2 text-xs">
+                    <span id="detailNewsRubric" class="px-2.5 py-0.5 rounded bg-slate-900 text-white font-bold text-[11px]">Новина</span>
+                    <span id="detailNewsCityTag" class="px-2 py-0.5 rounded bg-slate-100 border border-slate-300 text-slate-700 font-semibold text-[11px]"></span>
+                    <span id="detailNewsDateTime" class="text-slate-500 font-medium"></span>
+                    <span id="detailNewsAuthor" class="text-slate-600 font-semibold"></span>
                 </div>
-                <button onclick="closeNewsDetailModal()" class="w-9 h-9 rounded-full bg-amber-500/10 border border-amber-500/40 text-amber-400 hover:bg-amber-500 hover:text-slate-950 flex items-center justify-center font-bold transition-all shadow-md cursor-pointer">✕</button>
+                <button onclick="closeNewsDetailModal()" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold cursor-pointer">✕</button>
             </div>
 
-            <div class="sacred-scroll rounded-3xl p-6 sm:p-10 relative overflow-y-auto max-h-[85vh] space-y-6">
-                <h2 id="detailNewsTitle" class="font-serif-sacred text-2xl sm:text-4xl font-bold text-amber-300 text-center leading-tight"></h2>
+            <h2 id="detailNewsTitle" class="font-editorial text-2xl sm:text-4xl font-bold text-slate-900 leading-tight"></h2>
 
-                <div id="detailGalleryContainer" class="hidden relative w-full h-64 sm:h-96 rounded-2xl overflow-hidden border-2 border-amber-500/30 shadow-2xl bg-black">
-                    <img id="detailNewsPhoto" src="" alt="Фото новини" class="w-full h-full object-cover transition-all duration-300">
-                    <button id="prevPhotoBtn" onclick="prevGalleryPhoto()" class="absolute left-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-slate-950/80 border border-amber-500/40 text-amber-300 hover:bg-amber-500 hover:text-slate-950 flex items-center justify-center font-bold transition-all shadow-lg hidden cursor-pointer">◄</button>
-                    <button id="nextPhotoBtn" onclick="nextGalleryPhoto()" class="absolute right-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-slate-950/80 border border-amber-500/40 text-amber-300 hover:bg-amber-500 hover:text-slate-950 flex items-center justify-center font-bold transition-all shadow-lg hidden cursor-pointer">►</button>
-                    <div id="galleryCounter" class="absolute bottom-3 right-3 px-3 py-1 bg-slate-950/80 rounded-full border border-amber-500/30 text-[10px] text-amber-300 font-bold hidden"></div>
+            <div class="flex items-center justify-between bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs">
+                <span class="text-slate-600 truncate">Пряме посилання на матеріал</span>
+                <button onclick="copyActiveNewsLink()" class="font-bold text-slate-900 hover:underline flex items-center gap-1 cursor-pointer">
+                    <i class="fa-solid fa-link"></i> Копіювати URL
+                </button>
+            </div>
+
+            <div id="detailGalleryContainer" class="hidden relative w-full h-64 sm:h-96 rounded-xl overflow-hidden border border-slate-300 bg-slate-900">
+                <img id="detailNewsPhoto" src="" alt="Фото новини" class="w-full h-full object-cover">
+                <button id="prevPhotoBtn" onclick="prevGalleryPhoto()" class="absolute left-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-white/90 text-slate-900 font-bold shadow hidden cursor-pointer">◄</button>
+                <button id="nextPhotoBtn" onclick="nextGalleryPhoto()" class="absolute right-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-white/90 text-slate-900 font-bold shadow hidden cursor-pointer">►</button>
+                <div id="galleryCounter" class="absolute bottom-3 right-3 px-2.5 py-1 bg-slate-900/80 text-white rounded-md text-[11px] font-bold hidden"></div>
+            </div>
+
+            <div id="detailYoutubeContainer" class="hidden w-full aspect-video rounded-xl overflow-hidden border border-slate-300 bg-black"></div>
+            <div id="detailPanoramaContainer" class="hidden w-full aspect-video rounded-xl overflow-hidden border border-slate-300 bg-black"></div>
+
+            <div id="detailNewsText" class="rich-news-content text-sm sm:text-base leading-relaxed text-slate-800 p-5 rounded-xl border border-slate-200 bg-slate-50/70"></div>
+
+            <div id="detailAdBannerContainer" class="hidden rounded-xl p-4 border border-slate-300 bg-slate-50 flex items-center justify-between gap-4">
+                <div>
+                    <div class="text-[10px] uppercase font-extrabold text-slate-500">Партнерська інформація</div>
+                    <div id="detailAdText" class="text-xs text-slate-800 font-semibold"></div>
                 </div>
+                <a id="detailAdLink" href="#" target="_blank" class="btn-slate-secondary px-4 py-2 text-xs rounded-lg whitespace-nowrap">Перейти ➔</a>
+            </div>
 
-                <!-- БЛОКИ ДЛЯ YouTube ТА 3D ПАНОРАМИ (ФРЕЙМУ) -->
-                <div id="detailYoutubeContainer" class="hidden w-full aspect-video rounded-2xl overflow-hidden border-2 border-amber-500/30 shadow-2xl bg-black"></div>
-                <div id="detailPanoramaContainer" class="hidden w-full aspect-video rounded-2xl overflow-hidden border-2 border-amber-500/30 shadow-2xl bg-black"></div>
-
-                <!-- Форматований HTML-контент новини -->
-                <div id="detailNewsText" class="rich-news-content font-serif-sacred text-base sm:text-xl leading-relaxed text-slate-200 p-6 rounded-2xl border border-slate-800 bg-slate-900/60 shadow-inner"></div>
-
-                <div id="detailAdBannerContainer" class="hidden rounded-2xl p-4 border border-amber-500/40 bg-gradient-to-r from-amber-500/10 to-slate-900 flex items-center justify-between gap-4">
-                    <div class="flex items-center gap-3">
-                        <span class="text-2xl">⭐</span>
-                        <div>
-                            <div class="text-[10px] uppercase font-bold text-amber-400">Реклама</div>
-                            <div id="detailAdText" class="text-xs text-slate-300 font-semibold">Партнерський матеріал або оголошення</div>
-                        </div>
-                    </div>
-                    <a id="detailAdLink" href="#" target="_blank" class="px-4 py-2 bg-amber-500 text-slate-950 font-bold text-xs rounded-xl shadow hover:bg-amber-400 whitespace-nowrap">Перейти ➔</a>
+            <div class="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-slate-200">
+                <div id="ownerActionsBlock" class="hidden items-center gap-2">
+                    <button onclick="triggerEditNews()" class="btn-slate-secondary px-3.5 py-2 text-xs rounded-lg flex items-center gap-1.5 cursor-pointer">
+                        <i class="fa-solid fa-pen-to-square"></i> Редагувати
+                    </button>
+                    <button onclick="triggerDeleteNews()" class="px-3.5 py-2 bg-rose-50 hover:bg-rose-100 border border-rose-300 text-rose-700 text-xs font-bold rounded-lg flex items-center gap-1.5 cursor-pointer">
+                        <i class="fa-solid fa-trash"></i> Видалити
+                    </button>
                 </div>
-
-                <div class="flex flex-col sm:flex-row items-center justify-between gap-4 pt-4 border-t border-amber-500/30">
-                    <div id="ownerActionsBlock" class="hidden items-center gap-2 w-full sm:w-auto">
-                        <button onclick="triggerEditNews()" class="px-4 py-2 bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400 text-amber-300 text-xs font-bold rounded-xl transition-all flex items-center gap-1.5 cursor-pointer"><i class="fa-solid fa-pen-to-square"></i> Редагувати</button>
-                        <button onclick="triggerDeleteNews()" class="px-4 py-2 bg-rose-500/20 hover:bg-rose-500/30 border border-rose-400 text-rose-400 text-xs font-bold rounded-xl transition-all flex items-center gap-1.5 cursor-pointer"><i class="fa-solid fa-trash"></i> Видалити</button>
-                    </div>
-
-                    <button onclick="closeNewsDetailModal()" class="btn-divine w-full sm:w-auto px-6 py-2.5 text-xs rounded-xl cursor-pointer ml-auto">Закрити перегляд</button>
-                </div>
+                <button onclick="closeNewsDetailModal()" class="btn-slate-primary px-5 py-2 text-xs rounded-lg cursor-pointer ml-auto">Закрити</button>
             </div>
         </div>
     </div>
 
-    <!-- 4. МОДАЛЬНЕ ВІКНО СТВОРЕННЯ / РЕДАГУВАННЯ НОВИНИ (ОКРЕМІ ПОЛЯ ДЛЯ YOUTUBE ТА 3D ПАНОРАМИ) -->
-    <div id="addNewsModal" class="fixed inset-0 bg-slate-950/85 backdrop-blur-md hidden items-center justify-center p-4 z-50">
-        <div class="bg-slate-900 border border-amber-500/40 rounded-2xl p-6 max-w-2xl w-full shadow-2xl space-y-4 max-h-[92vh] overflow-y-auto">
-            <div class="flex items-center justify-between border-b border-slate-800 pb-3">
-                <h3 id="addModalTitle" class="text-lg font-bold text-amber-300 flex items-center gap-2">📰 Додати новину з медіа та 3D панорамою</h3>
-                <button onclick="closeAddNewsModal()" class="text-slate-400 hover:text-white text-sm font-bold cursor-pointer">✕</button>
+    <!-- СТВОРЕННЯ / РЕДАГУВАННЯ НОВИНИ АБО МАТЕРІАЛУ GOOGLE НОВИН -->
+    <div id="addNewsModal" class="fixed inset-0 bg-slate-950/75 backdrop-blur-sm hidden items-center justify-center p-4 z-50">
+        <div class="bg-white border border-slate-300 rounded-2xl p-6 max-w-2xl w-full shadow-2xl space-y-4 max-h-[92vh] overflow-y-auto">
+            <div class="flex items-center justify-between border-b border-slate-200 pb-3">
+                <h3 id="addModalTitle" class="text-base font-bold text-slate-900">Публікація матеріалу</h3>
+                <button onclick="closeAddNewsModal()" class="text-slate-400 hover:text-slate-900 font-bold cursor-pointer">✕</button>
             </div>
 
-            <form onsubmit="saveCityNews(event)" class="space-y-3.5">
+            <form onsubmit="saveCityNews(event)" class="space-y-3">
                 <input type="hidden" id="editNewsDocId" value="">
+                <input type="hidden" id="editNewsCollection" value="city_news">
                 <input type="hidden" id="editLegacyIndex" value="-1">
 
-                <div>
-                    <label class="block text-[11px] font-bold text-slate-300 mb-1">Заголовок новини *</label>
-                    <input type="text" id="inputNewsTitle" required placeholder="Заголовок події громади..." class="w-full px-3.5 py-2 text-xs bg-slate-950 border border-slate-700 rounded-xl text-white focus:outline-none focus:border-amber-400">
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Потік публікації *</label>
+                        <select id="inputNewsChannel" class="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-300 rounded-lg text-slate-900 font-semibold">
+                            <option value="city_news">Новини міста</option>
+                            <option value="google_news">Google Новини</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Місто *</label>
+                        <select id="inputNewsCityBinding" class="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-300 rounded-lg text-slate-900 font-semibold">
+                            <option value="current">Поточне місто</option>
+                            <option value="all">Усі міста / Загальне</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Рубрика</label>
+                        <select id="inputNewsRubric" class="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-300 rounded-lg text-slate-900 font-semibold">
+                            <option value="Інфраструктура та комуналка">Інфраструктура та комуналка</option>
+                            <option value="Авто та дороги">Авто та дороги</option>
+                            <option value="Громада та суспільство">Громада та суспільство</option>
+                            <option value="Бізнес та сервіси">Бізнес та сервіси</option>
+                        </select>
+                    </div>
                 </div>
 
                 <div>
-                    <label class="block text-[11px] font-bold text-slate-300 mb-1">Посилання на фотографії (через кому)</label>
-                    <input type="text" id="inputNewsPhotos" placeholder="https://photo1.jpg, https://photo2.jpg..." class="w-full px-3.5 py-2 text-xs bg-slate-950 border border-slate-700 rounded-xl text-white focus:outline-none focus:border-amber-400">
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Заголовок *</label>
+                    <input type="text" id="inputNewsTitle" required placeholder="Чіткий заголовок матеріалу..." class="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-300 rounded-lg text-slate-900">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Фотографії (URL через кому, перше фото — обкладинка)</label>
+                    <input type="text" id="inputNewsPhotos" placeholder="https://photo1.jpg, https://photo2.jpg" class="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-300 rounded-lg text-slate-900">
                 </div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
-                        <label class="block text-[11px] font-bold text-amber-400 mb-1"><i class="fa-brands fa-youtube"></i> YouTube посилання</label>
-                        <input type="text" id="inputNewsYoutube" placeholder="https://www.youtube.com/watch?v=..." class="w-full px-3.5 py-2 text-xs bg-slate-950 border border-slate-700 rounded-xl text-white focus:outline-none focus:border-amber-400">
+                        <label class="block text-xs font-bold text-slate-700 mb-1">YouTube посилання</label>
+                        <input type="text" id="inputNewsYoutube" placeholder="https://www.youtube.com/watch?v=..." class="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-300 rounded-lg text-slate-900">
                     </div>
                     <div>
-                        <label class="block text-[11px] font-bold text-amber-400 mb-1"><i class="fa-solid fa-cube"></i> 3D Панорама / Iframe фрейм</label>
-                        <input type="text" id="inputNewsPanorama" placeholder="Посилання або повний <iframe ...></iframe>" class="w-full px-3.5 py-2 text-xs bg-slate-950 border border-slate-700 rounded-xl text-white focus:outline-none focus:border-amber-400">
+                        <label class="block text-xs font-bold text-slate-700 mb-1">3D Панорама / Iframe</label>
+                        <input type="text" id="inputNewsPanorama" placeholder="URL або <iframe ...></iframe>" class="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-300 rounded-lg text-slate-900">
                     </div>
                 </div>
 
-                <!-- ВІЗУАЛЬНИЙ РЕДАКТОР З ПАНЕЛЛЮ ФОРМАТУВАННЯ -->
                 <div>
-                    <label class="block text-[11px] font-bold text-slate-300 mb-1">Текст новини (з форматуванням) *</label>
-                    
-                    <!-- Панель форматування -->
-                    <div class="flex flex-wrap items-center gap-1.5 p-2 bg-slate-950 border border-b-0 border-slate-700 rounded-t-xl">
-                        <button type="button" onmousedown="event.preventDefault(); formatEditor('bold')" class="editor-tool-btn font-bold" title="Жирний текст"><i class="fa-solid fa-bold"></i></button>
-                        <button type="button" onmousedown="event.preventDefault(); formatEditor('italic')" class="editor-tool-btn italic" title="Курсив"><i class="fa-solid fa-italic"></i></button>
-                        <button type="button" onmousedown="event.preventDefault(); formatEditor('underline')" class="editor-tool-btn underline" title="Підкреслений"><i class="fa-solid fa-underline"></i></button>
-                        <button type="button" onmousedown="event.preventDefault(); formatEditor('strikeThrough')" class="editor-tool-btn line-through" title="Закреслений"><i class="fa-solid fa-strikethrough"></i></button>
-                        <span class="text-slate-700 mx-0.5">|</span>
-                        <button type="button" onmousedown="event.preventDefault(); formatEditorBlock('H3')" class="editor-tool-btn font-bold" title="Підзаголовок">H3</button>
-                        <button type="button" onmousedown="event.preventDefault(); formatEditorBlock('P')" class="editor-tool-btn" title="Звичайний абзац">¶</button>
-                        <button type="button" onmousedown="event.preventDefault(); formatEditorBlock('BLOCKQUOTE')" class="editor-tool-btn" title="Цитата"><i class="fa-solid fa-quote-right"></i></button>
-                        <span class="text-slate-700 mx-0.5">|</span>
-                        <button type="button" onmousedown="event.preventDefault(); formatEditor('insertUnorderedList')" class="editor-tool-btn" title="Маркований список"><i class="fa-solid fa-list-ul"></i></button>
-                        <button type="button" onmousedown="event.preventDefault(); formatEditor('insertOrderedList')" class="editor-tool-btn" title="Нумерований список"><i class="fa-solid fa-list-ol"></i></button>
-                        <span class="text-slate-700 mx-0.5">|</span>
-                        <button type="button" onmousedown="event.preventDefault(); formatEditor('justifyLeft')" class="editor-tool-btn" title="Вирівняти ліворуч"><i class="fa-solid fa-align-left"></i></button>
-                        <button type="button" onmousedown="event.preventDefault(); formatEditor('justifyCenter')" class="editor-tool-btn" title="По центру"><i class="fa-solid fa-align-center"></i></button>
-                        <button type="button" onmousedown="event.preventDefault(); insertEditorLink()" class="editor-tool-btn" title="Додати посилання"><i class="fa-solid fa-link"></i></button>
-                        <button type="button" onmousedown="event.preventDefault(); formatEditor('removeFormat')" class="editor-tool-btn text-rose-400" title="Очистити форматування"><i class="fa-solid fa-eraser"></i></button>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Текст публікації *</label>
+                    <div class="flex flex-wrap items-center gap-1 p-2 bg-slate-100 border border-b-0 border-slate-300 rounded-t-lg">
+                        <button type="button" onmousedown="event.preventDefault(); formatEditor('newsRichEditor', 'bold')" class="editor-tool-btn font-bold"><i class="fa-solid fa-bold"></i></button>
+                        <button type="button" onmousedown="event.preventDefault(); formatEditor('newsRichEditor', 'italic')" class="editor-tool-btn italic"><i class="fa-solid fa-italic"></i></button>
+                        <button type="button" onmousedown="event.preventDefault(); formatEditor('newsRichEditor', 'underline')" class="editor-tool-btn underline"><i class="fa-solid fa-underline"></i></button>
+                        <button type="button" onmousedown="event.preventDefault(); formatEditorBlock('newsRichEditor', 'H3')" class="editor-tool-btn font-bold">H3</button>
+                        <button type="button" onmousedown="event.preventDefault(); formatEditorBlock('newsRichEditor', 'BLOCKQUOTE')" class="editor-tool-btn"><i class="fa-solid fa-quote-right"></i></button>
+                        <button type="button" onmousedown="event.preventDefault(); formatEditor('newsRichEditor', 'insertUnorderedList')" class="editor-tool-btn"><i class="fa-solid fa-list-ul"></i></button>
+                        <button type="button" onmousedown="event.preventDefault(); insertEditorLink('newsRichEditor')" class="editor-tool-btn"><i class="fa-solid fa-link"></i></button>
                     </div>
-
-                    <!-- Редагована область -->
-                    <div id="newsRichEditor" contenteditable="true" data-placeholder="Напишіть детальний текст новини чи події громади..." class="w-full min-h-[150px] max-h-[280px] overflow-y-auto px-3.5 py-2.5 text-xs sm:text-sm bg-slate-950 border border-slate-700 rounded-b-xl text-white focus:outline-none focus:border-amber-400 leading-relaxed"></div>
+                    <div id="newsRichEditor" contenteditable="true" data-placeholder="Детальний текст матеріалу..." class="w-full min-h-[140px] max-h-[260px] overflow-y-auto px-3 py-2 text-xs sm:text-sm bg-white border border-slate-300 rounded-b-lg text-slate-900"></div>
                 </div>
 
-                <div class="p-3 bg-slate-950/80 rounded-xl border border-amber-500/20 space-y-2">
-                    <div class="text-[11px] font-bold text-amber-400">⭐ Партнерське посилання або оголошення (За бажанням)</div>
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                        <input type="text" id="inputAdText" placeholder="Текст оголошення чи назва спонсора" class="w-full px-3 py-1.5 text-xs bg-slate-900 border border-slate-700 rounded-lg text-white">
-                        <input type="url" id="inputAdLink" placeholder="Посилання (https://...)" class="w-full px-3 py-1.5 text-xs bg-slate-900 border border-slate-700 rounded-lg text-white">
-                    </div>
+                <div class="p-3 bg-slate-50 rounded-lg border border-slate-200 grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    <input type="text" id="inputAdText" placeholder="Партнерський підпис (опціонально)" class="w-full px-3 py-1.5 text-xs bg-white border border-slate-300 rounded-lg text-slate-900">
+                    <input type="url" id="inputAdLink" placeholder="Посилання партнера (https://...)" class="w-full px-3 py-1.5 text-xs bg-white border border-slate-300 rounded-lg text-slate-900">
                 </div>
 
                 <div class="flex justify-end gap-2 pt-2">
-                    <button type="button" onclick="closeAddNewsModal()" class="px-4 py-2 bg-slate-800 text-slate-300 text-xs font-bold rounded-xl hover:bg-slate-700 cursor-pointer">Скасувати</button>
-                    <button type="submit" class="btn-divine px-5 py-2 text-xs rounded-xl cursor-pointer">
-                        <i class="fa-solid fa-check mr-1"></i> Опублікувати новину
-                    </button>
+                    <button type="button" onclick="closeAddNewsModal()" class="btn-slate-secondary px-4 py-2 text-xs rounded-lg cursor-pointer">Скасувати</button>
+                    <button type="submit" class="btn-slate-primary px-5 py-2 text-xs rounded-lg cursor-pointer">Опублікувати</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ДОДАВАННЯ ЗАПИСУ ДО БЛОКУ «ДЕПУТАТСЬКА ДІЯЛЬНІСТЬ» -->
+    <div id="addCouncilModal" class="fixed inset-0 bg-slate-950/75 backdrop-blur-sm hidden items-center justify-center p-4 z-50">
+        <div class="bg-white border border-slate-300 rounded-2xl p-6 max-w-xl w-full shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between border-b border-slate-200 pb-3">
+                <h3 class="text-base font-bold text-slate-900">Новий запис — Депутатська діяльність</h3>
+                <button onclick="closeAddCouncilModal()" class="text-slate-400 hover:text-slate-900 font-bold cursor-pointer">✕</button>
+            </div>
+
+            <form onsubmit="saveCouncilRecord(event)" class="space-y-3">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Напрямок *</label>
+                        <select id="inputCouncilType" class="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-300 rounded-lg text-slate-900 font-semibold">
+                            <option value="Сесія та рішення">Сесія та рішення</option>
+                            <option value="Депутатський запит">Депутатський запит</option>
+                            <option value="Звернення громадян">Звернення громадян</option>
+                            <option value="Звіт про роботу">Звіт про роботу</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Номер / Код *</label>
+                        <input type="text" id="inputCouncilCode" required placeholder="Наприклад: № 142 / Зв-08" class="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-300 rounded-lg text-slate-900">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Тема *</label>
+                    <input type="text" id="inputCouncilTitle" required placeholder="Коротке формулювання питання чи звернення..." class="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-300 rounded-lg text-slate-900">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Статус</label>
+                    <select id="inputCouncilStatus" class="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-300 rounded-lg text-slate-900 font-semibold">
+                        <option value="Ухвалено">Ухвалено</option>
+                        <option value="Направлено запит">Направлено запит</option>
+                        <option value="В опрацюванні">В опрацюванні</option>
+                        <option value="Виконано">Виконано</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Деталі та результат *</label>
+                    <textarea id="inputCouncilNotes" rows="4" required placeholder="Факти, локація/округ, комісія, строковість та висновки..." class="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-300 rounded-lg text-slate-900"></textarea>
+                </div>
+
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeAddCouncilModal()" class="btn-slate-secondary px-4 py-2 text-xs rounded-lg cursor-pointer">Скасувати</button>
+                    <button type="submit" class="btn-slate-primary px-5 py-2 text-xs rounded-lg cursor-pointer">Зберегти</button>
                 </div>
             </form>
         </div>
     </div>
 
     <!-- FOOTER -->
-    <footer class="bg-slate-950 border-t border-slate-800 text-slate-400 text-xs py-5 text-center relative z-10">
-        <p>© 2026 Neoservice.ks.ua — Всеукраїнський портал міст та громад.</p>
+    <footer class="bg-white border-t border-slate-300 text-slate-600 text-xs py-4 text-center">
+        <p>© 2026 Neoservice.ks.ua — Портал громади та міський довідник.</p>
     </footer>
 
-    <!-- FIREBASE ІНІЦІАЛІЗАЦІЯ ТА СИНХРОНІЗАЦІЯ ДАНИХ -->
     <script>
         const ADMIN_EMAIL = 'kostopilservice@gmail.com';
         const firebaseConfig = {
@@ -667,11 +883,15 @@
         let currentCityKey = 'kostopil';
         let currentBusinessPage = 1;
         let currentNewsPage = 1;
+        let selectedNewsRubric = 'all';
+        let googleNewsScope = 'city';
         const ITEMS_PER_PAGE = 6;
         let activeCityData = null;
         let communityNewsList = [];
+        let googleNewsList = [];
         let unsubscribeCity = null;
         let unsubscribeNews = null;
+        let unsubscribeGoogleNews = null;
 
         auth.onAuthStateChanged((user) => {
             currentUser = user;
@@ -679,41 +899,74 @@
             const adminPanoramaBtn = document.getElementById('adminPanoramaBtn');
             const adminAddBusinessBtn = document.getElementById('adminAddBusinessBtn');
             const userAddNewsBtn = document.getElementById('userAddNewsBtn');
+            const addGoogleNewsBtn = document.getElementById('addGoogleNewsBtn');
             const guestLoginNewsHint = document.getElementById('guestLoginNewsHint');
             const adminBackupTools = document.getElementById('adminBackupTools');
+            const addCouncilItemBtn = document.getElementById('addCouncilItemBtn');
+
+            const isAdmin = !!(user && user.email && user.email.toLowerCase() === ADMIN_EMAIL);
 
             if (badge) {
                 if (user) {
-                    badge.textContent = `👤 ${user.email.split('@')[0]}`;
-                    badge.className = "text-[10px] px-2 py-0.5 rounded-md bg-amber-500/20 border border-amber-500/40 text-amber-300 font-bold";
-
+                    badge.textContent = user.email.split('@')[0];
+                    badge.className = "text-[11px] px-2.5 py-1 rounded-md bg-slate-900 text-white font-bold";
                     if (userAddNewsBtn) userAddNewsBtn.style.display = 'flex';
+                    if (addGoogleNewsBtn) addGoogleNewsBtn.style.display = 'flex';
                     if (guestLoginNewsHint) guestLoginNewsHint.style.display = 'none';
-
-                    if (user.email === ADMIN_EMAIL) {
-                        if (adminPanoramaBtn) adminPanoramaBtn.style.display = 'flex';
-                        if (adminAddBusinessBtn) adminAddBusinessBtn.style.display = 'flex';
-                        if (adminBackupTools) adminBackupTools.style.display = 'flex';
-                    } else {
-                        if (adminPanoramaBtn) adminPanoramaBtn.style.display = 'none';
-                        if (adminAddBusinessBtn) adminAddBusinessBtn.style.display = 'none';
-                        if (adminBackupTools) adminBackupTools.style.display = 'none';
-                    }
                 } else {
                     badge.textContent = "Гість";
-                    badge.className = "text-[10px] px-2 py-0.5 rounded-md bg-slate-900 border border-slate-700 text-slate-400";
+                    badge.className = "text-[11px] px-2.5 py-1 rounded-md bg-slate-100 border border-slate-200 text-slate-600 font-semibold";
                     if (userAddNewsBtn) userAddNewsBtn.style.display = 'none';
+                    if (addGoogleNewsBtn) addGoogleNewsBtn.style.display = 'none';
                     if (guestLoginNewsHint) guestLoginNewsHint.style.display = 'flex';
-                    if (adminPanoramaBtn) adminPanoramaBtn.style.display = 'none';
-                    if (adminAddBusinessBtn) adminAddBusinessBtn.style.display = 'none';
-                    if (adminBackupTools) adminBackupTools.style.display = 'none';
                 }
             }
-            if (typeof renderBusinessGrid === 'function') renderBusinessGrid();
-            if (typeof renderNewsGrid === 'function') renderNewsGrid();
+
+            if (adminPanoramaBtn) adminPanoramaBtn.style.display = isAdmin ? 'flex' : 'none';
+            if (adminAddBusinessBtn) adminAddBusinessBtn.style.display = isAdmin ? 'flex' : 'none';
+            if (adminBackupTools) adminBackupTools.style.display = isAdmin ? 'flex' : 'none';
+            if (addCouncilItemBtn) addCouncilItemBtn.style.display = isAdmin ? 'flex' : 'none';
+
+            renderBusinessGrid();
+            renderNewsGrid();
+            renderGoogleNewsGrid();
+            renderCouncilTable();
         });
 
         window.getCurrentUser = function() { return currentUser || auth.currentUser; };
+
+        function switchPortalSection(section) {
+            const newsBlock = document.getElementById('sectionNewsBlock');
+            const gnewsBlock = document.getElementById('sectionGoogleNewsBlock');
+            const councilBlock = document.getElementById('sectionCouncilBlock');
+            const businessBlock = document.getElementById('sectionBusinessBlock');
+            const breadcrumbSection = document.getElementById('breadcrumbSection');
+
+            document.querySelectorAll('.nav-tab-btn').forEach(btn => btn.classList.remove('active'));
+            [newsBlock, gnewsBlock, councilBlock, businessBlock].forEach(el => el?.classList.add('hidden'));
+
+            if (section === 'news') {
+                document.getElementById('tabNewsBtn')?.classList.add('active');
+                newsBlock?.classList.remove('hidden');
+                if (breadcrumbSection) breadcrumbSection.textContent = 'Новини міста';
+            } else if (section === 'googlenews') {
+                document.getElementById('tabGoogleNewsBtn')?.classList.add('active');
+                gnewsBlock?.classList.remove('hidden');
+                if (breadcrumbSection) breadcrumbSection.textContent = 'Google Новини';
+            } else if (section === 'council') {
+                document.getElementById('tabCouncilBtn')?.classList.add('active');
+                councilBlock?.classList.remove('hidden');
+                if (breadcrumbSection) breadcrumbSection.textContent = 'Депутатська діяльність';
+            } else if (section === 'business') {
+                document.getElementById('tabBusinessBtn')?.classList.add('active');
+                businessBlock?.classList.remove('hidden');
+                if (breadcrumbSection) breadcrumbSection.textContent = 'Підприємства';
+            } else {
+                document.getElementById('tabOverviewBtn')?.classList.add('active');
+                [newsBlock, gnewsBlock, councilBlock, businessBlock].forEach(el => el?.classList.remove('hidden'));
+                if (breadcrumbSection) breadcrumbSection.textContent = 'Резюме міста';
+            }
+        }
 
         document.addEventListener('DOMContentLoaded', () => {
             const urlParams = new URLSearchParams(window.location.search);
@@ -727,16 +980,10 @@
                     break;
                 }
             }
-
-            if (matchedRegionKey) {
-                currentRegionKey = matchedRegionKey;
-            } else {
-                currentRegionKey = 'rivne';
-            }
+            currentRegionKey = matchedRegionKey || 'rivne';
 
             const regObj = UKRAINE_REGIONS[currentRegionKey];
             let matchedCityKey = null;
-
             if (cParam) {
                 for (let cKey in regObj.cities) {
                     if (cKey === cParam || regObj.cities[cKey].toLowerCase().includes(cParam) || cParam.includes(cKey)) {
@@ -745,12 +992,7 @@
                     }
                 }
             }
-
-            if (matchedCityKey) {
-                currentCityKey = matchedCityKey;
-            } else {
-                currentCityKey = Object.keys(regObj.cities)[0];
-            }
+            currentCityKey = matchedCityKey || Object.keys(regObj.cities)[0];
 
             subToActiveCity();
         });
@@ -758,6 +1000,7 @@
         function subToActiveCity() {
             if (unsubscribeCity) unsubscribeCity();
             if (unsubscribeNews) unsubscribeNews();
+            if (unsubscribeGoogleNews) unsubscribeGoogleNews();
 
             const storageKey = `${currentRegionKey}_${currentCityKey}`;
             const regObj = UKRAINE_REGIONS[currentRegionKey];
@@ -772,36 +1015,61 @@
                     activeCityData = {
                         name: cityName,
                         regionName: regObj.name,
-                        description: `Офіційний інформаційний портал громади м. ${cityName} (${regObj.name}). Архівні хроніки, розклад руху транспорту, контактні дані та новини регіону.`,
+                        description: `Резюме громади м. ${cityName} (${regObj.name}): місцеві новини, матеріали для Google Новин, депутатська діяльність та каталог сервісів.`,
                         indexes: "Центральні відділення громади",
-                        photo: "https://images.unsplash.com/photo-1513635269975-59663e0ac1ad?w=500",
+                        photo: "https://images.unsplash.com/photo-1513635269975-59663e0ac1ad?w=1200",
                         news: [],
-                        businesses: []
+                        businesses: [],
+                        councilRecords: []
                     };
-                    if (currentUser && currentUser.email === ADMIN_EMAIL) {
-                        docRef.set(activeCityData).catch(() => {});
-                    }
                 }
+                if (!Array.isArray(activeCityData.councilRecords)) activeCityData.councilRecords = [];
+                if (!Array.isArray(activeCityData.businesses)) activeCityData.businesses = [];
+                if (!Array.isArray(activeCityData.news)) activeCityData.news = [];
                 renderCurrentCity();
             }, err => {
                 console.warn("Помилка підписки на місто:", err.message);
                 renderCurrentCity();
             });
 
+            // Новини виключно обраного міста
             unsubscribeNews = db.collection('city_news')
                 .where('cityKey', '==', storageKey)
                 .onSnapshot(snapshot => {
                     communityNewsList = [];
                     snapshot.forEach(docSnap => {
-                        communityNewsList.push({
-                            docId: docSnap.id,
-                            ...docSnap.data()
-                        });
+                        const d = docSnap.data();
+                        if ((d.channel || 'city_news') === 'city_news') {
+                            communityNewsList.push({
+                                docId: docSnap.id,
+                                collectionName: 'city_news',
+                                ...d
+                            });
+                        }
                     });
                     communityNewsList.sort((a, b) => (b.createdAtMs || 0) - (a.createdAtMs || 0));
                     renderNewsGrid();
+                    updateStatsCounters();
                 }, err => {
-                    console.warn("Помилка підписки на новини громади:", err.message);
+                    console.warn("Помилка підписки на новини міста:", err.message);
+                });
+
+            // Відокремлений потік Google Новин
+            unsubscribeGoogleNews = db.collection('google_news')
+                .onSnapshot(snapshot => {
+                    googleNewsList = [];
+                    snapshot.forEach(docSnap => {
+                        googleNewsList.push({
+                            docId: docSnap.id,
+                            collectionName: 'google_news',
+                            ...docSnap.data()
+                        });
+                    });
+                    googleNewsList.sort((a, b) => (b.createdAtMs || 0) - (a.createdAtMs || 0));
+                    renderGoogleNewsGrid();
+                    updateStatsCounters();
+                }, err => {
+                    console.warn("Помилка підписки на Google Новини:", err.message);
                 });
         }
 
@@ -812,11 +1080,12 @@
                 activeCityData = {
                     name: cityName,
                     regionName: regObj.name,
-                    description: `Офіційний інформаційний портал громади м. ${cityName} (${regObj.name}).`,
+                    description: `Резюме громади м. ${cityName} (${regObj.name}).`,
                     indexes: "Центральні відділення громади",
-                    photo: "https://images.unsplash.com/photo-1513635269975-59663e0ac1ad?w=500",
+                    photo: "https://images.unsplash.com/photo-1513635269975-59663e0ac1ad?w=1200",
                     news: [],
-                    businesses: []
+                    businesses: [],
+                    councilRecords: []
                 };
             }
             return activeCityData;
@@ -828,34 +1097,121 @@
                 await db.collection('city_portals').doc(storageKey).set(activeCityData);
             } catch (err) {
                 console.error("Помилка збереження в Firestore:", err);
-                alert("Не вдалося зберегти зміни в хмарі: " + err.message);
+                alert("Не вдалося зберегти зміни: " + err.message);
             }
+        }
+
+        function updateSeoAndJsonLd(title, description, imageUrl, dateStr, authorName) {
+            document.title = title;
+            const metaDesc = document.getElementById('metaDescription');
+            if (metaDesc) metaDesc.setAttribute('content', description);
+
+            const ogTitle = document.getElementById('ogTitle');
+            const ogDesc = document.getElementById('ogDescription');
+            const ogImg = document.getElementById('ogImage');
+            if (ogTitle) ogTitle.setAttribute('content', title);
+            if (ogDesc) ogDesc.setAttribute('content', description);
+            if (ogImg && imageUrl) ogImg.setAttribute('content', imageUrl);
+
+            const ldScript = document.getElementById('jsonLdNews');
+            if (ldScript) {
+                const ldData = {
+                    "@context": "https://schema.org",
+                    "@type": "NewsArticle",
+                    "headline": title,
+                    "description": description,
+                    "image": imageUrl ? [imageUrl] : [],
+                    "datePublished": dateStr || new Date().toISOString(),
+                    "author": {
+                        "@type": "Organization",
+                        "name": authorName || "Neoservice.ks.ua"
+                    }
+                };
+                ldScript.textContent = JSON.stringify(ldData);
+            }
+        }
+
+        function updateStatsCounters() {
+            const data = getActiveCityData();
+            const cityOnlyNewsCount = getCityOnlyNewsList().length;
+            const cityBoundGoogleNewsCount = getCityBoundGoogleNewsList().length;
+            const councilCount = (data.councilRecords || []).length;
+            const busCount = (data.businesses || []).length;
+
+            const nEl = document.getElementById('statNewsTotal');
+            const gEl = document.getElementById('statGoogleNewsTotal');
+            const cEl = document.getElementById('statCouncilTotal');
+            const bEl = document.getElementById('statBusinessTotal');
+            if (nEl) nEl.textContent = String(cityOnlyNewsCount);
+            if (gEl) gEl.textContent = String(cityBoundGoogleNewsCount);
+            if (cEl) cEl.textContent = String(councilCount);
+            if (bEl) bEl.textContent = String(busCount);
         }
 
         function renderCurrentCity() {
             const data = getActiveCityData();
+            const shortRegion = data.regionName.replace(' область', '');
 
             const btnText = document.getElementById('currentCityBtnText');
-            if (btnText) btnText.textContent = `${data.name} (${data.regionName.replace(' область', '')})`;
-            
+            if (btnText) btnText.textContent = `${data.name} (${shortRegion})`;
+
+            const bRegion = document.getElementById('breadcrumbRegion');
+            const bCity = document.getElementById('breadcrumbCity');
+            const localLabel = document.getElementById('localNewsCityLabel');
+            const localHeading = document.getElementById('localNewsHeading');
+            if (bRegion) bRegion.textContent = data.regionName;
+            if (bCity) bCity.textContent = data.name;
+            if (localLabel) localLabel.textContent = `${data.name} • ${shortRegion}`;
+            if (localHeading) localHeading.textContent = `Новини та події — ${data.name}`;
+
             const cityRegion = document.getElementById('cityRegion');
             if (cityRegion) cityRegion.textContent = data.regionName;
-            
+
             const cityName = document.getElementById('cityName');
             if (cityName) cityName.textContent = data.name;
-            
+
             const cityDesc = document.getElementById('cityDescription');
             if (cityDesc) cityDesc.textContent = data.description;
-            
+
             const cityIndexes = document.getElementById('cityIndexes');
             if (cityIndexes) cityIndexes.textContent = data.indexes;
-            
+
             const cityPhoto = document.getElementById('cityPhoto');
             if (cityPhoto) cityPhoto.src = data.photo;
+
+            updateSeoAndJsonLd(
+                `${data.name} (${shortRegion}) — Резюме громади, новини та депутатська діяльність | Neoservice.ks.ua`,
+                data.description,
+                data.photo
+            );
 
             updateCategoryFilterDropdown();
             renderBusinessGrid();
             renderNewsGrid();
+            renderGoogleNewsGrid();
+            renderCouncilTable();
+            updateStatsCounters();
+        }
+
+        function openPanoramaLightbox() {
+            const data = getActiveCityData();
+            const img = document.getElementById('panoramaLightboxImg');
+            const title = document.getElementById('panoramaLightboxTitle');
+            const modal = document.getElementById('panoramaLightboxModal');
+            if (img && modal) {
+                img.src = data.photo;
+                if (title) title.textContent = `Панорама міста — ${data.name} (${data.regionName})`;
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+            }
+        }
+
+        function closePanoramaLightbox() {
+            const modal = document.getElementById('panoramaLightboxModal');
+            if (modal) {
+                modal.classList.remove('flex');
+                modal.classList.add('hidden');
+            }
         }
 
         function openCityPickerModal() {
@@ -871,18 +1227,14 @@
             }
             onModalRegionChange(currentRegionKey);
             const modal = document.getElementById('cityPickerModal');
-            if (modal) {
-                modal.classList.remove('hidden');
-                modal.classList.add('flex');
-            }
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
         }
 
         function closeCityPickerModal() {
             const modal = document.getElementById('cityPickerModal');
-            if (modal) {
-                modal.classList.remove('flex');
-                modal.classList.add('hidden');
-            }
+            modal.classList.remove('flex');
+            modal.classList.add('hidden');
         }
 
         function onModalRegionChange(rKey) {
@@ -904,73 +1256,63 @@
             const cKey = document.getElementById('modalCitySelect').value;
             currentRegionKey = rKey;
             currentCityKey = cKey;
+            currentNewsPage = 1;
+            currentBusinessPage = 1;
             closeCityPickerModal();
             subToActiveCity();
 
-            const data = getActiveCityData();
-            const newUrl = `city.html?region=${rKey}&city=${cKey}&name=${encodeURIComponent(data.name)}`;
-            window.history.pushState({path: newUrl}, '', newUrl);
+            const cityTitle = UKRAINE_REGIONS[rKey].cities[cKey] || '';
+            const newUrl = `city.html?region=${rKey}&city=${cKey}&name=${encodeURIComponent(cityTitle)}`;
+            window.history.pushState({ path: newUrl }, '', newUrl);
         }
 
         async function changePhotoAdmin() {
             const user = window.getCurrentUser ? window.getCurrentUser() : null;
-            if (!user || user.email !== ADMIN_EMAIL) {
-                alert("Помилка: змінювати панораму міста може тільки адміністратор!");
+            if (!user || user.email.toLowerCase() !== ADMIN_EMAIL) {
+                alert("Змінювати панораму міста може лише адміністратор.");
                 return;
             }
-
             const data = getActiveCityData();
-            const newUrl = prompt("Введіть пряме посилання на нову панораму (URL фотографії):", data.photo);
-            if (newUrl) {
-                data.photo = newUrl;
+            const newUrl = prompt("Введіть пряме посилання на нову панораму міста:", data.photo);
+            if (newUrl && newUrl.trim()) {
+                data.photo = newUrl.trim();
                 await saveActiveCityDataToFirebase();
-                alert("Панораму успішно оновлено в хмарі для всіх користувачів!");
+                alert("Панораму оновлено.");
             }
         }
 
         async function exportDatabaseJson() {
             const user = window.getCurrentUser ? window.getCurrentUser() : null;
-            if (!user || user.email !== ADMIN_EMAIL) {
-                alert("Експортувати базу даних може лише адміністратор!");
-                return;
-            }
+            if (!user || user.email.toLowerCase() !== ADMIN_EMAIL) return;
             try {
                 const snapshot = await db.collection('city_portals').get();
                 let allData = {};
-                snapshot.forEach(doc => {
-                    allData[doc.id] = doc.data();
-                });
+                snapshot.forEach(doc => { allData[doc.id] = doc.data(); });
 
                 const newsSnapshot = await db.collection('city_news').get();
                 let allNews = {};
-                newsSnapshot.forEach(doc => {
-                    allNews[doc.id] = doc.data();
-                });
+                newsSnapshot.forEach(doc => { allNews[doc.id] = doc.data(); });
 
-                const backupObj = {
-                    city_portals: allData,
-                    city_news: allNews
-                };
+                const gnewsSnapshot = await db.collection('google_news').get();
+                let allGoogleNews = {};
+                gnewsSnapshot.forEach(doc => { allGoogleNews[doc.id] = doc.data(); });
 
+                const backupObj = { city_portals: allData, city_news: allNews, google_news: allGoogleNews };
                 const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(backupObj, null, 2));
-                const downloadAnchor = document.createElement('a');
-                downloadAnchor.setAttribute("href", dataStr);
-                downloadAnchor.setAttribute("download", `neoservice_city_backup_${new Date().toISOString().slice(0,10)}.json`);
-                document.body.appendChild(downloadAnchor);
-                downloadAnchor.click();
-                downloadAnchor.remove();
+                const a = document.createElement('a');
+                a.setAttribute("href", dataStr);
+                a.setAttribute("download", `neoservice_city_backup_${new Date().toISOString().slice(0, 10)}.json`);
+                document.body.appendChild(a);
+                a.click();
+                a.remove();
             } catch (err) {
-                console.error("Помилка експорту:", err);
-                alert("Не вдалося експортувати дані.");
+                alert("Не вдалося експортувати дані: " + err.message);
             }
         }
 
         async function importDatabaseJson(event) {
             const user = window.getCurrentUser ? window.getCurrentUser() : null;
-            if (!user || user.email !== ADMIN_EMAIL) {
-                alert("Імпортувати базу даних може лише адміністратор!");
-                return;
-            }
+            if (!user || user.email.toLowerCase() !== ADMIN_EMAIL) return;
             const file = event.target.files[0];
             if (!file) return;
 
@@ -989,6 +1331,11 @@
                                     batch.set(db.collection('city_news').doc(nKey), parsed.city_news[nKey]);
                                 }
                             }
+                            if (parsed.google_news) {
+                                for (let gKey in parsed.google_news) {
+                                    batch.set(db.collection('google_news').doc(gKey), parsed.google_news[gKey]);
+                                }
+                            }
                         } else {
                             for (let key in parsed) {
                                 batch.set(db.collection('city_portals').doc(key), parsed[key]);
@@ -996,32 +1343,158 @@
                         }
                         await batch.commit();
                         subToActiveCity();
-                        alert("Базу даних успішно відновлено та завантажено в хмару Firebase!");
-                    } else {
-                        alert("Помилка: невірний формат файлу JSON.");
+                        alert("Базу даних відновлено.");
                     }
-                } catch(err) {
-                    alert("Помилка при читанні файлу JSON: " + err.message);
+                } catch (err) {
+                    alert("Помилка читання JSON: " + err.message);
                 }
             };
             reader.readAsText(file);
         }
 
-        function openAddBusinessModal() {
+        // =========================================================
+        // ДЕПУТАТСЬКА ДІЯЛЬНІСТЬ
+        // =========================================================
+        function openAddCouncilModal() {
             const user = window.getCurrentUser ? window.getCurrentUser() : null;
-            if (!user || user.email !== ADMIN_EMAIL) {
-                alert("Додавати підприємства може лише адміністратор!");
+            if (!user || user.email.toLowerCase() !== ADMIN_EMAIL) return;
+            document.getElementById('inputCouncilCode').value = '';
+            document.getElementById('inputCouncilTitle').value = '';
+            document.getElementById('inputCouncilNotes').value = '';
+            const modal = document.getElementById('addCouncilModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeAddCouncilModal() {
+            const modal = document.getElementById('addCouncilModal');
+            modal.classList.remove('flex');
+            modal.classList.add('hidden');
+        }
+
+        async function saveCouncilRecord(e) {
+            e.preventDefault();
+            const user = window.getCurrentUser ? window.getCurrentUser() : null;
+            if (!user || user.email.toLowerCase() !== ADMIN_EMAIL) return;
+
+            const data = getActiveCityData();
+            if (!Array.isArray(data.councilRecords)) data.councilRecords = [];
+
+            const now = new Date();
+            data.councilRecords.unshift({
+                id: 'counc_' + Date.now(),
+                type: document.getElementById('inputCouncilType').value,
+                code: document.getElementById('inputCouncilCode').value.trim(),
+                title: document.getElementById('inputCouncilTitle').value.trim(),
+                status: document.getElementById('inputCouncilStatus').value,
+                notes: document.getElementById('inputCouncilNotes').value.trim(),
+                dateTime: now.toLocaleString('uk-UA', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' })
+            });
+
+            await saveActiveCityDataToFirebase();
+            closeAddCouncilModal();
+            renderCouncilTable();
+            updateStatsCounters();
+        }
+
+        async function deleteCouncilRecord(id) {
+            const user = window.getCurrentUser ? window.getCurrentUser() : null;
+            if (!user || user.email.toLowerCase() !== ADMIN_EMAIL) return;
+            if (!confirm("Видалити цей запис?")) return;
+            const data = getActiveCityData();
+            data.councilRecords = (data.councilRecords || []).filter(r => r.id !== id);
+            await saveActiveCityDataToFirebase();
+            renderCouncilTable();
+            updateStatsCounters();
+        }
+
+        function renderCouncilTable() {
+            const tbody = document.getElementById('councilTableBody');
+            if (!tbody) return;
+
+            const data = getActiveCityData();
+            const records = Array.isArray(data.councilRecords) ? data.councilRecords : [];
+            const typeFilter = document.getElementById('councilTypeFilter')?.value || 'all';
+            const query = (document.getElementById('councilSearchInput')?.value || '').trim().toLowerCase();
+
+            const filtered = records.filter(r => {
+                const matchType = typeFilter === 'all' || r.type === typeFilter;
+                const matchQuery = !query ||
+                    (r.code || '').toLowerCase().includes(query) ||
+                    (r.title || '').toLowerCase().includes(query) ||
+                    (r.notes || '').toLowerCase().includes(query) ||
+                    (r.status || '').toLowerCase().includes(query);
+                return matchType && matchQuery;
+            });
+
+            const user = window.getCurrentUser ? window.getCurrentUser() : null;
+            const isAdmin = !!(user && user.email && user.email.toLowerCase() === ADMIN_EMAIL);
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="5" class="p-6 text-center text-slate-500">
+                            Записів у блоці депутатської діяльності за обраним фільтром поки немає.
+                        </td>
+                    </tr>`;
                 return;
             }
-            document.getElementById('inputBusName').value = '';
-            document.getElementById('inputBusCategory').value = '';
-            document.getElementById('inputBusAddress').value = '';
-            document.getElementById('inputBusPhone').value = '';
-            document.getElementById('inputBusMapUrl').value = '';
-            document.getElementById('inputBusPhoto').value = '';
-            document.getElementById('inputBusDesc').value = '';
-            document.getElementById('inputBusSponsor').checked = false;
 
+            tbody.innerHTML = '';
+            filtered.forEach(r => {
+                const tr = document.createElement('tr');
+                tr.className = "hover:bg-slate-50";
+                tr.innerHTML = `
+                    <td class="p-3 text-[11px] font-medium text-slate-500 whitespace-nowrap">${r.dateTime || ''}</td>
+                    <td class="p-3">
+                        <div class="font-bold text-slate-900">${r.type}</div>
+                        <div class="text-[11px] text-slate-500 font-mono">${r.code}</div>
+                    </td>
+                    <td class="p-3">
+                        <div class="font-bold text-slate-900">${r.title}</div>
+                        <div class="text-xs text-slate-600 mt-0.5 whitespace-pre-wrap">${r.notes}</div>
+                    </td>
+                    <td class="p-3 whitespace-nowrap">
+                        <span class="px-2.5 py-1 rounded-md bg-slate-100 border border-slate-300 text-slate-800 text-[11px] font-bold">${r.status}</span>
+                    </td>
+                    <td class="p-3 text-right whitespace-nowrap">
+                        ${isAdmin ? `<button onclick="deleteCouncilRecord('${r.id}')" class="px-2 py-1 text-rose-600 hover:bg-rose-50 rounded text-xs font-bold cursor-pointer" title="Видалити">✕</button>` : '<span class="text-slate-400 text-[11px]">—</span>'}
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function exportCouncilCsv() {
+            const data = getActiveCityData();
+            const records = Array.isArray(data.councilRecords) ? data.councilRecords : [];
+            if (!records.length) {
+                alert("Немає записів для експорту.");
+                return;
+            }
+            let csv = "data:text/csv;charset=utf-8,DateTime,Type,Code,Title,Status,Notes\n";
+            records.forEach(r => {
+                const esc = v => `"${String(v || '').replace(/"/g, '""')}"`;
+                csv += `${esc(r.dateTime)},${esc(r.type)},${esc(r.code)},${esc(r.title)},${esc(r.status)},${esc(r.notes)}\n`;
+            });
+            const link = document.createElement("a");
+            link.setAttribute("href", encodeURI(csv));
+            link.setAttribute("download", `deputy_activity_${currentRegionKey}_${currentCityKey}.csv`);
+            document.body.appendChild(link);
+            link.click();
+            link.remove();
+        }
+
+        // =========================================================
+        // КАТАЛОГ ПІДПРИЄМСТВ ТА ВІДГУКИ
+        // =========================================================
+        function openAddBusinessModal() {
+            const user = window.getCurrentUser ? window.getCurrentUser() : null;
+            if (!user || user.email.toLowerCase() !== ADMIN_EMAIL) return;
+            ['inputBusName', 'inputBusCategory', 'inputBusAddress', 'inputBusPhone', 'inputBusMapUrl', 'inputBusPhoto', 'inputBusDesc'].forEach(id => {
+                document.getElementById(id).value = '';
+            });
+            document.getElementById('inputBusSponsor').checked = false;
             const modal = document.getElementById('addBusinessModal');
             modal.classList.remove('hidden');
             modal.classList.add('flex');
@@ -1036,37 +1509,30 @@
         async function saveCityBusiness(e) {
             e.preventDefault();
             const user = window.getCurrentUser ? window.getCurrentUser() : null;
-            if (!user || user.email !== ADMIN_EMAIL) return;
-
-            const name = document.getElementById('inputBusName').value.trim();
-            const category = document.getElementById('inputBusCategory').value.trim();
-            const address = document.getElementById('inputBusAddress').value.trim();
-            const phone = document.getElementById('inputBusPhone').value.trim();
-            const mapUrl = document.getElementById('inputBusMapUrl').value.trim();
-            const photo = document.getElementById('inputBusPhoto').value.trim() || 'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?w=500';
-            const desc = document.getElementById('inputBusDesc').value.trim();
-            const isSponsor = document.getElementById('inputBusSponsor').checked;
+            if (!user || user.email.toLowerCase() !== ADMIN_EMAIL) return;
 
             const data = getActiveCityData();
-            if (!data.businesses) data.businesses = [];
+            if (!Array.isArray(data.businesses)) data.businesses = [];
 
-            const businessItem = {
+            const item = {
                 id: 'bus_' + Date.now(),
-                name, category, address, phone, mapUrl, photo, desc, isSponsor,
-                reviews: [],
-                author: user.email,
-                date: new Date().toLocaleDateString('uk-UA')
+                name: document.getElementById('inputBusName').value.trim(),
+                category: document.getElementById('inputBusCategory').value.trim(),
+                address: document.getElementById('inputBusAddress').value.trim(),
+                phone: document.getElementById('inputBusPhone').value.trim(),
+                mapUrl: document.getElementById('inputBusMapUrl').value.trim(),
+                photo: document.getElementById('inputBusPhoto').value.trim() || 'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?w=900',
+                desc: document.getElementById('inputBusDesc').value.trim(),
+                isSponsor: document.getElementById('inputBusSponsor').checked,
+                reviews: []
             };
 
-            if (isSponsor) {
-                data.businesses.unshift(businessItem);
-            } else {
-                data.businesses.push(businessItem);
-            }
+            if (item.isSponsor) data.businesses.unshift(item);
+            else data.businesses.push(item);
 
             await saveActiveCityDataToFirebase();
             closeAddBusinessModal();
-            alert("Підприємство успішно додано до хмарного каталогу!");
+            updateStatsCounters();
         }
 
         function updateCategoryFilterDropdown() {
@@ -1074,11 +1540,10 @@
             if (!select) return;
             const data = getActiveCityData();
             const currentVal = select.value;
-            
-            let categories = [...new Set((data.businesses || []).map(b => b.category))];
+            const categories = [...new Set((data.businesses || []).map(b => b.category).filter(Boolean))];
             select.innerHTML = `<option value="all">Усі категорії</option>`;
             categories.forEach(cat => {
-                let opt = document.createElement('option');
+                const opt = document.createElement('option');
                 opt.value = cat;
                 opt.textContent = cat;
                 if (cat === currentVal) opt.selected = true;
@@ -1097,14 +1562,14 @@
             if (!grid) return;
 
             const data = getActiveCityData();
-            const searchInput = document.getElementById('businessSearchInput');
-            const categoryFilter = document.getElementById('businessCategoryFilter');
+            const query = (document.getElementById('businessSearchInput')?.value || '').trim().toLowerCase();
+            const selectedCategory = document.getElementById('businessCategoryFilter')?.value || 'all';
 
-            const query = searchInput ? searchInput.value.toLowerCase().trim() : '';
-            const selectedCategory = categoryFilter ? categoryFilter.value : 'all';
-
-            let filtered = (data.businesses || []).filter(item => {
-                const matchQuery = !query || item.name.toLowerCase().includes(query) || item.category.toLowerCase().includes(query) || item.desc.toLowerCase().includes(query);
+            const filtered = (data.businesses || []).filter(item => {
+                const matchQuery = !query ||
+                    (item.name || '').toLowerCase().includes(query) ||
+                    (item.category || '').toLowerCase().includes(query) ||
+                    (item.desc || '').toLowerCase().includes(query);
                 const matchCategory = selectedCategory === 'all' || item.category === selectedCategory;
                 return matchQuery && matchCategory;
             });
@@ -1113,71 +1578,47 @@
             if (paginationContainer) paginationContainer.innerHTML = '';
 
             if (filtered.length === 0) {
-                grid.innerHTML = `<div class="col-span-full text-center py-10 text-slate-500 text-xs italic">За вашим запитом підприємств не знайдено.</div>`;
+                grid.innerHTML = `<div class="col-span-full text-center py-8 text-slate-500 text-xs">Підприємств у каталозі цього міста поки немає.</div>`;
                 return;
             }
 
             const totalPages = Math.ceil(filtered.length / ITEMS_PER_PAGE);
-            if (currentBusinessPage > totalPages) currentBusinessPage = totalPages;
-            if (currentBusinessPage < 1) currentBusinessPage = 1;
+            currentBusinessPage = Math.min(Math.max(1, currentBusinessPage), totalPages);
+            const pageItems = filtered.slice((currentBusinessPage - 1) * ITEMS_PER_PAGE, currentBusinessPage * ITEMS_PER_PAGE);
 
-            const startIdx = (currentBusinessPage - 1) * ITEMS_PER_PAGE;
-            const pageItems = filtered.slice(startIdx, startIdx + ITEMS_PER_PAGE);
-
-            pageItems.forEach((item) => {
+            pageItems.forEach(item => {
                 const reviews = item.reviews || [];
-                let avgRating = 0;
-                if (reviews.length > 0) {
-                    let sum = reviews.reduce((acc, r) => acc + r.rating, 0);
-                    avgRating = (sum / reviews.length).toFixed(1);
-                }
+                const avgRating = reviews.length ? (reviews.reduce((s, r) => s + r.rating, 0) / reviews.length).toFixed(1) : null;
 
-                let card = document.createElement('div');
-                card.className = `business-card overflow-hidden flex flex-col justify-between ${item.isSponsor ? 'border-2 border-amber-500/60 shadow-lg shadow-amber-500/10' : ''}`;
+                const card = document.createElement('div');
+                card.className = 'dossier-card overflow-hidden flex flex-col justify-between';
                 card.innerHTML = `
                     <div>
-                        <div class="w-full h-40 overflow-hidden bg-slate-950 relative">
+                        <div class="w-full h-40 overflow-hidden bg-slate-100 relative">
                             <img src="${item.photo}" alt="${item.name}" class="w-full h-full object-cover">
-                            ${item.isSponsor ? '<span class="absolute top-2 right-2 px-2.5 py-1 bg-amber-500 text-slate-950 text-[10px] font-extrabold rounded-lg shadow">⭐ Спонсор / Преміум</span>' : ''}
+                            ${item.isSponsor ? '<span class="absolute top-2 right-2 px-2 py-0.5 bg-slate-900 text-white text-[10px] font-bold rounded">Партнер</span>' : ''}
                         </div>
-                        <div class="p-4 space-y-2">
-                            <div class="flex justify-between items-start">
-                                <span class="text-[10px] font-bold text-amber-400 uppercase tracking-wider">${item.category}</span>
-                                <div class="flex items-center gap-1 text-amber-400 text-xs font-bold bg-slate-950 px-2 py-0.5 rounded-md">
-                                    <span>★</span> <span>${avgRating > 0 ? avgRating : 'Новий'}</span> <span class="text-slate-500 text-[10px]">(${reviews.length})</span>
-                                </div>
+                        <div class="p-4 space-y-1.5">
+                            <div class="flex justify-between items-center text-[11px]">
+                                <span class="font-bold text-slate-600 uppercase">${item.category}</span>
+                                <span class="font-bold text-slate-800">★ ${avgRating || '—'} (${reviews.length})</span>
                             </div>
-                            <h4 class="font-serif-sacred text-xl font-bold text-amber-200">${item.name}</h4>
-                            <p class="text-xs text-slate-300 line-clamp-2">${item.desc}</p>
-                            <div class="pt-2 text-[11px] text-slate-400 space-y-1">
-                                ${item.address ? `<div><i class="fa-solid fa-location-dot text-amber-500 mr-1"></i> ${item.address}</div>` : ''}
-                                ${item.phone ? `<div><i class="fa-solid fa-phone text-amber-500 mr-1"></i> ${item.phone}</div>` : ''}
+                            <h3 class="font-editorial text-xl font-bold text-slate-900">${item.name}</h3>
+                            <p class="text-xs text-slate-600 line-clamp-2">${item.desc}</p>
+                            <div class="pt-1 text-[11px] text-slate-500 space-y-0.5">
+                                ${item.address ? `<div><i class="fa-solid fa-location-dot mr-1"></i>${item.address}</div>` : ''}
+                                ${item.phone ? `<div><i class="fa-solid fa-phone mr-1"></i>${item.phone}</div>` : ''}
                             </div>
                         </div>
                     </div>
-                    <div class="p-4 pt-2 border-t border-slate-800/80 flex items-center justify-between gap-2">
-                        <button onclick="openBusinessDetail('${item.id}')" class="w-full py-2 bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 text-amber-300 font-bold text-xs rounded-xl transition-all text-center cursor-pointer">
-                            Деталі та відгуки ➔
+                    <div class="p-4 pt-2 border-t border-slate-100">
+                        <button onclick="openBusinessDetail('${item.id}')" class="btn-slate-secondary w-full py-2 rounded-lg text-xs cursor-pointer">
+                            Деталі та відгуки
                         </button>
                     </div>
                 `;
                 grid.appendChild(card);
             });
-
-            if (totalPages > 1 && paginationContainer) {
-                let pagHtml = `<button onclick="changeBusinessPage(${currentBusinessPage - 1})" ${currentBusinessPage === 1 ? 'disabled class="px-3 py-1.5 bg-slate-900 text-slate-600 rounded-lg text-xs cursor-not-allowed"' : 'class="px-3 py-1.5 bg-slate-900 hover:bg-slate-800 text-amber-300 border border-amber-500/30 rounded-lg text-xs font-bold cursor-pointer"'}>Попередня</button>`;
-                for (let i = 1; i <= totalPages; i++) {
-                    pagHtml += `<button onclick="changeBusinessPage(${i})" class="px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${i === currentBusinessPage ? 'bg-amber-500 text-slate-950 font-extrabold shadow' : 'bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-700'}">${i}</button>`;
-                }
-                pagHtml += `<button onclick="changeBusinessPage(${currentBusinessPage + 1})" ${currentBusinessPage === totalPages ? 'disabled class="px-3 py-1.5 bg-slate-900 text-slate-600 rounded-lg text-xs cursor-not-allowed"' : 'class="px-3 py-1.5 bg-slate-900 hover:bg-slate-800 text-amber-300 border border-amber-500/30 rounded-lg text-xs font-bold cursor-pointer"'}>Наступна</button>`;
-                paginationContainer.innerHTML = pagHtml;
-            }
-        }
-
-        function changeBusinessPage(page) {
-            currentBusinessPage = page;
-            renderBusinessGrid();
-            window.scrollTo({ top: document.getElementById('cityBusinessGrid').offsetTop - 120, behavior: 'smooth' });
         }
 
         let currentActiveBusinessId = null;
@@ -1185,8 +1626,7 @@
 
         function openBusinessDetail(busId) {
             currentActiveBusinessId = busId;
-            const data = getActiveCityData();
-            const item = (data.businesses || []).find(b => b.id === busId);
+            const item = (getActiveCityData().businesses || []).find(b => b.id === busId);
             if (!item) return;
 
             document.getElementById('detailBusinessName').textContent = item.name;
@@ -1205,24 +1645,13 @@
             }
 
             const reviews = item.reviews || [];
-            let avgRating = 0;
-            if (reviews.length > 0) {
-                let sum = reviews.reduce((acc, r) => acc + r.rating, 0);
-                avgRating = (sum / reviews.length).toFixed(1);
-            }
-            document.getElementById('detailBusinessRatingNum').textContent = avgRating > 0 ? avgRating : '0.0';
+            const avgRating = reviews.length ? (reviews.reduce((s, r) => s + r.rating, 0) / reviews.length).toFixed(1) : '0.0';
+            document.getElementById('detailBusinessRatingNum').textContent = avgRating;
             document.getElementById('detailBusinessReviewsCount').textContent = `(${reviews.length} відгуків)`;
 
             const user = window.getCurrentUser ? window.getCurrentUser() : null;
-            const authWarn = document.getElementById('authRequiredForReview');
-            const revInputs = document.getElementById('reviewInputsContainer');
-            if (user) {
-                authWarn.classList.add('hidden');
-                revInputs.classList.remove('hidden');
-            } else {
-                authWarn.classList.remove('hidden');
-                revInputs.classList.add('hidden');
-            }
+            document.getElementById('authRequiredForReview').classList.toggle('hidden', !!user);
+            document.getElementById('reviewInputsContainer').classList.toggle('hidden', !user);
 
             setRating(5);
             renderBusinessReviews(item);
@@ -1240,32 +1669,21 @@
 
         function setRating(rating) {
             selectedUserRating = rating;
-            const stars = document.querySelectorAll('#interactiveStars span');
-            stars.forEach((star, idx) => {
-                if (idx < rating) {
-                    star.className = "text-amber-400 cursor-pointer";
-                } else {
-                    star.className = "text-slate-600 cursor-pointer";
-                }
+            document.querySelectorAll('#interactiveStars span').forEach((star, idx) => {
+                star.className = idx < rating ? "text-amber-500 cursor-pointer" : "text-slate-300 cursor-pointer";
             });
         }
 
         async function submitBusinessReview() {
             const user = window.getCurrentUser ? window.getCurrentUser() : null;
-            if (!user) {
-                alert("Будь ласка, увійдіть у систему!");
-                return;
-            }
+            if (!user) return;
             const text = document.getElementById('inputReviewText').value.trim();
             if (!text) {
-                alert("Будь ласка, напишіть текст відгуку!");
+                alert("Введіть текст відгуку.");
                 return;
             }
-
-            const data = getActiveCityData();
-            const item = (data.businesses || []).find(b => b.id === currentActiveBusinessId);
+            const item = (getActiveCityData().businesses || []).find(b => b.id === currentActiveBusinessId);
             if (!item) return;
-
             if (!item.reviews) item.reviews = [];
             item.reviews.unshift({
                 id: 'rev_' + Date.now(),
@@ -1274,78 +1692,52 @@
                 text,
                 date: new Date().toLocaleDateString('uk-UA')
             });
-
             await saveActiveCityDataToFirebase();
             document.getElementById('inputReviewText').value = '';
             openBusinessDetail(currentActiveBusinessId);
-            alert("Ваш відгук успішно опубліковано!");
         }
 
         function renderBusinessReviews(item) {
-            const listContainer = document.getElementById('businessReviewsList');
-            if (!listContainer) return;
-            listContainer.innerHTML = '';
-
+            const container = document.getElementById('businessReviewsList');
+            if (!container) return;
+            container.innerHTML = '';
             const reviews = item.reviews || [];
-            if (reviews.length === 0) {
-                listContainer.innerHTML = `<div class="text-slate-500 text-xs italic py-2">Ще немає відгуків. Станьте першим!</div>`;
+            if (!reviews.length) {
+                container.innerHTML = `<div class="text-xs text-slate-500">Відгуків ще немає.</div>`;
                 return;
             }
-
-            const currentUser = window.getCurrentUser ? window.getCurrentUser() : null;
-            const isAdmin = currentUser && currentUser.email === ADMIN_EMAIL;
-
-            reviews.forEach((rev) => {
-                let starsStr = '★'.repeat(rev.rating) + '☆'.repeat(5 - rev.rating);
-                let div = document.createElement('div');
-                div.className = 'p-3.5 bg-slate-900/90 rounded-2xl border border-slate-800 space-y-1.5 text-xs';
+            reviews.forEach(rev => {
+                const div = document.createElement('div');
+                div.className = 'p-3 bg-slate-50 rounded-lg border border-slate-200 text-xs space-y-1';
                 div.innerHTML = `
-                    <div class="flex justify-between items-center">
-                        <div class="flex items-center gap-2">
-                            <span class="font-bold text-amber-300">${rev.author.split('@')[0]}</span>
-                            <span class="text-amber-400 tracking-wider">${starsStr}</span>
-                        </div>
-                        <div class="flex items-center gap-3">
-                            <span class="text-[10px] text-slate-500">${rev.date}</span>
-                            ${isAdmin ? `<button onclick="deleteBusinessReview('${item.id}', '${rev.id}')" class="text-rose-400 hover:text-rose-300 font-bold text-[11px] cursor-pointer" title="Видалити відгук">🗑️</button>` : ''}
-                        </div>
+                    <div class="flex justify-between font-bold text-slate-800">
+                        <span>${rev.author.split('@')[0]} • <span class="text-amber-500">${'★'.repeat(rev.rating)}</span></span>
+                        <span class="text-[11px] font-normal text-slate-500">${rev.date}</span>
                     </div>
-                    <p class="text-slate-300 leading-relaxed">${rev.text}</p>
+                    <p class="text-slate-700">${rev.text}</p>
                 `;
-                listContainer.appendChild(div);
+                container.appendChild(div);
             });
         }
 
-        async function deleteBusinessReview(busId, revId) {
-            const user = window.getCurrentUser ? window.getCurrentUser() : null;
-            if (!user || user.email !== ADMIN_EMAIL) return;
-            if (confirm("Видалити цей відгук?")) {
-                const data = getActiveCityData();
-                const item = (data.businesses || []).find(b => b.id === busId);
-                if (item && item.reviews) {
-                    item.reviews = item.reviews.filter(r => r.id !== revId);
-                    await saveActiveCityDataToFirebase();
-                    openBusinessDetail(busId);
-                    alert("Відгук видалено!");
-                }
-            }
-        }
-
-        function formatEditor(command) {
+        // =========================================================
+        // НОВИНИ МІСТА ТА ВІДОКРЕМЛЕНІ GOOGLE НОВИНИ
+        // =========================================================
+        function formatEditor(editorId, command) {
             document.execCommand(command, false, null);
-            document.getElementById('newsRichEditor').focus();
+            document.getElementById(editorId)?.focus();
         }
 
-        function formatEditorBlock(tag) {
+        function formatEditorBlock(editorId, tag) {
             document.execCommand('formatBlock', false, tag);
-            document.getElementById('newsRichEditor').focus();
+            document.getElementById(editorId)?.focus();
         }
 
-        function insertEditorLink() {
+        function insertEditorLink(editorId) {
             const url = prompt("Введіть посилання (URL):", "https://");
             if (url && url !== "https://") {
                 document.execCommand('createLink', false, url);
-                document.getElementById('newsRichEditor').focus();
+                document.getElementById(editorId)?.focus();
             }
         }
 
@@ -1361,8 +1753,7 @@
             temp.querySelectorAll('script, style, object, embed').forEach(el => el.remove());
             temp.querySelectorAll('*').forEach(el => {
                 for (let i = el.attributes.length - 1; i >= 0; i--) {
-                    const attrName = el.attributes[i].name.toLowerCase();
-                    if (attrName.startsWith('on')) {
+                    if (el.attributes[i].name.toLowerCase().startsWith('on')) {
                         el.removeAttribute(el.attributes[i].name);
                     }
                 }
@@ -1370,24 +1761,50 @@
             return temp.innerHTML;
         }
 
-        function openAddNewsModal() {
+        function selectNewsRubric(rubric, btnEl) {
+            selectedNewsRubric = rubric;
+            currentNewsPage = 1;
+            document.querySelectorAll('.rubric-pill').forEach(b => b.classList.remove('active'));
+            btnEl?.classList.add('active');
+            renderNewsGrid();
+        }
+
+        function setGoogleNewsScope(scope) {
+            googleNewsScope = scope;
+            const cityBtn = document.getElementById('gnewsScopeCityBtn');
+            const allBtn = document.getElementById('gnewsScopeAllBtn');
+            if (scope === 'city') {
+                cityBtn.className = "px-3 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-bold cursor-pointer";
+                allBtn.className = "px-3 py-1.5 rounded-lg bg-slate-100 text-slate-700 border border-slate-300 text-xs font-bold cursor-pointer";
+            } else {
+                allBtn.className = "px-3 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-bold cursor-pointer";
+                cityBtn.className = "px-3 py-1.5 rounded-lg bg-slate-100 text-slate-700 border border-slate-300 text-xs font-bold cursor-pointer";
+            }
+            renderGoogleNewsGrid();
+        }
+
+        function openAddNewsModal(defaultChannel = 'city_news') {
             const user = window.getCurrentUser ? window.getCurrentUser() : null;
             if (!user) {
-                alert("Будь ласка, увійдіть у свій акаунт, щоб додавати новини громади!");
+                alert("Увійдіть у свій акаунт, щоб публікувати матеріали.");
                 return;
             }
-
+            const cityName = getActiveCityData().name;
             document.getElementById('editNewsDocId').value = '';
+            document.getElementById('editNewsCollection').value = defaultChannel;
             document.getElementById('editLegacyIndex').value = '-1';
-            document.getElementById('addModalTitle').textContent = '📰 Додати новину з медіа та 3D панорамою';
-            document.getElementById('inputNewsTitle').value = '';
-            document.getElementById('inputNewsPhotos').value = '';
-            document.getElementById('inputNewsYoutube').value = '';
-            document.getElementById('inputNewsPanorama').value = '';
-            document.getElementById('newsRichEditor').innerHTML = '';
-            document.getElementById('inputAdText').value = '';
-            document.getElementById('inputAdLink').value = '';
+            document.getElementById('addModalTitle').textContent = defaultChannel === 'google_news'
+                ? 'Публікація у Google Новини'
+                : `Публікація новини — ${cityName}`;
 
+            document.getElementById('inputNewsChannel').value = defaultChannel;
+            document.getElementById('inputNewsCityBinding').value = 'current';
+            document.getElementById('inputNewsCityBinding').options[0].textContent = cityName;
+
+            ['inputNewsTitle', 'inputNewsPhotos', 'inputNewsYoutube', 'inputNewsPanorama', 'inputAdText', 'inputAdLink'].forEach(id => {
+                document.getElementById(id).value = '';
+            });
+            document.getElementById('newsRichEditor').innerHTML = '';
             const modal = document.getElementById('addNewsModal');
             modal.classList.remove('hidden');
             modal.classList.add('flex');
@@ -1402,90 +1819,115 @@
         async function saveCityNews(e) {
             e.preventDefault();
             const user = window.getCurrentUser ? window.getCurrentUser() : null;
-            if (!user) {
-                alert("Для публікації новини потрібно увійти в систему.");
-                return;
-            }
+            if (!user) return;
 
             const editDocId = document.getElementById('editNewsDocId').value.trim();
-            const editLegacyIdx = parseInt(document.getElementById('editLegacyIndex').value);
+            const prevCollection = document.getElementById('editNewsCollection').value || 'city_news';
+            const editLegacyIdx = parseInt(document.getElementById('editLegacyIndex').value, 10);
+            const targetChannel = document.getElementById('inputNewsChannel').value;
+            const cityBinding = document.getElementById('inputNewsCityBinding').value;
             const title = document.getElementById('inputNewsTitle').value.trim();
+            const rubric = document.getElementById('inputNewsRubric').value;
             const photosRaw = document.getElementById('inputNewsPhotos').value;
             const photos = photosRaw ? photosRaw.split(',').map(s => s.trim()).filter(Boolean) : [];
             const youtube = document.getElementById('inputNewsYoutube').value.trim();
             const panorama = document.getElementById('inputNewsPanorama').value.trim();
-            
-            const editorEl = document.getElementById('newsRichEditor');
-            const richHtml = sanitizeHtml(editorEl.innerHTML).trim();
+            const richHtml = sanitizeHtml(document.getElementById('newsRichEditor').innerHTML).trim();
             const plainText = stripHtmlTags(richHtml).trim();
 
             if (!plainText) {
-                alert("Будь ласка, введіть текст новини!");
+                alert("Введіть текст матеріалу.");
                 return;
             }
 
             const adText = document.getElementById('inputAdText').value.trim();
             const adLink = document.getElementById('inputAdLink').value.trim();
             const storageKey = `${currentRegionKey}_${currentCityKey}`;
+            const currentCityTitle = getActiveCityData().name;
+            const now = new Date();
+            const formattedDateTime = now.toLocaleString('uk-UA', {
+                day: 'numeric',
+                month: 'long',
+                year: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+
+            const boundCityKey = cityBinding === 'all' ? 'all_cities' : storageKey;
+            const boundCityName = cityBinding === 'all' ? 'Усі міста' : currentCityTitle;
 
             try {
-                if (editLegacyIdx >= 0 && user.email === ADMIN_EMAIL) {
+                if (editLegacyIdx >= 0 && user.email.toLowerCase() === ADMIN_EMAIL) {
                     const data = getActiveCityData();
                     data.news[editLegacyIdx] = {
                         ...data.news[editLegacyIdx],
-                        title, photos, youtube, panorama,
+                        title, rubric, photos, youtube, panorama,
                         text: plainText,
                         htmlContent: richHtml,
                         adText, adLink
                     };
                     await saveActiveCityDataToFirebase();
                 } else if (editDocId) {
-                    await db.collection('city_news').doc(editDocId).update({
-                        title,
-                        photos,
-                        youtube,
-                        panorama,
-                        text: plainText,
-                        htmlContent: richHtml,
-                        adText,
-                        adLink,
-                        updatedAtMs: Date.now()
-                    });
-                } else {
-                    await db.collection('city_news').add({
-                        cityKey: storageKey,
+                    const updatedPayload = {
+                        channel: targetChannel,
+                        cityKey: boundCityKey,
+                        cityName: boundCityName,
                         regionKey: currentRegionKey,
-                        cityName: getActiveCityData().name,
-                        title,
-                        photos,
-                        youtube,
-                        panorama,
+                        title, rubric, photos, youtube, panorama,
                         text: plainText,
                         htmlContent: richHtml,
-                        adText,
-                        adLink,
+                        adText, adLink,
+                        updatedAtMs: Date.now()
+                    };
+                    if (prevCollection !== targetChannel) {
+                        await db.collection(targetChannel).add({
+                            ...updatedPayload,
+                            userEmail: user.email,
+                            author: user.email,
+                            date: formattedDateTime,
+                            createdAtMs: Date.now()
+                        });
+                        await db.collection(prevCollection).doc(editDocId).delete();
+                    } else {
+                        await db.collection(targetChannel).doc(editDocId).update(updatedPayload);
+                    }
+                } else {
+                    await db.collection(targetChannel).add({
+                        channel: targetChannel,
+                        cityKey: boundCityKey,
+                        cityName: boundCityName,
+                        regionKey: currentRegionKey,
+                        title, rubric, photos, youtube, panorama,
+                        text: plainText,
+                        htmlContent: richHtml,
+                        adText, adLink,
                         userEmail: user.email,
                         author: user.email,
-                        date: new Date().toLocaleDateString('uk-UA', {day: 'numeric', month: 'long', year: 'numeric'}),
+                        date: formattedDateTime,
                         createdAtMs: Date.now()
                     });
                 }
-
                 closeAddNewsModal();
-                alert('Новину успішно опубліковано!');
             } catch (err) {
-                console.error("Помилка збереження новини:", err);
-                alert("Помилка збереження новини: " + err.message);
+                alert("Помилка збереження матеріалу: " + err.message);
             }
         }
 
-        function getCombinedNewsList() {
+        function getCityOnlyNewsList() {
+            const storageKey = `${currentRegionKey}_${currentCityKey}`;
             const legacyNews = (getActiveCityData().news || []).map((item, idx) => ({
                 ...item,
                 isLegacy: true,
-                legacyIdx: idx
+                legacyIdx: idx,
+                collectionName: 'city_portals'
             }));
-            return [...communityNewsList, ...legacyNews];
+            const currentCityDocs = communityNewsList.filter(item => item.cityKey === storageKey);
+            return [...currentCityDocs, ...legacyNews];
+        }
+
+        function getCityBoundGoogleNewsList() {
+            const storageKey = `${currentRegionKey}_${currentCityKey}`;
+            return googleNewsList.filter(item => item.cityKey === storageKey);
         }
 
         function filterNews() {
@@ -1493,87 +1935,110 @@
             renderNewsGrid();
         }
 
+        function buildArticleCardElement(item, showCityBadge = false) {
+            const coverPhoto = (item.photos && item.photos.length > 0)
+                ? item.photos[0]
+                : 'https://images.unsplash.com/photo-1585829365295-ab7cd400c167?w=1200';
+            const previewText = stripHtmlTags(item.htmlContent || item.text || '');
+            const authorEmail = item.userEmail || item.author || '';
+            const rubricLabel = item.rubric || 'Громада та суспільство';
+            const cityLabel = item.cityName && item.cityName !== 'Усі міста' ? item.cityName : 'Загальне';
+
+            const card = document.createElement('article');
+            card.className = 'dossier-card overflow-hidden flex flex-col justify-between cursor-pointer';
+            card.onclick = () => openNewsDetail(item);
+            card.innerHTML = `
+                <div>
+                    <div class="w-full h-44 overflow-hidden bg-slate-100 relative">
+                        <img src="${coverPhoto}" alt="${item.title}" class="w-full h-full object-cover">
+                        ${showCityBadge ? `<span class="absolute top-2 left-2 px-2 py-0.5 bg-slate-900/85 text-white rounded text-[10px] font-semibold">${cityLabel}</span>` : ''}
+                    </div>
+                    <div class="p-4 space-y-2">
+                        <div class="flex items-center justify-between gap-2 text-[11px] text-slate-500 font-medium">
+                            <span class="px-2 py-0.5 rounded bg-slate-100 text-slate-800 font-bold text-[10px]">${rubricLabel}</span>
+                            <span>${item.date || ''}</span>
+                        </div>
+                        <h3 class="font-editorial text-xl font-bold text-slate-900 line-clamp-2 leading-snug">${item.title}</h3>
+                        <p class="text-xs text-slate-600 line-clamp-2">${previewText}</p>
+                    </div>
+                </div>
+                <div class="px-4 py-3 border-t border-slate-100 flex items-center justify-between text-[11px]">
+                    <span class="text-slate-500 truncate">${authorEmail ? authorEmail.split('@')[0] : 'Редакція'}</span>
+                    <span class="font-bold text-slate-900">Читати матеріал ➔</span>
+                </div>
+            `;
+            return card;
+        }
+
         function renderNewsGrid() {
             const grid = document.getElementById('cityNewsGrid');
             const paginationContainer = document.getElementById('newsPagination');
             if (!grid) return;
 
-            const allNews = getCombinedNewsList();
-            const searchInput = document.getElementById('newsSearchInput');
-            const query = searchInput ? searchInput.value.toLowerCase().trim() : '';
+            const cityNews = getCityOnlyNewsList();
+            const query = (document.getElementById('newsSearchInput')?.value || '').trim().toLowerCase();
+            const cityName = getActiveCityData().name;
 
-            let filteredNews = allNews.filter(item => {
+            const filteredNews = cityNews.filter(item => {
+                const rubricMatch = selectedNewsRubric === 'all' || (item.rubric || 'Громада та суспільство') === selectedNewsRubric;
                 const textContent = stripHtmlTags(item.htmlContent || item.text || '').toLowerCase();
-                return !query || (item.title || '').toLowerCase().includes(query) || textContent.includes(query);
+                const queryMatch = !query || (item.title || '').toLowerCase().includes(query) || textContent.includes(query);
+                return rubricMatch && queryMatch;
             });
 
             grid.innerHTML = '';
             if (paginationContainer) paginationContainer.innerHTML = '';
 
-            if (filteredNews.length === 0) {
-                grid.innerHTML = `<div class="col-span-full text-center py-10 text-slate-500 text-xs italic">За вашим запитом новин не знайдено.</div>`;
+            if (!filteredNews.length) {
+                grid.innerHTML = `<div class="col-span-full text-center py-8 text-slate-500 text-xs">Для міста ${cityName} локальних новин за обраними параметрами поки немає.</div>`;
                 return;
             }
 
             const totalPages = Math.ceil(filteredNews.length / ITEMS_PER_PAGE);
-            if (currentNewsPage > totalPages) currentNewsPage = totalPages;
-            if (currentNewsPage < 1) currentNewsPage = 1;
+            currentNewsPage = Math.min(Math.max(1, currentNewsPage), totalPages);
+            const pageItems = filteredNews.slice((currentNewsPage - 1) * ITEMS_PER_PAGE, currentNewsPage * ITEMS_PER_PAGE);
 
-            const startIdx = (currentNewsPage - 1) * ITEMS_PER_PAGE;
-            const pageItems = filteredNews.slice(startIdx, startIdx + ITEMS_PER_PAGE);
-
-            pageItems.forEach((item, pagePos) => {
-                const combinedIndex = startIdx + pagePos;
-                const coverPhoto = item.photos && item.photos.length > 0 ? item.photos[0] : 'https://images.unsplash.com/photo-1585829365295-ab7cd400c167?w=500';
-                const previewText = stripHtmlTags(item.htmlContent || item.text || '');
-                const authorEmail = item.userEmail || item.author || '';
-                
-                let card = document.createElement('div');
-                card.className = 'news-card overflow-hidden flex flex-col justify-between cursor-pointer';
-                card.onclick = () => openNewsDetail(filteredNews[combinedIndex]);
-                card.innerHTML = `
-                    <div>
-                        <div class="w-full h-44 overflow-hidden bg-slate-950 relative">
-                            <img src="${coverPhoto}" alt="Фото новини" class="w-full h-full object-cover">
-                            ${item.photos && item.photos.length > 1 ? `<span class="absolute bottom-2 right-2 px-2 py-0.5 bg-slate-950/80 rounded-lg text-[10px] text-amber-300 font-bold">📷 ${item.photos.length} фото</span>` : ''}
-                            ${item.youtube ? `<span class="absolute bottom-2 left-2 px-2 py-0.5 bg-rose-600/90 rounded-lg text-[10px] text-white font-bold">▶ YouTube</span>` : ''}
-                            ${item.panorama ? `<span class="absolute bottom-2 right-16 px-2 py-0.5 bg-indigo-600/90 rounded-lg text-[10px] text-white font-bold">🌐 3D Панорама</span>` : ''}
-                        </div>
-                        <div class="p-4 space-y-2">
-                            <div class="flex justify-between items-center text-[10px] text-amber-400 font-semibold">
-                                <span>${item.date || ''}</span>
-                                <span class="text-slate-400">${authorEmail ? 'Автор: ' + authorEmail.split('@')[0] : ''}</span>
-                            </div>
-                            <h4 class="font-serif-sacred text-lg font-bold text-amber-200 line-clamp-2">${item.title}</h4>
-                            <p class="text-xs text-slate-300 line-clamp-2">${previewText}</p>
-                        </div>
-                    </div>
-                    <div class="p-4 pt-0 flex items-center justify-between text-[11px] text-amber-400 font-bold">
-                        <span>Читати повністю ➔</span>
-                        ${item.adText ? '<span class="text-[10px] px-2 py-0.5 bg-amber-500/20 rounded-md border border-amber-500/30 text-amber-300">⭐ Партнер</span>' : ''}
-                    </div>
-                `;
-                grid.appendChild(card);
+            pageItems.forEach(item => {
+                grid.appendChild(buildArticleCardElement(item, false));
             });
-
-            if (totalPages > 1 && paginationContainer) {
-                let pagHtml = `<button onclick="changeNewsPage(${currentNewsPage - 1})" ${currentNewsPage === 1 ? 'disabled class="px-3 py-1.5 bg-slate-900 text-slate-600 rounded-lg text-xs cursor-not-allowed"' : 'class="px-3 py-1.5 bg-slate-900 hover:bg-slate-800 text-amber-300 border border-amber-500/30 rounded-lg text-xs font-bold cursor-pointer"'}>Попередня</button>`;
-                for (let i = 1; i <= totalPages; i++) {
-                    pagHtml += `<button onclick="changeNewsPage(${i})" class="px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${i === currentNewsPage ? 'bg-amber-500 text-slate-950 font-extrabold shadow' : 'bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-700'}">${i}</button>`;
-                }
-                pagHtml += `<button onclick="changeNewsPage(${currentNewsPage + 1})" ${currentNewsPage === totalPages ? 'disabled class="px-3 py-1.5 bg-slate-900 text-slate-600 rounded-lg text-xs cursor-not-allowed"' : 'class="px-3 py-1.5 bg-slate-900 hover:bg-slate-800 text-amber-300 border border-amber-500/30 rounded-lg text-xs font-bold cursor-pointer"'}>Наступна</button>`;
-                paginationContainer.innerHTML = pagHtml;
-            }
         }
 
-        function changeNewsPage(page) {
-            currentNewsPage = page;
-            renderNewsGrid();
-            window.scrollTo({ top: document.getElementById('cityNewsGrid').offsetTop - 120, behavior: 'smooth' });
+        function renderGoogleNewsGrid() {
+            const grid = document.getElementById('googleNewsGrid');
+            if (!grid) return;
+
+            const storageKey = `${currentRegionKey}_${currentCityKey}`;
+            const cityName = getActiveCityData().name;
+            const list = googleNewsScope === 'all'
+                ? googleNewsList
+                : googleNewsList.filter(item => item.cityKey === storageKey);
+
+            grid.innerHTML = '';
+            if (!list.length) {
+                grid.innerHTML = googleNewsScope === 'all'
+                    ? `<div class="col-span-full text-center py-8 text-slate-500 text-xs">Матеріалів у розділі Google Новини поки немає.</div>`
+                    : `<div class="col-span-full text-center py-8 text-slate-500 text-xs">Матеріалів Google Новин для міста ${cityName} поки немає.</div>`;
+                return;
+            }
+
+            list.slice(0, 6).forEach(item => {
+                grid.appendChild(buildArticleCardElement(item, true));
+            });
         }
 
         let activeNewsItem = null;
         let activePhotoIdx = 0;
+
+        function getShareableNewsUrl(item) {
+            const baseUrl = `${window.location.origin}${window.location.pathname}?region=${currentRegionKey}&city=${currentCityKey}`;
+            return item && item.docId ? `${baseUrl}&news=${encodeURIComponent(item.docId)}` : baseUrl;
+        }
+
+        function copyActiveNewsLink() {
+            if (!activeNewsItem) return;
+            const url = getShareableNewsUrl(activeNewsItem);
+            navigator.clipboard?.writeText(url).then(() => alert("Посилання скопійовано."));
+        }
 
         function openNewsDetail(item) {
             if (!item) return;
@@ -1581,30 +2046,44 @@
             activePhotoIdx = 0;
 
             const authorEmail = item.userEmail || item.author || '';
+            const plainDesc = stripHtmlTags(item.htmlContent || item.text || '').slice(0, 160);
+            const coverImg = (item.photos && item.photos.length) ? item.photos[0] : getActiveCityData().photo;
+
             document.getElementById('detailNewsTitle').textContent = item.title;
-            document.getElementById('detailNewsDate').textContent = item.date || '';
-            document.getElementById('detailNewsAuthor').textContent = authorEmail ? `• Автор: ${authorEmail.split('@')[0]}` : '';
+            document.getElementById('detailNewsRubric').textContent = item.rubric || 'Новина';
+            const cityTagEl = document.getElementById('detailNewsCityTag');
+            if (cityTagEl) {
+                cityTagEl.textContent = item.cityName ? `Місто: ${item.cityName}` : `Місто: ${getActiveCityData().name}`;
+            }
+            document.getElementById('detailNewsDateTime').textContent = item.date || '';
+            document.getElementById('detailNewsAuthor').textContent = authorEmail ? `• ${authorEmail.split('@')[0]}` : '';
+
+            updateSeoAndJsonLd(
+                `${item.title} | Neoservice.ks.ua`,
+                plainDesc,
+                coverImg,
+                item.date,
+                authorEmail.split('@')[0] || 'Neoservice.ks.ua'
+            );
+
+            if (item.docId) {
+                const shareUrl = getShareableNewsUrl(item);
+                window.history.replaceState({ path: shareUrl }, '', shareUrl);
+            }
 
             const textEl = document.getElementById('detailNewsText');
             if (item.htmlContent) {
                 textEl.innerHTML = sanitizeHtml(item.htmlContent);
-                textEl.classList.remove('whitespace-pre-wrap');
             } else {
                 textEl.textContent = item.text || '';
-                textEl.classList.add('whitespace-pre-wrap');
             }
 
             const user = window.getCurrentUser ? window.getCurrentUser() : null;
             const ownerBlock = document.getElementById('ownerActionsBlock');
-            const canEdit = user && (user.email === ADMIN_EMAIL || (authorEmail && user.email === authorEmail));
+            const canEdit = !!(user && ((user.email && user.email.toLowerCase() === ADMIN_EMAIL) || (authorEmail && user.email === authorEmail)));
             if (ownerBlock) {
-                if (canEdit) {
-                    ownerBlock.classList.remove('hidden');
-                    ownerBlock.classList.add('flex');
-                } else {
-                    ownerBlock.classList.remove('flex');
-                    ownerBlock.classList.add('hidden');
-                }
+                ownerBlock.classList.toggle('hidden', !canEdit);
+                ownerBlock.classList.toggle('flex', canEdit);
             }
 
             const galleryContainer = document.getElementById('detailGalleryContainer');
@@ -1616,50 +2095,36 @@
             if (item.photos && item.photos.length > 0) {
                 galleryContainer.classList.remove('hidden');
                 mainPhoto.src = item.photos[0];
-                if (item.photos.length > 1) {
-                    prevBtn.classList.remove('hidden');
-                    nextBtn.classList.remove('hidden');
-                    counter.classList.remove('hidden');
-                    counter.textContent = `1 / ${item.photos.length}`;
-                } else {
-                    prevBtn.classList.add('hidden');
-                    nextBtn.classList.add('hidden');
-                    counter.classList.add('hidden');
-                }
+                const multi = item.photos.length > 1;
+                prevBtn.classList.toggle('hidden', !multi);
+                nextBtn.classList.toggle('hidden', !multi);
+                counter.classList.toggle('hidden', !multi);
+                if (multi) counter.textContent = `1 / ${item.photos.length}`;
             } else {
                 galleryContainer.classList.add('hidden');
             }
 
-            // --- ОБРОБКА YOUTUBE ---
             const youtubeContainer = document.getElementById('detailYoutubeContainer');
-            const ytSource = item.youtube || item.video; // сумісність зі старим полем video
+            const ytSource = item.youtube || item.video;
             if (ytSource) {
                 youtubeContainer.classList.remove('hidden');
                 let embedUrl = ytSource.trim();
-                if (embedUrl.includes('watch?v=')) {
-                    embedUrl = embedUrl.replace('watch?v=', 'embed/');
-                } else if (embedUrl.includes('youtu.be/')) {
-                    embedUrl = embedUrl.replace('youtu.be/', 'www.youtube.com/embed/');
-                }
-                youtubeContainer.innerHTML = `<iframe src="${embedUrl}" class="w-full h-full" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>`;
+                if (embedUrl.includes('watch?v=')) embedUrl = embedUrl.replace('watch?v=', 'embed/');
+                else if (embedUrl.includes('youtu.be/')) embedUrl = embedUrl.replace('youtu.be/', 'www.youtube.com/embed/');
+                youtubeContainer.innerHTML = `<iframe src="${embedUrl}" class="w-full h-full" frameborder="0" allowfullscreen></iframe>`;
             } else {
                 youtubeContainer.classList.add('hidden');
                 youtubeContainer.innerHTML = '';
             }
 
-            // --- ОБРОБКА 3D ПАНОРАМИ / ІФРЕЙМУ ---
             const panoramaContainer = document.getElementById('detailPanoramaContainer');
             if (item.panorama) {
                 panoramaContainer.classList.remove('hidden');
-                let rawPano = item.panorama.trim();
+                const rawPano = item.panorama.trim();
                 if (rawPano.toLowerCase().startsWith('<iframe')) {
                     panoramaContainer.innerHTML = rawPano;
                     const innerIframe = panoramaContainer.querySelector('iframe');
-                    if (innerIframe) {
-                        innerIframe.className = "w-full h-full";
-                        innerIframe.setAttribute("width", "100%");
-                        innerIframe.setAttribute("height", "100%");
-                    }
+                    if (innerIframe) innerIframe.className = "w-full h-full";
                 } else {
                     panoramaContainer.innerHTML = `<iframe src="${rawPano}" class="w-full h-full" frameborder="0" allowfullscreen></iframe>`;
                 }
@@ -1691,14 +2156,14 @@
         }
 
         function nextGalleryPhoto() {
-            if (!activeNewsItem || !activeNewsItem.photos) return;
+            if (!activeNewsItem || !activeNewsItem.photos?.length) return;
             activePhotoIdx = (activePhotoIdx + 1) % activeNewsItem.photos.length;
             document.getElementById('detailNewsPhoto').src = activeNewsItem.photos[activePhotoIdx];
             document.getElementById('galleryCounter').textContent = `${activePhotoIdx + 1} / ${activeNewsItem.photos.length}`;
         }
 
         function prevGalleryPhoto() {
-            if (!activeNewsItem || !activeNewsItem.photos) return;
+            if (!activeNewsItem || !activeNewsItem.photos?.length) return;
             activePhotoIdx = (activePhotoIdx - 1 + activeNewsItem.photos.length) % activeNewsItem.photos.length;
             document.getElementById('detailNewsPhoto').src = activeNewsItem.photos[activePhotoIdx];
             document.getElementById('galleryCounter').textContent = `${activePhotoIdx + 1} / ${activeNewsItem.photos.length}`;
@@ -1708,32 +2173,28 @@
             const user = window.getCurrentUser ? window.getCurrentUser() : null;
             if (!user || !activeNewsItem) return;
             const authorEmail = activeNewsItem.userEmail || activeNewsItem.author || '';
-            if (user.email !== ADMIN_EMAIL && user.email !== authorEmail) return;
+            if (user.email.toLowerCase() !== ADMIN_EMAIL && user.email !== authorEmail) return;
 
             const itemToEdit = activeNewsItem;
+            const colName = itemToEdit.collectionName || itemToEdit.channel || 'city_news';
+            const cityName = getActiveCityData().name;
             closeNewsDetailModal();
 
-            if (itemToEdit.isLegacy) {
-                document.getElementById('editNewsDocId').value = '';
-                document.getElementById('editLegacyIndex').value = itemToEdit.legacyIdx;
-            } else {
-                document.getElementById('editNewsDocId').value = itemToEdit.docId;
-                document.getElementById('editLegacyIndex').value = '-1';
-            }
+            document.getElementById('editNewsDocId').value = itemToEdit.isLegacy ? '' : (itemToEdit.docId || '');
+            document.getElementById('editNewsCollection').value = colName;
+            document.getElementById('editLegacyIndex').value = itemToEdit.isLegacy ? itemToEdit.legacyIdx : -1;
+            document.getElementById('addModalTitle').textContent = 'Редагувати матеріал';
+            document.getElementById('inputNewsChannel').value = colName === 'google_news' ? 'google_news' : 'city_news';
+            const bindSelect = document.getElementById('inputNewsCityBinding');
+            bindSelect.options[0].textContent = cityName;
+            bindSelect.value = itemToEdit.cityKey === 'all_cities' ? 'all' : 'current';
 
-            document.getElementById('addModalTitle').textContent = '✏️ Редагувати новину громади';
             document.getElementById('inputNewsTitle').value = itemToEdit.title || '';
+            document.getElementById('inputNewsRubric').value = itemToEdit.rubric || 'Громада та суспільство';
             document.getElementById('inputNewsPhotos').value = itemToEdit.photos ? itemToEdit.photos.join(', ') : '';
             document.getElementById('inputNewsYoutube').value = itemToEdit.youtube || itemToEdit.video || '';
             document.getElementById('inputNewsPanorama').value = itemToEdit.panorama || '';
-            
-            const editorEl = document.getElementById('newsRichEditor');
-            if (itemToEdit.htmlContent) {
-                editorEl.innerHTML = sanitizeHtml(itemToEdit.htmlContent);
-            } else {
-                editorEl.textContent = itemToEdit.text || '';
-            }
-
+            document.getElementById('newsRichEditor').innerHTML = itemToEdit.htmlContent ? sanitizeHtml(itemToEdit.htmlContent) : (itemToEdit.text || '');
             document.getElementById('inputAdText').value = itemToEdit.adText || '';
             document.getElementById('inputAdLink').value = itemToEdit.adLink || '';
 
@@ -1746,22 +2207,21 @@
             const user = window.getCurrentUser ? window.getCurrentUser() : null;
             if (!user || !activeNewsItem) return;
             const authorEmail = activeNewsItem.userEmail || activeNewsItem.author || '';
-            if (user.email !== ADMIN_EMAIL && user.email !== authorEmail) return;
+            if (user.email.toLowerCase() !== ADMIN_EMAIL && user.email !== authorEmail) return;
 
-            if (confirm("Видалити цю новину?")) {
-                try {
-                    if (activeNewsItem.isLegacy) {
-                        const data = getActiveCityData();
-                        data.news.splice(activeNewsItem.legacyIdx, 1);
-                        await saveActiveCityDataToFirebase();
-                    } else if (activeNewsItem.docId) {
-                        await db.collection('city_news').doc(activeNewsItem.docId).delete();
-                    }
-                    closeNewsDetailModal();
-                    alert("Новину видалено!");
-                } catch (err) {
-                    alert("Помилка при видаленні: " + err.message);
+            if (!confirm("Видалити цей матеріал?")) return;
+            try {
+                if (activeNewsItem.isLegacy) {
+                    const data = getActiveCityData();
+                    data.news.splice(activeNewsItem.legacyIdx, 1);
+                    await saveActiveCityDataToFirebase();
+                } else if (activeNewsItem.docId) {
+                    const colName = activeNewsItem.collectionName || activeNewsItem.channel || 'city_news';
+                    await db.collection(colName).doc(activeNewsItem.docId).delete();
                 }
+                closeNewsDetailModal();
+            } catch (err) {
+                alert("Помилка видалення: " + err.message);
             }
         }
     </script>

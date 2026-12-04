@@ -195,6 +195,7 @@
                         Перевірка...
                     </span>
                     <a href="index.html" class="px-2.5 py-1.5 rounded-lg hover:bg-slate-200/70 text-slate-700 transition-colors">Головна</a>
+                    <a href="gnews.html" class="px-2.5 py-1.5 rounded-lg hover:bg-slate-200/70 text-slate-700 transition-colors">Стрічка GNews</a>
                     <a href="service.html" class="px-2.5 py-1.5 rounded-lg hover:bg-slate-200/70 text-slate-700 transition-colors">Сервіс</a>
                     <a href="baza.html" class="px-2.5 py-1.5 rounded-lg hover:bg-slate-200/70 text-slate-700 transition-colors hidden sm:inline-block">База знань</a>
                 </div>
@@ -369,9 +370,9 @@
         <section id="sectionGoogleNewsBlock" class="dossier-panel p-5 sm:p-6 space-y-5">
             <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-slate-200 pb-4">
                 <div>
-                    <div class="flex items-center gap-2">
+                    <div class="flex items-center flex-wrap gap-2">
                         <span class="px-2 py-0.5 rounded bg-slate-600 text-white text-[10px] font-bold uppercase tracking-wider shadow-2xs">Google Новини</span>
-                        <span class="text-[11px] text-slate-500 font-medium">Окрема сторінка статті: <code class="text-slate-700">news.html</code></span>
+                        <span class="text-[11px] text-slate-500 font-medium">Сторінка статті: <code class="text-slate-700">news.html</code> • Загальна стрічка: <a href="gnews.html" class="text-slate-700 underline font-semibold">gnews.html</a></span>
                     </div>
                     <h2 class="font-editorial text-2xl sm:text-3xl font-bold text-slate-800 mt-1">
                         Google Новини
@@ -385,6 +386,9 @@
                     <button id="gnewsScopeAllBtn" onclick="setGoogleNewsScope('all')" class="px-3 py-1.5 rounded-lg bg-white text-slate-700 border border-slate-300 shadow-2xs text-xs font-bold cursor-pointer">
                         Усі Google Новини
                     </button>
+                    <a href="gnews.html" class="btn-slate-secondary px-3 py-1.5 rounded-lg text-xs flex items-center gap-1">
+                        <i class="fa-solid fa-layer-group"></i> Усі в gnews.html
+                    </a>
                     <button id="addGoogleNewsBtn" onclick="openAddNewsModal('google_news')" style="display: none;" class="btn-slate-primary px-3.5 py-1.5 rounded-lg text-xs flex items-center gap-1.5 cursor-pointer">
                         <i class="fa-solid fa-plus"></i> Додати у Google Новини
                     </button>
@@ -549,7 +553,6 @@
             </div>
 
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-                <!-- Ліва колонка: Фотогалерея та контакти -->
                 <div class="lg:col-span-6 space-y-3">
                     <div class="relative w-full h-60 sm:h-64 rounded-xl overflow-hidden border border-slate-300 bg-slate-200 shadow-xs">
                         <img id="detailBusinessPhoto" src="" alt="Фото підприємства" class="w-full h-full object-cover">
@@ -558,7 +561,6 @@
                         <div id="busPhotoCounter" class="hidden absolute bottom-2.5 right-2.5 px-2.5 py-0.5 bg-slate-800/80 text-white rounded-md text-[11px] font-bold"></div>
                     </div>
 
-                    <!-- Мініатюри галереї -->
                     <div id="detailBusinessThumbs" class="flex items-center gap-2 overflow-x-auto pb-1"></div>
 
                     <div class="p-4 bg-white rounded-xl border border-slate-300 shadow-2xs space-y-2 text-xs text-slate-700">
@@ -570,14 +572,12 @@
                     </div>
                 </div>
 
-                <!-- Права колонка: Опис послуг -->
                 <div class="lg:col-span-6 p-4 bg-white rounded-xl border border-slate-300 shadow-2xs">
                     <h4 class="text-xs font-extrabold text-slate-700 uppercase tracking-wider mb-2">Опис послуг та діяльності</h4>
                     <p id="detailBusinessDesc" class="text-xs sm:text-sm text-slate-700 leading-relaxed whitespace-pre-wrap"></p>
                 </div>
             </div>
 
-            <!-- Вбудована карта Google Maps та 3D панорама -->
             <div id="detailBusinessMediaGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4 hidden">
                 <div id="detailBusinessMapEmbedBox" class="hidden p-3 bg-white rounded-xl border border-slate-300 shadow-2xs space-y-2">
                     <div class="text-xs font-extrabold uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
@@ -594,7 +594,6 @@
                 </div>
             </div>
 
-            <!-- Відгуки -->
             <div class="border-t border-slate-200 pt-5 space-y-4">
                 <h3 class="text-sm font-extrabold text-slate-800">Відгуки клієнтів</h3>
 
@@ -758,6 +757,17 @@
                 <div class="p-3 bg-white rounded-lg border border-slate-300 shadow-2xs grid grid-cols-1 sm:grid-cols-2 gap-2">
                     <input type="text" id="inputAdText" placeholder="Партнерський підпис (опціонально)" class="w-full px-3 py-1.5 text-xs bg-slate-50 border border-slate-300 rounded-lg text-slate-800 shadow-inner">
                     <input type="url" id="inputAdLink" placeholder="Посилання партнера (https://...)" class="w-full px-3 py-1.5 text-xs bg-slate-50 border border-slate-300 rounded-lg text-slate-800 shadow-inner">
+                </div>
+
+                <div class="flex items-center justify-between gap-2 flex-wrap pt-1">
+                    <label class="flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer">
+                        <input type="checkbox" id="inputAutoStoryScenes" checked class="rounded text-slate-600 w-4 h-4 cursor-pointer">
+                        <span>Сформувати сцени сюжету для розкадровки в <code class="text-slate-800">news.html</code></span>
+                    </label>
+                    <label class="flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer">
+                        <input type="checkbox" id="inputOpenAfterCreate" class="rounded text-slate-600 w-4 h-4 cursor-pointer">
+                        <span>Відкрити в <code class="text-slate-800">news.html</code> після збереження</span>
+                    </label>
                 </div>
 
                 <div class="flex justify-end gap-2 pt-2">
@@ -938,10 +948,18 @@
 
         function canEditArticle(item) {
             const user = window.getCurrentUser ? window.getCurrentUser() : null;
-            if (!user) return false;
+            if (!user || !user.email) return false;
             if (user.email.toLowerCase() === ADMIN_EMAIL) return true;
             const authorEmail = item.userEmail || item.author || '';
             return !!(authorEmail && user.email.toLowerCase() === authorEmail.toLowerCase());
+        }
+
+        function escapeAttr(str) {
+            return String(str || '')
+                .replace(/&/g, '&amp;')
+                .replace(/"/g, '&quot;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;');
         }
 
         function switchPortalSection(section) {
@@ -984,7 +1002,7 @@
 
             let matchedRegionKey = null;
             for (let rKey in UKRAINE_REGIONS) {
-                if (rKey === rParam || UKRAINE_REGIONS[rKey].name.toLowerCase().includes(rParam) || rParam.includes(rKey)) {
+                if (rKey === rParam || UKRAINE_REGIONS[rKey].name.toLowerCase().includes(rParam) || (rParam && rParam.includes(rKey))) {
                     matchedRegionKey = rKey;
                     break;
                 }
@@ -1360,7 +1378,7 @@
         }
 
         // =========================================================
-        // ДЕПУТАТСЬКА ДІЯЛЬНІСТЬ (ДОДАВАННЯ + РЕДАГУВАННЯ + ВИДАЛЕННЯ)
+        // ДЕПУТАТСЬКА ДІЯЛЬНІСТЬ
         // =========================================================
         function openAddCouncilModal() {
             const user = window.getCurrentUser ? window.getCurrentUser() : null;
@@ -1753,7 +1771,7 @@
                 card.innerHTML = `
                     <div>
                         <div class="w-full h-40 overflow-hidden bg-slate-200 border-b border-slate-200 relative">
-                            <img src="${cover}" alt="${item.name}" class="w-full h-full object-cover">
+                            <img src="${cover}" alt="${escapeAttr(item.name)}" class="w-full h-full object-cover">
                             ${item.isSponsor ? '<span class="absolute top-2 right-2 px-2 py-0.5 bg-slate-600 text-white text-[10px] font-bold rounded shadow-2xs">Партнер</span>' : ''}
                             ${photoCount > 1 ? `<span class="absolute bottom-2 left-2 px-2 py-0.5 bg-slate-800/80 text-white text-[10px] font-bold rounded shadow-2xs"><i class="fa-solid fa-images mr-1"></i>${photoCount} фото</span>` : ''}
                         </div>
@@ -1854,7 +1872,6 @@
                 mapLink.style.display = 'none';
             }
 
-            // Вбудований фрейм Google Maps
             const mapEmbedBox = document.getElementById('detailBusinessMapEmbedBox');
             const mapEmbedFrame = document.getElementById('detailBusinessMapEmbedFrame');
             const safeMapEmbed = extractSafeEmbedUrl(item.mapEmbed);
@@ -1866,7 +1883,6 @@
                 mapEmbedFrame.innerHTML = '';
             }
 
-            // 3D панорама
             const panoBox = document.getElementById('detailBusinessPanoramaBox');
             const panoFrame = document.getElementById('detailBusinessPanoramaFrame');
             const safePano = extractSafeEmbedUrl(item.panorama);
@@ -1962,7 +1978,7 @@
         }
 
         // =========================================================
-        // НОВИНИ МІСТА ТА GOOGLE НОВИНИ (ДОДАВАННЯ + РЕДАГУВАННЯ)
+        // НОВИНИ МІСТА ТА GOOGLE НОВИНИ
         // =========================================================
         function formatEditor(editorId, command) {
             const editor = document.getElementById(editorId);
@@ -2007,6 +2023,29 @@
                 }
             });
             return temp.innerHTML;
+        }
+
+        function buildStoryScenesFromContent(title, plainText, photos) {
+            const list = Array.isArray(photos) && photos.length
+                ? photos
+                : ['https://images.unsplash.com/photo-1585829365295-ab7cd400c167?w=1200'];
+            const sentences = (plainText || '').split(/(?<=[.!?…])\s+/).map(s => s.trim()).filter(Boolean);
+            if (!sentences.length) {
+                return [{ title: title || 'Кадр 1', narration: title || '', photo: list[0], duration: 6 }];
+            }
+            const chunks = [];
+            for (let i = 0; i < sentences.length; i += 2) {
+                chunks.push(sentences.slice(i, i + 2).join(' '));
+            }
+            return chunks.slice(0, 6).map((chunk, idx) => {
+                const words = chunk.split(/\s+/).filter(Boolean).length;
+                return {
+                    title: idx === 0 ? (title || `Сцена ${idx + 1}`) : `Сцена ${idx + 1}`,
+                    narration: chunk,
+                    photo: list[idx % list.length],
+                    duration: Math.max(5, Math.min(18, Math.round(words / 2.3)))
+                };
+            });
         }
 
         function getArticlePageUrl(item) {
@@ -2070,6 +2109,9 @@
                 document.getElementById(id).value = '';
             });
             document.getElementById('newsRichEditor').innerHTML = '';
+            document.getElementById('inputAutoStoryScenes').checked = true;
+            document.getElementById('inputOpenAfterCreate').checked = normalizedChannel === 'google_news';
+
             const modal = document.getElementById('addNewsModal');
             modal.classList.remove('hidden');
             modal.classList.add('flex');
@@ -2121,6 +2163,8 @@
                 : (item.text || '').replace(/\n/g, '<br>');
             document.getElementById('inputAdText').value = item.adText || '';
             document.getElementById('inputAdLink').value = item.adLink || '';
+            document.getElementById('inputAutoStoryScenes').checked = false;
+            document.getElementById('inputOpenAfterCreate').checked = false;
 
             const modal = document.getElementById('addNewsModal');
             modal.classList.remove('hidden');
@@ -2151,6 +2195,8 @@
             const panorama = document.getElementById('inputNewsPanorama').value.trim();
             const richHtml = sanitizeHtml(document.getElementById('newsRichEditor').innerHTML).trim();
             const plainText = stripHtmlTags(richHtml).trim();
+            const autoScenes = document.getElementById('inputAutoStoryScenes')?.checked;
+            const openAfterCreate = document.getElementById('inputOpenAfterCreate')?.checked;
 
             if (!plainText) {
                 alert("Введіть текст матеріалу.");
@@ -2196,6 +2242,9 @@
                         adText, adLink,
                         updatedAtMs: Date.now()
                     };
+                    if (autoScenes) {
+                        updatedPayload.storyScenes = buildStoryScenesFromContent(title, plainText, photos);
+                    }
                     if (prevCollection !== targetChannel) {
                         await db.collection(targetChannel).add({
                             ...updatedPayload,
@@ -2209,7 +2258,7 @@
                         await db.collection(targetChannel).doc(editDocId).update(updatedPayload);
                     }
                 } else {
-                    await db.collection(targetChannel).add({
+                    const newPayload = {
                         channel: targetChannel,
                         cityKey: boundCityKey,
                         cityName: boundCityName,
@@ -2222,7 +2271,16 @@
                         author: user.email,
                         date: formattedDateTime,
                         createdAtMs: Date.now()
-                    });
+                    };
+                    if (autoScenes) {
+                        newPayload.storyScenes = buildStoryScenesFromContent(title, plainText, photos);
+                    }
+                    const createdRef = await db.collection(targetChannel).add(newPayload);
+                    closeAddNewsModal();
+                    if (openAfterCreate && createdRef?.id) {
+                        window.location.href = `news.html?id=${encodeURIComponent(createdRef.id)}&channel=${encodeURIComponent(targetChannel)}&region=${encodeURIComponent(currentRegionKey)}&city=${encodeURIComponent(currentCityKey)}`;
+                        return;
+                    }
                 }
                 closeAddNewsModal();
             } catch (err) {
@@ -2271,7 +2329,7 @@
             card.innerHTML = `
                 <div>
                     <a href="${articleHref}" class="block w-full h-44 overflow-hidden bg-slate-200 border-b border-slate-200 relative">
-                        <img src="${coverPhoto}" alt="${item.title}" class="w-full h-full object-cover">
+                        <img src="${coverPhoto}" alt="${escapeAttr(item.title)}" class="w-full h-full object-cover">
                         ${showCityBadge ? `<span class="absolute top-2 left-2 px-2 py-0.5 bg-slate-700/90 text-white rounded text-[10px] font-semibold shadow-2xs">${cityLabel}</span>` : ''}
                     </a>
                     <div class="p-4 space-y-2">
@@ -2359,4 +2417,3 @@
     </script>
 </body>
 </html>
-

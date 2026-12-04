@@ -6,12 +6,12 @@
     <meta name="robots" content="index, follow, max-image-preview:large">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Новини та публікації громад | Neoservice.ks.ua</title>
-    <meta name="description" content="Актуальні новини міст та громад: події, інфраструктура, авто, бізнес та сервіси. Пошук і зручні фільтри за містами та рубриками.">
+    <title>Публікації та огляди | Neoservice.ks.ua</title>
+    <meta name="description" content="Актуальні публікації, репортажі та огляди: пошук, фільтри за містами та рубриками, створення і редагування матеріалів.">
 
     <!-- OpenGraph -->
-    <meta property="og:title" content="Новини та публікації громад | Neoservice.ks.ua">
-    <meta property="og:description" content="Актуальні новини міст, репортажі, фотогалереї та відеоогляди про життя громад.">
+    <meta property="og:title" content="Публікації та огляди | Neoservice.ks.ua">
+    <meta property="og:description" content="Матеріали, репортажі, фотоогляди та актуальні публікації.">
     <meta property="og:type" content="website">
     <meta property="og:image" content="https://images.unsplash.com/photo-1585829365295-ab7cd400c167?w=1200">
 
@@ -125,7 +125,7 @@
                         </div>
                         <div>
                             <div class="font-extrabold text-sm tracking-tight text-slate-800 uppercase">NEOSERVICE<span class="text-slate-500">.KS.UA</span></div>
-                            <div class="text-[10px] text-slate-500 font-medium">Новини та події громади</div>
+                            <div class="text-[10px] text-slate-500 font-medium">Каталог матеріалів</div>
                         </div>
                     </a>
 
@@ -160,14 +160,14 @@
             <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-slate-200 pb-4">
                 <div class="space-y-1.5">
                     <div class="flex items-center gap-2">
-                        <span class="px-2.5 py-0.5 rounded bg-slate-600 text-white text-[10px] font-bold uppercase tracking-wider shadow-2xs">Стрічка новин</span>
-                        <span class="text-[11px] text-slate-500 font-medium">Актуальні події, огляди та життя громад</span>
+                        <span class="px-2.5 py-0.5 rounded bg-slate-600 text-white text-[10px] font-bold uppercase tracking-wider shadow-2xs">Каталог публікацій</span>
+                        <span class="text-[11px] text-slate-500 font-medium">Актуальні матеріали та огляди</span>
                     </div>
                     <h1 class="font-editorial text-3xl sm:text-4xl font-bold text-slate-800 tracking-tight">
-                        Новини та публікації громад
+                        Публікації та огляди
                     </h1>
                     <p class="text-xs sm:text-sm text-slate-600 max-w-3xl">
-                        Актуальні новини міст, репортажі, фотогалереї та відеоогляди про життя громад, сервіси та інфраструктуру.
+                        Матеріали, репортажі, фотоогляди та актуальні публікації за обраним напрямом.
                     </p>
                 </div>
 
@@ -204,8 +204,8 @@
 
                 <div class="md:col-span-2">
                     <select id="gnewsSourceFilter" onchange="currentPage = 1; renderFeed();" class="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-lg text-slate-800 font-semibold shadow-2xs focus:outline-none cursor-pointer">
-                        <option value="all_streams">Усі публікації</option>
                         <option value="google_news">Головні новини</option>
+                        <option value="all_streams">Усі публікації</option>
                         <option value="city_news">Новини міст</option>
                     </select>
                 </div>
@@ -239,7 +239,7 @@
                     <div>
                         <label class="block text-xs font-bold text-slate-700 mb-1">Потік *</label>
                         <select id="modalChannel" class="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-lg text-slate-800 font-semibold shadow-2xs">
-                            <option value="google_news">Головні новини (Google Новини)</option>
+                            <option value="google_news">Головні новини</option>
                             <option value="city_news">Новини міста</option>
                         </select>
                     </div>
@@ -303,7 +303,7 @@
                 <div id="gnewsSeoOptimizerBox" class="p-3.5 bg-white rounded-xl border border-slate-300 shadow-2xs space-y-3">
                     <div class="flex items-center justify-between gap-2 flex-wrap">
                         <span class="text-xs font-extrabold uppercase tracking-wider text-slate-700">
-                            Параметри публікації для Google Новин (UA)
+                            Параметри публікації (UA)
                         </span>
                         <button type="button" onclick="runGNewsReadinessCheck()" class="btn-slate-secondary px-2.5 py-1 rounded text-[11px] cursor-pointer">
                             Перевірити готовність
@@ -599,7 +599,7 @@
             const pagination = document.getElementById('gnewsPagination');
             if (!grid) return;
 
-            const sourceFilter = document.getElementById('gnewsSourceFilter')?.value || 'all_streams';
+            const sourceFilter = document.getElementById('gnewsSourceFilter')?.value || 'google_news';
             const cityFilter = document.getElementById('gnewsCityFilter')?.value || 'all';
             const rubricFilter = document.getElementById('gnewsRubricFilter')?.value || 'all';
             const query = (document.getElementById('gnewsSearchInput')?.value || '').trim().toLowerCase();
@@ -649,7 +649,7 @@
                         <a href="${url}" class="block w-full h-44 overflow-hidden bg-slate-200 border-b border-slate-200 relative">
                             <img src="${cover}" alt="${(item.photoAlt || item.title || '').replace(/"/g, '&quot;')}" class="w-full h-full object-cover">
                             <span class="absolute top-2 left-2 px-2 py-0.5 rounded text-[10px] font-bold shadow-2xs ${isGNews ? 'bg-slate-700 text-white' : 'bg-white/90 text-slate-700 border border-slate-300'}">
-                                ${isGNews ? 'Головне' : 'Новини міста'}
+                                ${isGNews ? 'Головні новини' : 'Новини міста'}
                             </span>
                             ${item.cityName ? `<span class="absolute top-2 right-2 px-2 py-0.5 rounded bg-white/90 border border-slate-300 text-slate-700 text-[10px] font-semibold shadow-2xs">${item.cityName}</span>` : ''}
                         </a>

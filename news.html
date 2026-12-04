@@ -6,18 +6,18 @@
     <meta name="robots" content="index, follow, max-image-preview:large">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title id="pageTitle">Матеріал та Google Новини | Neoservice.ks.ua</title>
-    <meta id="metaDescription" name="description" content="Публікація міського порталу та Google Новин: повний текст, фотогалерея, відео, 3D-панорама та сценарій сюжету.">
+    <link id="canonicalLink" rel="canonical" href="https://neoservice.ks.ua/news.html">
+    <title id="pageTitle">Публікація — Міський портал | Neoservice.ks.ua</title>
+    <meta id="metaDescription" name="description" content="Детальна публікація порталу Neoservice.ks.ua: повний текст матеріалу, фотогалерея, розкадровка сцен та навігація по громаді.">
 
     <!-- OpenGraph / Discover Meta -->
-    <meta id="ogTitle" property="og:title" content="Матеріал та Google Новини | Neoservice.ks.ua">
-    <meta id="ogDescription" property="og:description" content="Публікація міського порталу та Google Новин.">
+    <meta id="ogTitle" property="og:title" content="Публікація — Міський портал | Neoservice.ks.ua">
+    <meta id="ogDescription" property="og:description" content="Детальна публікація порталу Neoservice.ks.ua.">
     <meta id="ogType" property="og:type" content="article">
     <meta id="ogImage" property="og:image" content="https://images.unsplash.com/photo-1585829365295-ab7cd400c167?w=1200">
-    <link id="canonicalLink" rel="canonical" href="">
 
-    <!-- JSON-LD NewsArticle -->
-    <script id="jsonLdArticle" type="application/ld+json">{}</script>
+    <!-- JSON-LD Structured Data -->
+    <script id="jsonLdNews" type="application/ld+json">{}</script>
 
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -50,6 +50,13 @@
             box-shadow: 0 4px 14px -4px rgba(71, 85, 105, 0.14);
         }
 
+        .dossier-card {
+            background: #f8fafc;
+            border: 1px solid #cbd5e1;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px -2px rgba(71, 85, 105, 0.1);
+        }
+
         .btn-slate-primary {
             background: #64748b;
             color: #ffffff;
@@ -75,26 +82,19 @@
             border-color: #94a3b8;
         }
 
-        #newsRichEditor:empty:before {
-            content: attr(data-placeholder);
-            color: #94a3b8;
-            pointer-events: none;
-        }
-
         .rich-news-content {
-            font-size: 0.95rem;
-            line-height: 1.72;
+            font-size: 0.975rem;
+            line-height: 1.75;
             color: #1e293b;
         }
         .rich-news-content p {
             margin: 0.65rem 0;
         }
         .rich-news-content h3 {
-            font-family: 'Newsreader', Georgia, serif;
-            font-size: 1.35rem;
+            font-size: 1.25rem;
             font-weight: 700;
             color: #0f172a;
-            margin: 1rem 0 0.45rem;
+            margin: 1rem 0 0.4rem;
         }
         .rich-news-content ul {
             list-style-type: disc;
@@ -120,6 +120,12 @@
             text-decoration: underline;
         }
 
+        #editNewsRichEditor:empty:before {
+            content: attr(data-placeholder);
+            color: #94a3b8;
+            pointer-events: none;
+        }
+
         .editor-tool-btn {
             padding: 5px 8px;
             border-radius: 6px;
@@ -142,234 +148,222 @@
 
     <!-- ВЕРХНЯ НАВІГАЦІЯ -->
     <header class="bg-slate-50 border-b border-slate-300 shadow-[0_4px_14px_-4px_rgba(71,85,105,0.14)] sticky top-0 z-40">
-        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="flex flex-wrap items-center justify-between min-h-14 py-2 gap-3">
-                <div class="flex items-center gap-3">
-                    <a href="index.html" class="flex items-center gap-2.5">
+                <div class="flex items-center gap-3 sm:gap-4">
+                    <a href="index.html" class="flex items-center gap-2.5 group">
                         <div class="w-8 h-8 rounded-lg bg-slate-600 text-white flex items-center justify-center font-extrabold text-sm shadow-xs">
                             NS
                         </div>
                         <div>
                             <div class="font-extrabold text-sm tracking-tight text-slate-800 uppercase">NEOSERVICE<span class="text-slate-500">.KS.UA</span></div>
-                            <div class="text-[10px] text-slate-500 font-medium">Google Новини та публікації</div>
+                            <div class="text-[10px] text-slate-500 font-medium">Сторінка публікації</div>
                         </div>
                     </a>
 
-                    <a id="backToCityBtn" href="city.html" class="btn-slate-secondary px-3 py-1.5 rounded-lg text-xs flex items-center gap-1.5">
-                        <i class="fa-solid fa-arrow-left text-[11px]"></i>
-                        <span id="backToCityText">До міста</span>
+                    <a id="backToCityNavBtn" href="city.html" class="px-3 py-1.5 bg-slate-200/80 hover:bg-slate-300/80 border border-slate-300 shadow-2xs rounded-lg text-slate-800 text-xs font-bold transition-colors flex items-center gap-1.5">
+                        <i class="fa-solid fa-city text-slate-600"></i>
+                        <span id="backToCityNavText">Портал міста</span>
                     </a>
                 </div>
 
                 <div class="flex items-center gap-2 sm:gap-3 text-xs font-semibold text-slate-700">
-                    <button id="topNewArticleBtn" onclick="openCreateNewsModal()" style="display: none;" class="btn-slate-primary px-3 py-1.5 rounded-lg text-xs flex items-center gap-1.5 cursor-pointer">
-                        <i class="fa-solid fa-plus"></i> Новий матеріал
-                    </button>
                     <span id="authStatusBadge" class="text-[11px] px-2.5 py-1 rounded-md bg-slate-200/80 border border-slate-300 text-slate-600 font-semibold">
                         Перевірка...
                     </span>
+                    <button id="headerAuthActionBtn" type="button" onclick="handleHeaderAuthAction()" class="px-2.5 py-1 rounded-md bg-slate-200/80 hover:bg-slate-300/80 border border-slate-300 text-slate-800 text-[11px] font-bold cursor-pointer">
+                        Увійти
+                    </button>
+                    <a href="gnews.html" class="px-2.5 py-1.5 rounded-lg hover:bg-slate-200/70 text-slate-700 transition-colors">Усі публікації</a>
                     <a href="index.html" class="px-2.5 py-1.5 rounded-lg hover:bg-slate-200/70 text-slate-700 transition-colors">Головна</a>
                     <a href="service.html" class="px-2.5 py-1.5 rounded-lg hover:bg-slate-200/70 text-slate-700 transition-colors hidden sm:inline-block">Сервіс</a>
                 </div>
             </div>
 
             <!-- Хлібні крихти -->
-            <div class="py-2 border-t border-slate-200 text-xs flex items-center justify-between gap-2 flex-wrap">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 py-2 border-t border-slate-200 text-xs">
                 <nav aria-label="Breadcrumb" class="flex items-center flex-wrap gap-1.5 text-slate-500 font-medium">
                     <a href="index.html" class="hover:text-slate-800">Портал</a>
                     <span>/</span>
-                    <a id="crumbCityLink" href="city.html" class="hover:text-slate-800 font-semibold text-slate-700">Місто</a>
+                    <a href="gnews.html" class="hover:text-slate-800">Публікації</a>
                     <span>/</span>
-                    <span id="crumbChannel" class="px-2 py-0.5 rounded bg-slate-200/80 border border-slate-300 text-slate-700 font-bold text-[11px]">Google Новини</span>
+                    <a id="breadcrumbCityLink" href="city.html" class="hover:text-slate-800 font-semibold text-slate-700">Місто</a>
+                    <span>/</span>
+                    <span id="breadcrumbArticleTitle" class="text-slate-600 truncate max-w-[220px] sm:max-w-md">Матеріал</span>
                 </nav>
 
-                <button onclick="copyArticleShareLink()" class="px-2.5 py-1 rounded-lg bg-white hover:bg-slate-100 border border-slate-300 text-[11px] font-bold text-slate-700 flex items-center gap-1.5 cursor-pointer shadow-2xs">
-                    <i class="fa-solid fa-link"></i> <span id="copyLinkLabel">Скопіювати посилання</span>
-                </button>
+                <div class="flex items-center gap-2">
+                    <a id="returnToFeedBtn" href="gnews.html" class="btn-slate-secondary px-3 py-1 rounded-lg text-[11px] flex items-center gap-1.5">
+                        <i class="fa-solid fa-arrow-left"></i> До стрічки публікацій
+                    </a>
+                </div>
             </div>
         </div>
     </header>
 
     <!-- ОСНОВНИЙ КОНТЕЙНЕР -->
-    <main class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex-grow w-full space-y-6">
+    <main class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex-grow w-full space-y-6">
 
-        <!-- СТАН ЗАВАНТАЖЕННЯ / ПОМИЛКИ -->
-        <div id="articleStatusBox" class="dossier-panel p-6 text-center text-xs text-slate-600">
-            <i class="fa-solid fa-spinner fa-spin mr-1.5"></i> Завантаження публікації...
+        <!-- СТАН ЗАВАНТАЖЕННЯ АБО ПОМИЛКИ -->
+        <div id="articleStatusBox" class="dossier-panel p-8 text-center space-y-3">
+            <div class="text-sm font-bold text-slate-700">Завантаження матеріалу...</div>
+            <p class="text-xs text-slate-500">Отримуємо дані публікації з бази порталу.</p>
         </div>
 
-        <!-- ГОЛОВНА КАРТКА СТАТТІ -->
-        <article id="articleContainer" class="dossier-panel p-5 sm:p-8 space-y-6 hidden">
+        <!-- ПОВНИЙ МАТЕРІАЛ -->
+        <article id="articleContentPanel" class="dossier-panel p-5 sm:p-8 space-y-6 hidden">
             <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-4">
-                <div class="flex items-center flex-wrap gap-2">
-                    <span id="articleChannelBadge" class="px-2.5 py-0.5 rounded bg-slate-600 text-white text-[10px] font-bold uppercase tracking-wider shadow-2xs">Google Новини</span>
-                    <span id="articleRubricBadge" class="px-2.5 py-0.5 rounded bg-slate-200/80 border border-slate-300 text-slate-700 text-[11px] font-bold">Рубрика</span>
-                    <span id="articleCityBadge" class="px-2.5 py-0.5 rounded bg-white border border-slate-300 text-slate-600 text-[11px] font-semibold">Місто</span>
+                <div class="flex flex-wrap items-center gap-2">
+                    <span id="articleChannelBadge" class="px-2.5 py-0.5 rounded bg-slate-600 text-white text-[10px] font-bold uppercase tracking-wider shadow-2xs">Публікація</span>
+                    <span id="articleCityBadge" class="px-2.5 py-0.5 rounded bg-slate-200/80 border border-slate-300 text-slate-700 text-[11px] font-bold">Місто</span>
+                    <span id="articleRubricBadge" class="px-2.5 py-0.5 rounded bg-slate-200/80 border border-slate-300 text-slate-700 text-[11px] font-semibold">Рубрика</span>
                 </div>
 
-                <div class="flex items-center gap-2">
-                    <button id="editArticleBtn" onclick="openEditCurrentArticle()" style="display: none;" class="btn-slate-primary px-3.5 py-1.5 rounded-lg text-xs flex items-center gap-1.5 cursor-pointer">
+                <div id="articleOwnerActions" class="hidden items-center gap-2">
+                    <button type="button" onclick="openEditArticleModal()" class="btn-slate-secondary px-3 py-1.5 rounded-lg text-xs flex items-center gap-1.5 cursor-pointer">
                         <i class="fa-solid fa-pen-to-square"></i> Редагувати
                     </button>
-                    <button id="deleteArticleBtn" onclick="deleteCurrentArticle()" style="display: none;" class="px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 border border-rose-300 text-rose-700 text-xs font-bold flex items-center gap-1 cursor-pointer">
+                    <button type="button" onclick="deleteCurrentArticle()" class="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer">
                         <i class="fa-solid fa-trash"></i> Видалити
                     </button>
                 </div>
             </div>
 
-            <header class="space-y-3">
-                <h1 id="articleTitle" class="font-editorial text-3xl sm:text-4xl lg:text-[2.65rem] font-bold text-slate-900 leading-tight"></h1>
-                <div class="flex flex-wrap items-center gap-x-5 gap-y-1 text-xs text-slate-500 font-medium">
-                    <span><i class="fa-regular fa-user mr-1.5"></i><strong id="articleAuthor" class="text-slate-700"></strong></span>
-                    <span><i class="fa-regular fa-clock mr-1.5"></i><span id="articleDate"></span></span>
-                    <span id="articleUpdatedWrap" class="hidden text-[11px] text-slate-400">• оновлено</span>
+            <div class="space-y-3">
+                <h1 id="articleTitle" class="font-editorial text-2xl sm:text-4xl font-bold text-slate-900 leading-tight"></h1>
+                <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 font-medium">
+                    <div class="flex items-center gap-3">
+                        <span><i class="fa-regular fa-user mr-1"></i><strong id="articleAuthor">Редакція</strong></span>
+                        <span>•</span>
+                        <span><i class="fa-regular fa-clock mr-1"></i><span id="articleDate"></span></span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button type="button" onclick="copyArticleLink()" class="btn-slate-secondary px-3 py-1 rounded-lg text-[11px] flex items-center gap-1 cursor-pointer">
+                            <i class="fa-solid fa-link"></i> Копіювати посилання
+                        </button>
+                    </div>
                 </div>
-            </header>
+            </div>
 
-            <!-- ГАЛЕРЕЯ ФОТОГРАФІЙ -->
-            <div id="articleGallerySection" class="space-y-2.5">
+            <!-- Галерея фото -->
+            <div id="articleGalleryBox" class="space-y-2.5">
                 <div class="relative w-full h-64 sm:h-96 rounded-xl overflow-hidden border border-slate-300 bg-slate-200 shadow-xs">
-                    <img id="articleMainPhoto" src="" alt="" class="w-full h-full object-cover">
-                    <button id="prevPhotoBtn" onclick="prevArticlePhoto()" class="hidden absolute left-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-white/90 hover:bg-white border border-slate-300 text-slate-800 font-bold text-xs shadow-sm cursor-pointer">◄</button>
-                    <button id="nextPhotoBtn" onclick="nextArticlePhoto()" class="hidden absolute right-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-white/90 hover:bg-white border border-slate-300 text-slate-800 font-bold text-xs shadow-sm cursor-pointer">►</button>
-                    <div id="articlePhotoCounter" class="hidden absolute bottom-3 right-3 px-2.5 py-1 rounded-md bg-slate-800/80 text-white text-[11px] font-bold"></div>
+                    <img id="articleMainPhoto" src="" alt="Фото матеріалу" class="w-full h-full object-cover">
+                    <button id="prevPhotoBtn" type="button" onclick="prevArticlePhoto()" class="hidden absolute left-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-white/90 border border-slate-300 text-slate-800 font-bold text-xs cursor-pointer shadow-xs">◄</button>
+                    <button id="nextPhotoBtn" type="button" onclick="nextArticlePhoto()" class="hidden absolute right-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-white/90 border border-slate-300 text-slate-800 font-bold text-xs cursor-pointer shadow-xs">►</button>
+                    <div id="photoCounterBadge" class="hidden absolute bottom-3 right-3 px-2.5 py-1 bg-slate-800/80 text-white rounded-md text-[11px] font-bold"></div>
                 </div>
-                <div id="articleThumbsRow" class="flex items-center gap-2 overflow-x-auto pb-1"></div>
+                <div id="articleThumbsBox" class="flex items-center gap-2 overflow-x-auto pb-1"></div>
             </div>
 
-            <!-- ТЕКСТ ПУБЛІКАЦІЇ -->
-            <div id="articleBodyContent" class="rich-news-content"></div>
+            <!-- Текст статті -->
+            <div id="articleBody" class="rich-news-content bg-white p-5 sm:p-6 rounded-xl border border-slate-300 shadow-2xs"></div>
 
-            <!-- ПАРТНЕРСЬКИЙ БЛОК У СТАТТІ -->
-            <div id="articlePartnerBox" class="hidden p-4 bg-white rounded-xl border border-slate-300 shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <div class="flex items-center gap-2.5 text-xs text-slate-700">
-                    <span class="px-2 py-0.5 rounded bg-slate-200/80 border border-slate-300 text-[10px] font-extrabold uppercase text-slate-700">Партнер</span>
-                    <span id="articlePartnerText" class="font-semibold"></span>
-                </div>
-                <a id="articlePartnerLink" href="#" target="_blank" rel="noopener noreferrer" class="btn-slate-secondary px-3.5 py-1.5 rounded-lg text-xs whitespace-nowrap text-center">
-                    Перейти ➔
-                </a>
-            </div>
-
-            <!-- ДОДАТКОВІ МЕДІА: YOUTUBE ТА 3D ПАНОРАМА -->
+            <!-- Додаткові медіа: YouTube та 3D-панорама -->
             <div id="articleExtraMediaGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4 hidden">
                 <div id="articleYoutubeBox" class="hidden p-3 bg-white rounded-xl border border-slate-300 shadow-2xs space-y-2">
                     <div class="text-xs font-extrabold uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
                         <i class="fa-brands fa-youtube text-rose-600"></i> Відеоматеріал
                     </div>
-                    <div id="articleYoutubeFrame" class="w-full h-56 rounded-lg overflow-hidden border border-slate-200 bg-slate-100"></div>
+                    <div id="articleYoutubeFrame" class="w-full aspect-video rounded-lg overflow-hidden border border-slate-200 bg-slate-100"></div>
                 </div>
 
                 <div id="articlePanoramaBox" class="hidden p-3 bg-white rounded-xl border border-slate-300 shadow-2xs space-y-2">
                     <div class="text-xs font-extrabold uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
-                        <i class="fa-solid fa-vr-cardboard text-slate-500"></i> 3D Панорама / Інтерактив
+                        <i class="fa-solid fa-vr-cardboard text-slate-600"></i> 3D Панорама / Тур
                     </div>
                     <div id="articlePanoramaFrame" class="w-full h-56 rounded-lg overflow-hidden border border-slate-200 bg-slate-100"></div>
                 </div>
             </div>
+
+            <!-- Партнерський блок -->
+            <div id="articlePartnerBox" class="hidden p-4 bg-slate-100 rounded-xl border border-slate-300 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div class="text-xs text-slate-700">
+                    <span class="px-2 py-0.5 rounded bg-slate-200 border border-slate-300 text-[10px] font-extrabold uppercase mr-2">Партнер</span>
+                    <span id="articleAdText" class="font-semibold"></span>
+                </div>
+                <a id="articleAdLink" href="#" target="_blank" rel="noopener noreferrer" class="btn-slate-secondary px-4 py-1.5 rounded-lg text-xs whitespace-nowrap text-center">
+                    Перейти до партнера ➔
+                </a>
+            </div>
         </article>
 
-        <!-- ========================================================= -->
-        <!-- СТУДІЯ СЮЖЕТУ ТА СЦЕНАРІЮ (У СТИЛІ GOOGLE VIDS)          -->
-        <!-- ========================================================= -->
-        <section id="vidsStorySection" class="dossier-panel p-5 sm:p-7 space-y-5 hidden">
-            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 border-b border-slate-200 pb-4">
+        <!-- РОЗКАДРОВКА СЦЕН ТА ЕКСПОРТ СЦЕНАРІЮ / СУБТИТРІВ (.SRT) -->
+        <section id="storyScenesSection" class="dossier-panel p-5 sm:p-6 space-y-4 hidden">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-200 pb-3">
                 <div>
-                    <div class="flex items-center flex-wrap gap-2">
-                        <span class="px-2.5 py-0.5 rounded bg-slate-600 text-white text-[10px] font-bold uppercase tracking-wider shadow-2xs">Vids Storyboard</span>
-                        <span class="text-[11px] text-slate-500 font-medium">Розкадровка сцен, суфлер диктора та експорт для відеозбірки</span>
-                    </div>
-                    <h2 class="font-editorial text-2xl sm:text-3xl font-bold text-slate-800 mt-1">
-                        Сценарій та відео-розкадровка сюжету
-                    </h2>
+                    <div class="text-[10px] font-extrabold uppercase tracking-wider text-slate-500">Монтаж та озвучка</div>
+                    <h2 class="font-editorial text-2xl font-bold text-slate-800">Сцени сюжету та сценарій</h2>
                 </div>
-
                 <div class="flex items-center flex-wrap gap-2">
-                    <button onclick="toggleStoryAutoPlay()" id="storyPlayBtn" class="btn-slate-primary px-3.5 py-1.5 rounded-lg text-xs flex items-center gap-1.5 cursor-pointer">
-                        <i class="fa-solid fa-play"></i> <span id="storyPlayLabel">Перегляд сцен</span>
+                    <button type="button" onclick="copyStoryScript()" class="btn-slate-secondary px-3 py-1.5 rounded-lg text-xs flex items-center gap-1.5 cursor-pointer">
+                        <i class="fa-regular fa-copy"></i> Копіювати сценарій
                     </button>
-                    <button onclick="copyStoryScript()" class="btn-slate-secondary px-3 py-1.5 rounded-lg text-xs flex items-center gap-1.5 cursor-pointer">
-                        <i class="fa-regular fa-copy"></i> <span id="copyScriptLabel">Копіювати сценарій</span>
-                    </button>
-                    <button onclick="downloadStorySrt()" class="btn-slate-secondary px-3 py-1.5 rounded-lg text-xs flex items-center gap-1.5 cursor-pointer">
-                        <i class="fa-solid fa-file-lines"></i> Субтитри .SRT
-                    </button>
-                    <button id="generateScenesFromArticleBtn" onclick="generateScenesForCurrentArticle()" style="display: none;" class="btn-slate-secondary px-3 py-1.5 rounded-lg text-xs flex items-center gap-1.5 cursor-pointer">
-                        <i class="fa-solid fa-wand-magic-sparkles"></i> Авто-сцени
+                    <button type="button" onclick="downloadStorySrt()" class="btn-slate-primary px-3.5 py-1.5 rounded-lg text-xs flex items-center gap-1.5 cursor-pointer">
+                        <i class="fa-solid fa-closed-captioning"></i> Завантажити .SRT
                     </button>
                 </div>
             </div>
 
-            <!-- ПЛЕЄР СЦЕН ТА СУФЛЕР -->
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
-                <div class="lg:col-span-6 bg-white border border-slate-300 rounded-xl p-3.5 shadow-2xs flex flex-col justify-between space-y-3">
-                    <div class="relative w-full h-56 rounded-lg overflow-hidden border border-slate-200 bg-slate-200">
-                        <img id="storySceneImage" src="" alt="Кадр сцени" class="w-full h-full object-cover">
-                        <div class="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded bg-slate-800/80 text-white text-[11px] font-bold">
-                            Кадр <span id="storySceneIndexLabel">1 / 1</span>
-                        </div>
-                        <div class="absolute top-2.5 right-2.5 px-2.5 py-0.5 rounded bg-white/90 border border-slate-300 text-slate-800 text-[11px] font-bold">
-                            <span id="storySceneDurationLabel">6 сек</span>
-                        </div>
-                    </div>
+            <div id="storyScenesGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+        </section>
 
-                    <div class="flex items-center justify-between gap-2">
-                        <button onclick="prevStoryScene()" class="btn-slate-secondary px-3 py-1.5 rounded-lg text-xs cursor-pointer">
-                            ◄ Попередня сцена
-                        </button>
-                        <button onclick="nextStoryScene()" class="btn-slate-secondary px-3 py-1.5 rounded-lg text-xs cursor-pointer">
-                            Наступна сцена ►
-                        </button>
-                    </div>
-                </div>
-
-                <div class="lg:col-span-6 bg-white border border-slate-300 rounded-xl p-4 shadow-2xs flex flex-col justify-between space-y-3">
-                    <div class="space-y-2">
-                        <div class="text-[10px] font-extrabold uppercase tracking-wider text-slate-500">Заголовок сцени та суфлер диктора</div>
-                        <h3 id="storySceneHeading" class="font-editorial text-xl font-bold text-slate-800"></h3>
-                        <p id="storySceneNarration" class="text-xs sm:text-sm text-slate-700 leading-relaxed bg-slate-50 p-3.5 rounded-lg border border-slate-200 whitespace-pre-wrap"></p>
-                    </div>
-
-                    <div class="text-[11px] text-slate-500 border-t border-slate-200 pt-2.5 flex items-center justify-between">
-                        <span>Підходить для збірки в Google Vids або VN</span>
-                        <span id="storyTotalDurationLabel" class="font-bold text-slate-700"></span>
-                    </div>
-                </div>
-            </div>
-
-            <!-- СПИСОК ВСІХ СЦЕН -->
-            <div id="storyScenesList" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+        <!-- ЗВОРОТНА НАВІГАЦІЯ -->
+        <section class="dossier-panel p-4 sm:p-5 flex flex-col sm:flex-row items-center justify-between gap-3">
+            <a id="bottomBackCityBtn" href="city.html" class="btn-slate-secondary px-4 py-2 rounded-lg text-xs w-full sm:w-auto text-center flex items-center justify-center gap-2">
+                <i class="fa-solid fa-city"></i> <span id="bottomBackCityLabel">Повернутися до порталу міста</span>
+            </a>
+            <a href="gnews.html" class="btn-slate-primary px-4 py-2 rounded-lg text-xs w-full sm:w-auto text-center flex items-center justify-center gap-2">
+                <i class="fa-solid fa-layer-group"></i> Усі публікації стрічки
+            </a>
         </section>
 
     </main>
 
-    <!-- МОДАЛЬНЕ ВІКНО СТВОРЕННЯ / РЕДАГУВАННЯ ПУБЛІКАЦІЇ + СЦЕН -->
-    <div id="editNewsModal" class="fixed inset-0 bg-slate-600/50 backdrop-blur-xs hidden items-center justify-center p-4 z-50">
-        <div class="bg-slate-50 border border-slate-300 rounded-2xl p-6 max-w-3xl w-full shadow-[0_20px_45px_-12px_rgba(71,85,105,0.3)] space-y-4 max-h-[92vh] overflow-y-auto">
+    <!-- МОДАЛЬНЕ ВІКНО ШВИДКОГО ВХОДУ -->
+    <div id="quickLoginModal" class="fixed inset-0 bg-slate-600/50 backdrop-blur-xs hidden items-center justify-center p-4 z-50">
+        <div class="bg-slate-50 border border-slate-300 rounded-2xl p-6 max-w-md w-full shadow-[0_20px_45px_-12px_rgba(71,85,105,0.3)] space-y-4">
             <div class="flex items-center justify-between border-b border-slate-200 pb-3">
-                <h3 id="editModalTitle" class="text-base font-bold text-slate-800">Редагування публікації</h3>
-                <button onclick="closeEditNewsModal()" class="text-slate-400 hover:text-slate-800 font-bold cursor-pointer">✕</button>
+                <h3 class="text-base font-bold text-slate-800">Вхід у редакторський акаунт</h3>
+                <button type="button" onclick="closeQuickLoginModal()" class="text-slate-400 hover:text-slate-800 font-bold cursor-pointer">✕</button>
+            </div>
+            <form onsubmit="submitQuickLogin(event)" class="space-y-3">
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Email *</label>
+                    <input type="email" id="loginEmailInput" required class="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-lg text-slate-800 shadow-inner">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Пароль *</label>
+                    <input type="password" id="loginPasswordInput" required class="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-lg text-slate-800 shadow-inner">
+                </div>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeQuickLoginModal()" class="btn-slate-secondary px-4 py-2 text-xs rounded-lg cursor-pointer">Скасувати</button>
+                    <button type="submit" class="btn-slate-primary px-5 py-2 text-xs rounded-lg cursor-pointer">Увійти</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- МОДАЛЬНЕ ВІКНО РЕДАГУВАННЯ ПУБЛІКАЦІЇ -->
+    <div id="editArticleModal" class="fixed inset-0 bg-slate-600/50 backdrop-blur-xs hidden items-center justify-center p-4 z-50">
+        <div class="bg-slate-50 border border-slate-300 rounded-2xl p-6 max-w-2xl w-full shadow-[0_20px_45px_-12px_rgba(71,85,105,0.3)] space-y-4 max-h-[92vh] overflow-y-auto">
+            <div class="flex items-center justify-between border-b border-slate-200 pb-3">
+                <h3 class="text-base font-bold text-slate-800">Редагування публікації</h3>
+                <button type="button" onclick="closeEditArticleModal()" class="text-slate-400 hover:text-slate-800 font-bold cursor-pointer">✕</button>
             </div>
 
-            <form onsubmit="saveArticleChanges(event)" class="space-y-3">
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <form onsubmit="saveEditedArticle(event)" class="space-y-3">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
-                        <label class="block text-xs font-bold text-slate-700 mb-1">Потік публікації *</label>
-                        <select id="formChannel" class="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-lg text-slate-800 font-semibold shadow-2xs">
-                            <option value="google_news">Google Новини</option>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Потік публікації</label>
+                        <select id="editNewsChannel" class="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-lg text-slate-800 font-semibold shadow-2xs">
                             <option value="city_news">Новини міста</option>
-                        </select>
-                    </div>
-                    <div>
-                        <label class="block text-xs font-bold text-slate-700 mb-1">Прив'язка до міста *</label>
-                        <select id="formCityBinding" class="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-lg text-slate-800 font-semibold shadow-2xs">
-                            <option value="current">Поточне місто</option>
-                            <option value="all">Усі міста / Загальне</option>
+                            <option value="google_news">Google Новини</option>
                         </select>
                     </div>
                     <div>
                         <label class="block text-xs font-bold text-slate-700 mb-1">Рубрика</label>
-                        <select id="formRubric" class="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-lg text-slate-800 font-semibold shadow-2xs">
+                        <select id="editNewsRubric" class="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-lg text-slate-800 font-semibold shadow-2xs">
                             <option value="Інфраструктура та комуналка">Інфраструктура та комуналка</option>
                             <option value="Авто та дороги">Авто та дороги</option>
                             <option value="Громада та суспільство">Громада та суспільство</option>
@@ -380,62 +374,46 @@
 
                 <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1">Заголовок *</label>
-                    <input type="text" id="formTitle" required class="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-lg text-slate-800 shadow-inner">
+                    <input type="text" id="editNewsTitle" required class="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-lg text-slate-800 shadow-inner">
                 </div>
 
                 <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1">Фотографії галереї (URL через кому, перше фото — обкладинка)</label>
-                    <input type="text" id="formPhotos" placeholder="https://photo1.jpg, https://photo2.jpg" class="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-lg text-slate-800 shadow-inner">
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Фотографії (URL через кому)</label>
+                    <input type="text" id="editNewsPhotos" class="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-lg text-slate-800 shadow-inner">
                 </div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
                         <label class="block text-xs font-bold text-slate-700 mb-1">YouTube посилання</label>
-                        <input type="text" id="formYoutube" placeholder="https://www.youtube.com/watch?v=..." class="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-lg text-slate-800 shadow-inner">
+                        <input type="text" id="editNewsYoutube" class="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-lg text-slate-800 shadow-inner">
                     </div>
                     <div>
                         <label class="block text-xs font-bold text-slate-700 mb-1">3D Панорама / Iframe</label>
-                        <input type="text" id="formPanorama" placeholder="URL або <iframe ...></iframe>" class="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-lg text-slate-800 shadow-inner">
+                        <input type="text" id="editNewsPanorama" class="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-lg text-slate-800 shadow-inner">
                     </div>
                 </div>
 
                 <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1">Текст публікації *</label>
                     <div class="flex flex-wrap items-center gap-1 p-2 bg-slate-200/80 border border-b-0 border-slate-300 rounded-t-lg">
-                        <button type="button" onmousedown="event.preventDefault(); formatEditor('newsRichEditor', 'bold')" class="editor-tool-btn font-bold"><i class="fa-solid fa-bold"></i></button>
-                        <button type="button" onmousedown="event.preventDefault(); formatEditor('newsRichEditor', 'italic')" class="editor-tool-btn italic"><i class="fa-solid fa-italic"></i></button>
-                        <button type="button" onmousedown="event.preventDefault(); formatEditor('newsRichEditor', 'underline')" class="editor-tool-btn underline"><i class="fa-solid fa-underline"></i></button>
-                        <button type="button" onmousedown="event.preventDefault(); formatEditorBlock('newsRichEditor', 'H3')" class="editor-tool-btn font-bold">H3</button>
-                        <button type="button" onmousedown="event.preventDefault(); formatEditorBlock('newsRichEditor', 'BLOCKQUOTE')" class="editor-tool-btn"><i class="fa-solid fa-quote-right"></i></button>
-                        <button type="button" onmousedown="event.preventDefault(); formatEditor('newsRichEditor', 'insertUnorderedList')" class="editor-tool-btn"><i class="fa-solid fa-list-ul"></i></button>
-                        <button type="button" onmousedown="event.preventDefault(); insertEditorLink('newsRichEditor')" class="editor-tool-btn"><i class="fa-solid fa-link"></i></button>
+                        <button type="button" onmousedown="event.preventDefault(); formatEditor('editNewsRichEditor', 'bold')" class="editor-tool-btn font-bold"><i class="fa-solid fa-bold"></i></button>
+                        <button type="button" onmousedown="event.preventDefault(); formatEditor('editNewsRichEditor', 'italic')" class="editor-tool-btn italic"><i class="fa-solid fa-italic"></i></button>
+                        <button type="button" onmousedown="event.preventDefault(); formatEditor('editNewsRichEditor', 'underline')" class="editor-tool-btn underline"><i class="fa-solid fa-underline"></i></button>
+                        <button type="button" onmousedown="event.preventDefault(); formatEditorBlock('editNewsRichEditor', 'H3')" class="editor-tool-btn font-bold">H3</button>
+                        <button type="button" onmousedown="event.preventDefault(); formatEditorBlock('editNewsRichEditor', 'BLOCKQUOTE')" class="editor-tool-btn"><i class="fa-solid fa-quote-right"></i></button>
+                        <button type="button" onmousedown="event.preventDefault(); formatEditor('editNewsRichEditor', 'insertUnorderedList')" class="editor-tool-btn"><i class="fa-solid fa-list-ul"></i></button>
+                        <button type="button" onmousedown="event.preventDefault(); insertEditorLink('editNewsRichEditor')" class="editor-tool-btn"><i class="fa-solid fa-link"></i></button>
                     </div>
-                    <div id="newsRichEditor" contenteditable="true" data-placeholder="Детальний текст матеріалу..." class="w-full min-h-[150px] max-h-[260px] overflow-y-auto px-3 py-2 text-xs sm:text-sm bg-white border border-slate-300 rounded-b-lg text-slate-800 shadow-inner"></div>
-                </div>
-
-                <!-- КОНСТРУКТОР СЦЕН СЮЖЕТУ (VIDS-STYLE) -->
-                <div class="p-3.5 bg-white rounded-xl border border-slate-300 shadow-2xs space-y-3">
-                    <div class="flex items-center justify-between gap-2 flex-wrap">
-                        <span class="text-xs font-extrabold uppercase tracking-wider text-slate-700">Сцени сюжету (Google Vids storyboard)</span>
-                        <div class="flex items-center gap-1.5">
-                            <button type="button" onclick="autoFillFormScenes()" class="btn-slate-secondary px-2.5 py-1 rounded text-[11px] cursor-pointer">
-                                <i class="fa-solid fa-wand-magic-sparkles mr-1"></i> Згенерувати з тексту
-                            </button>
-                            <button type="button" onclick="addFormSceneRow()" class="btn-slate-secondary px-2.5 py-1 rounded text-[11px] cursor-pointer">
-                                + Додати сцену
-                            </button>
-                        </div>
-                    </div>
-                    <div id="formScenesContainer" class="space-y-2"></div>
+                    <div id="editNewsRichEditor" contenteditable="true" data-placeholder="Текст матеріалу..." class="w-full min-h-[140px] max-h-[260px] overflow-y-auto px-3 py-2 text-xs sm:text-sm bg-white border border-slate-300 rounded-b-lg text-slate-800 shadow-inner"></div>
                 </div>
 
                 <div class="p-3 bg-white rounded-lg border border-slate-300 shadow-2xs grid grid-cols-1 sm:grid-cols-2 gap-2">
-                    <input type="text" id="formAdText" placeholder="Партнерський підпис (опціонально)" class="w-full px-3 py-1.5 text-xs bg-slate-50 border border-slate-300 rounded-lg text-slate-800 shadow-inner">
-                    <input type="url" id="formAdLink" placeholder="Посилання партнера (https://...)" class="w-full px-3 py-1.5 text-xs bg-slate-50 border border-slate-300 rounded-lg text-slate-800 shadow-inner">
+                    <input type="text" id="editAdText" placeholder="Партнерський підпис" class="w-full px-3 py-1.5 text-xs bg-slate-50 border border-slate-300 rounded-lg text-slate-800 shadow-inner">
+                    <input type="url" id="editAdLink" placeholder="Посилання партнера (https://...)" class="w-full px-3 py-1.5 text-xs bg-slate-50 border border-slate-300 rounded-lg text-slate-800 shadow-inner">
                 </div>
 
                 <div class="flex justify-end gap-2 pt-2">
-                    <button type="button" onclick="closeEditNewsModal()" class="btn-slate-secondary px-4 py-2 text-xs rounded-lg cursor-pointer">Скасувати</button>
+                    <button type="button" onclick="closeEditArticleModal()" class="btn-slate-secondary px-4 py-2 text-xs rounded-lg cursor-pointer">Скасувати</button>
                     <button type="submit" class="btn-slate-primary px-5 py-2 text-xs rounded-lg cursor-pointer">Зберегти зміни</button>
                 </div>
             </form>
@@ -444,7 +422,7 @@
 
     <!-- FOOTER -->
     <footer class="bg-slate-50 border-t border-slate-300 shadow-[0_-4px_12px_-4px_rgba(71,85,105,0.1)] text-slate-600 text-xs py-4 text-center">
-        <p>© 2026 Neoservice.ks.ua — Портал громади та Google Новини.</p>
+        <p>© 2026 Neoservice.ks.ua — Портал громади та міський довідник.</p>
     </footer>
 
     <script>
@@ -465,80 +443,148 @@
         const auth = firebase.auth();
 
         let currentUser = null;
-        let articleId = '';
-        let articleChannel = 'google_news';
-        let regionKey = 'rivne';
-        let cityKey = 'kostopil';
-        let legacyIndex = -1;
         let currentArticle = null;
-        let cityPortalData = null;
+        let currentArticlePhotos = [];
+        let currentPhotoIndex = 0;
+        let currentScenes = [];
 
-        let articlePhotos = [];
-        let articlePhotoIdx = 0;
+        const urlParams = new URLSearchParams(window.location.search);
+        const paramId = (urlParams.get('id') || '').trim();
+        const paramChannel = (urlParams.get('channel') || '').trim();
+        const paramLegacy = parseInt(urlParams.get('legacy') || '-1', 10);
+        const paramRegion = (urlParams.get('region') || 'rivne').trim().toLowerCase();
+        const paramCity = (urlParams.get('city') || 'kostopil').trim().toLowerCase();
 
-        let storyScenes = [];
-        let activeSceneIdx = 0;
-        let storyTimer = null;
+        function syncCityLinks(cityLabelText) {
+            const cityHref = `city.html?region=${encodeURIComponent(paramRegion)}&city=${encodeURIComponent(paramCity)}`;
+            const topBtn = document.getElementById('backToCityNavBtn');
+            const topText = document.getElementById('backToCityNavText');
+            const crumbCity = document.getElementById('breadcrumbCityLink');
+            const bottomBtn = document.getElementById('bottomBackCityBtn');
+            const bottomLabel = document.getElementById('bottomBackCityLabel');
 
-        let isCreatingNewArticle = false;
+            if (topBtn) topBtn.href = cityHref;
+            if (crumbCity) {
+                crumbCity.href = cityHref;
+                if (cityLabelText) crumbCity.textContent = cityLabelText;
+            }
+            if (bottomBtn) bottomBtn.href = cityHref;
+            if (topText && cityLabelText) topText.textContent = `Портал: ${cityLabelText}`;
+            if (bottomLabel && cityLabelText) bottomLabel.textContent = `Повернутися до порталу: ${cityLabelText}`;
+        }
 
         auth.onAuthStateChanged((user) => {
             currentUser = user;
             const badge = document.getElementById('authStatusBadge');
-            const newBtn = document.getElementById('topNewArticleBtn');
+            const actionBtn = document.getElementById('headerAuthActionBtn');
             if (badge) {
-                if (user) {
+                if (user && user.email) {
                     badge.textContent = user.email.split('@')[0];
                     badge.className = "text-[11px] px-2.5 py-1 rounded-md bg-slate-600 text-white font-bold shadow-2xs";
-                    if (newBtn) newBtn.style.display = 'flex';
                 } else {
                     badge.textContent = "Гість";
                     badge.className = "text-[11px] px-2.5 py-1 rounded-md bg-slate-200/80 border border-slate-300 text-slate-600 font-semibold";
-                    if (newBtn) newBtn.style.display = 'none';
                 }
             }
-            updateActionButtonsVisibility();
+            if (actionBtn) {
+                actionBtn.textContent = user ? "Вийти" : "Увійти";
+            }
+            updateOwnerActionButtons();
         });
 
-        function canManageCurrentArticle() {
-            const user = currentUser || auth.currentUser;
-            if (!user || !currentArticle) return false;
-            if (user.email && user.email.toLowerCase() === ADMIN_EMAIL) return true;
+        function openQuickLoginModal() {
+            const modal = document.getElementById('quickLoginModal');
+            if (modal) {
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+            }
+        }
+
+        function closeQuickLoginModal() {
+            const modal = document.getElementById('quickLoginModal');
+            if (modal) {
+                modal.classList.remove('flex');
+                modal.classList.add('hidden');
+            }
+        }
+
+        async function handleHeaderAuthAction() {
+            if (currentUser) {
+                await auth.signOut();
+            } else {
+                openQuickLoginModal();
+            }
+        }
+
+        async function submitQuickLogin(e) {
+            e.preventDefault();
+            const email = document.getElementById('loginEmailInput').value.trim();
+            const password = document.getElementById('loginPasswordInput').value;
+            try {
+                await auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);
+                await auth.signInWithEmailAndPassword(email, password);
+                closeQuickLoginModal();
+                document.getElementById('loginPasswordInput').value = '';
+            } catch (err) {
+                alert("Помилка входу: " + err.message);
+            }
+        }
+
+        function canEditCurrentArticle() {
+            if (!currentUser || !currentUser.email || !currentArticle) return false;
+            if (currentUser.email.toLowerCase() === ADMIN_EMAIL) return true;
             const authorEmail = currentArticle.userEmail || currentArticle.author || '';
-            return !!(authorEmail && user.email && user.email.toLowerCase() === authorEmail.toLowerCase());
+            return !!(authorEmail && currentUser.email.toLowerCase() === authorEmail.toLowerCase());
         }
 
-        function updateActionButtonsVisibility() {
-            const editBtn = document.getElementById('editArticleBtn');
-            const delBtn = document.getElementById('deleteArticleBtn');
-            const genBtn = document.getElementById('generateScenesFromArticleBtn');
-            const allowed = canManageCurrentArticle();
-            if (editBtn) editBtn.style.display = allowed ? 'flex' : 'none';
-            if (delBtn) delBtn.style.display = allowed ? 'flex' : 'none';
-            if (genBtn) genBtn.style.display = allowed ? 'flex' : 'none';
+        function updateOwnerActionButtons() {
+            const box = document.getElementById('articleOwnerActions');
+            if (!box) return;
+            box.classList.toggle('hidden', !canEditCurrentArticle());
+            box.classList.toggle('flex', canEditCurrentArticle());
         }
 
-        function stripHtml(html) {
-            const div = document.createElement('div');
-            div.innerHTML = html || '';
-            return div.textContent || div.innerText || '';
+        function stripHtmlTags(htmlStr) {
+            const temp = document.createElement('div');
+            temp.innerHTML = htmlStr || '';
+            return temp.textContent || temp.innerText || '';
         }
 
-        function sanitizeHtml(html) {
-            const div = document.createElement('div');
-            div.innerHTML = html || '';
-            div.querySelectorAll('script, style, object, embed').forEach(el => el.remove());
-            div.querySelectorAll('*').forEach(el => {
+        function sanitizeHtml(htmlStr) {
+            const temp = document.createElement('div');
+            temp.innerHTML = htmlStr || '';
+            temp.querySelectorAll('script, style, object, embed').forEach(el => el.remove());
+            temp.querySelectorAll('*').forEach(el => {
                 for (let i = el.attributes.length - 1; i >= 0; i--) {
                     if (el.attributes[i].name.toLowerCase().startsWith('on')) {
                         el.removeAttribute(el.attributes[i].name);
                     }
                 }
             });
-            return div.innerHTML;
+            return temp.innerHTML;
         }
 
-        function extractSafeEmbedSrc(rawInput) {
+        function escapeAttr(str) {
+            return String(str || '')
+                .replace(/&/g, '&amp;')
+                .replace(/"/g, '&quot;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;');
+        }
+
+        function extractYoutubeEmbedUrl(rawUrl) {
+            const val = (rawUrl || '').trim();
+            if (!val) return null;
+            const shortMatch = val.match(/youtu\.be\/([a-zA-Z0-9_-]{6,})/);
+            if (shortMatch) return `https://www.youtube.com/embed/${shortMatch[1]}`;
+            const watchMatch = val.match(/[?&]v=([a-zA-Z0-9_-]{6,})/);
+            if (watchMatch) return `https://www.youtube.com/embed/${watchMatch[1]}`;
+            const embedMatch = val.match(/youtube\.com\/embed\/([a-zA-Z0-9_-]{6,})/);
+            if (embedMatch) return `https://www.youtube.com/embed/${embedMatch[1]}`;
+            return null;
+        }
+
+        function extractSafeEmbedUrl(rawInput) {
             const raw = (rawInput || '').trim();
             if (!raw) return null;
             let src = raw;
@@ -558,42 +604,62 @@
             }
         }
 
-        function extractYoutubeEmbedUrl(rawUrl) {
-            const val = (rawUrl || '').trim();
-            if (!val) return null;
-            const match = val.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([A-Za-z0-9_-]{6,})/);
-            if (match && match[1]) {
-                return `https://www.youtube.com/embed/${match[1]}`;
+        function buildScenesFallback(item, plainText, photos) {
+            if (Array.isArray(item.storyScenes) && item.storyScenes.length > 0) {
+                return item.storyScenes;
             }
-            return extractSafeEmbedSrc(val);
+            const list = Array.isArray(photos) && photos.length
+                ? photos
+                : ['https://images.unsplash.com/photo-1585829365295-ab7cd400c167?w=1200'];
+            const sentences = (plainText || '').split(/(?<=[.!?…])\s+/).map(s => s.trim()).filter(Boolean);
+            if (!sentences.length) {
+                return [{ title: item.title || 'Кадр 1', narration: item.title || '', photo: list[0], duration: 6 }];
+            }
+            const chunks = [];
+            for (let i = 0; i < sentences.length; i += 2) {
+                chunks.push(sentences.slice(i, i + 2).join(' '));
+            }
+            return chunks.slice(0, 6).map((chunk, idx) => {
+                const words = chunk.split(/\s+/).filter(Boolean).length;
+                return {
+                    title: idx === 0 ? (item.title || `Сцена ${idx + 1}`) : `Сцена ${idx + 1}`,
+                    narration: chunk,
+                    photo: list[idx % list.length],
+                    duration: Math.max(5, Math.min(18, Math.round(words / 2.3)))
+                };
+            });
         }
 
-        function updateSeoTags(article) {
-            const title = `${article.title || 'Матеріал'} | Neoservice.ks.ua`;
-            const plain = stripHtml(article.htmlContent || article.text || '').trim().slice(0, 160);
-            const cover = (Array.isArray(article.photos) && article.photos[0]) || 'https://images.unsplash.com/photo-1585829365295-ab7cd400c167?w=1200';
+        function updateArticleSeo(item, plainText, coverPhoto) {
+            const title = `${item.title || 'Публікація'} | Neoservice.ks.ua`;
+            const desc = (plainText || '').slice(0, 160).trim() || 'Матеріал порталу Neoservice.ks.ua';
+            const canonicalUrl = window.location.href;
 
             document.title = title;
-            document.getElementById('metaDescription')?.setAttribute('content', plain);
+            document.getElementById('canonicalLink')?.setAttribute('href', canonicalUrl);
+            document.getElementById('metaDescription')?.setAttribute('content', desc);
             document.getElementById('ogTitle')?.setAttribute('content', title);
-            document.getElementById('ogDescription')?.setAttribute('content', plain);
-            document.getElementById('ogImage')?.setAttribute('content', cover);
+            document.getElementById('ogDescription')?.setAttribute('content', desc);
+            if (coverPhoto) {
+                document.getElementById('ogImage')?.setAttribute('content', coverPhoto);
+            }
 
-            const canon = document.getElementById('canonicalLink');
-            if (canon) canon.setAttribute('href', window.location.href);
-
-            const ldEl = document.getElementById('jsonLdArticle');
+            const ldEl = document.getElementById('jsonLdNews');
             if (ldEl) {
                 ldEl.textContent = JSON.stringify({
                     "@context": "https://schema.org",
                     "@type": "NewsArticle",
-                    "headline": article.title || '',
-                    "description": plain,
-                    "image": Array.isArray(article.photos) && article.photos.length ? article.photos : [cover],
-                    "datePublished": article.date || new Date().toISOString(),
+                    "mainEntityOfPage": {
+                        "@type": "WebPage",
+                        "@id": canonicalUrl
+                    },
+                    "headline": item.title || 'Публікація',
+                    "description": desc,
+                    "image": coverPhoto ? [coverPhoto] : [],
+                    "datePublished": item.createdAtMs ? new Date(item.createdAtMs).toISOString() : new Date().toISOString(),
                     "author": {
                         "@type": "Person",
-                        "name": article.userEmail || article.author || "Редакція Neoservice.ks.ua"
+                        "name": (item.userEmail || item.author || 'Neoservice.ks.ua').split('@')[0]
                     },
                     "publisher": {
                         "@type": "Organization",
@@ -603,436 +669,265 @@
             }
         }
 
-        document.addEventListener('DOMContentLoaded', async () => {
-            const params = new URLSearchParams(window.location.search);
-            articleId = (params.get('id') || '').trim();
-            articleChannel = (params.get('channel') || 'google_news').trim();
-            regionKey = (params.get('region') || 'rivne').trim();
-            cityKey = (params.get('city') || 'kostopil').trim();
-            legacyIndex = parseInt(params.get('legacy') || '-1', 10);
-
-            const cityHref = `city.html?region=${encodeURIComponent(regionKey)}&city=${encodeURIComponent(cityKey)}`;
-            document.getElementById('backToCityBtn').href = cityHref;
-            document.getElementById('crumbCityLink').href = cityHref;
-
-            const storageKey = `${regionKey}_${cityKey}`;
-            try {
-                const cityDoc = await db.collection('city_portals').doc(storageKey).get();
-                if (cityDoc.exists) {
-                    cityPortalData = cityDoc.data();
-                    const cName = cityPortalData.name || cityKey;
-                    document.getElementById('backToCityText').textContent = `До м. ${cName}`;
-                    document.getElementById('crumbCityLink').textContent = cName;
-                }
-            } catch (e) {
-                console.warn(e);
-            }
-
-            await loadArticle();
-        });
-
-        async function loadArticle() {
-            const statusBox = document.getElementById('articleStatusBox');
-            const articleBox = document.getElementById('articleContainer');
-            const vidsBox = document.getElementById('vidsStorySection');
-
-            try {
-                if (legacyIndex >= 0) {
-                    const storageKey = `${regionKey}_${cityKey}`;
-                    const cityDoc = await db.collection('city_portals').doc(storageKey).get();
-                    if (cityDoc.exists) {
-                        cityPortalData = cityDoc.data();
-                        const legacyItem = (cityPortalData.news || [])[legacyIndex];
-                        if (legacyItem) {
-                            currentArticle = {
-                                ...legacyItem,
-                                isLegacy: true,
-                                legacyIdx: legacyIndex,
-                                collectionName: 'city_portals',
-                                cityName: cityPortalData.name || cityKey
-                            };
-                        }
-                    }
-                } else if (articleId) {
-                    const primaryCol = articleChannel === 'city_news' ? 'city_news' : 'google_news';
-                    const secondaryCol = primaryCol === 'google_news' ? 'city_news' : 'google_news';
-
-                    let snap = await db.collection(primaryCol).doc(articleId).get();
-                    let foundCol = primaryCol;
-
-                    if (!snap.exists) {
-                        snap = await db.collection(secondaryCol).doc(articleId).get();
-                        foundCol = secondaryCol;
-                    }
-
-                    if (snap.exists) {
-                        currentArticle = {
-                            docId: snap.id,
-                            collectionName: foundCol,
-                            ...snap.data()
-                        };
-                    }
-                }
-
-                if (!currentArticle) {
-                    statusBox.innerHTML = `
-                        <div class="space-y-2">
-                            <div class="font-bold text-slate-800">Публікацію не знайдено або вона була видалена.</div>
-                            <a href="city.html?region=${encodeURIComponent(regionKey)}&city=${encodeURIComponent(cityKey)}" class="btn-slate-secondary inline-block px-4 py-1.5 rounded-lg text-xs">Повернутися до міста</a>
-                        </div>`;
-                    return;
-                }
-
-                statusBox.classList.add('hidden');
-                articleBox.classList.remove('hidden');
-                vidsBox.classList.remove('hidden');
-                renderArticleView();
-            } catch (err) {
-                statusBox.innerHTML = `<span class="text-rose-700 font-semibold">Помилка завантаження статті: ${err.message}</span>`;
-            }
-        }
-
-        function renderArticleView() {
-            const art = currentArticle;
-            const isGNews = (art.collectionName === 'google_news' || art.channel === 'google_news');
-            const channelLabel = isGNews ? 'Google Новини' : 'Новини міста';
-
-            document.getElementById('crumbChannel').textContent = channelLabel;
-            document.getElementById('articleChannelBadge').textContent = channelLabel;
-            document.getElementById('articleRubricBadge').textContent = art.rubric || 'Громада та суспільство';
-            document.getElementById('articleCityBadge').textContent = art.cityName || (cityPortalData && cityPortalData.name) || 'Громада';
-
-            document.getElementById('articleTitle').textContent = art.title || 'Без заголовка';
-            const rawAuthor = art.userEmail || art.author || 'Редакція';
-            document.getElementById('articleAuthor').textContent = rawAuthor.includes('@') ? rawAuthor.split('@')[0] : rawAuthor;
-            document.getElementById('articleDate').textContent = art.date || '';
-            document.getElementById('articleUpdatedWrap').classList.toggle('hidden', !art.updatedAtMs);
-
-            // Галерея фото
-            articlePhotos = Array.isArray(art.photos) && art.photos.length
-                ? art.photos
-                : ['https://images.unsplash.com/photo-1585829365295-ab7cd400c167?w=1200'];
-            articlePhotoIdx = 0;
-            renderArticleGallery();
-
-            // Текст статті
-            const bodyEl = document.getElementById('articleBodyContent');
-            if (art.htmlContent) {
-                bodyEl.innerHTML = sanitizeHtml(art.htmlContent);
-            } else {
-                const paras = (art.text || '').split(/\n+/).filter(Boolean);
-                bodyEl.innerHTML = paras.length
-                    ? paras.map(p => `<p>${p.replace(/</g, '&lt;')}</p>`).join('')
-                    : '';
-            }
-
-            // Партнерський блок
-            const partnerBox = document.getElementById('articlePartnerBox');
-            if (art.adText || art.adLink) {
-                partnerBox.classList.remove('hidden');
-                document.getElementById('articlePartnerText').textContent = art.adText || 'Партнерська інформація';
-                const pLink = document.getElementById('articlePartnerLink');
-                if (art.adLink) {
-                    pLink.href = art.adLink;
-                    pLink.classList.remove('hidden');
-                } else {
-                    pLink.classList.add('hidden');
-                }
-            } else {
-                partnerBox.classList.add('hidden');
-            }
-
-            // YouTube та 3D панорама
-            const ytSrc = extractYoutubeEmbedUrl(art.youtube || art.video || '');
-            const panoSrc = extractSafeEmbedSrc(art.panorama || '');
-            const ytBox = document.getElementById('articleYoutubeBox');
-            const panoBox = document.getElementById('articlePanoramaBox');
-            const extraGrid = document.getElementById('articleExtraMediaGrid');
-
-            if (ytSrc) {
-                ytBox.classList.remove('hidden');
-                document.getElementById('articleYoutubeFrame').innerHTML = `<iframe src="${ytSrc}" class="w-full h-full border-0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`;
-            } else {
-                ytBox.classList.add('hidden');
-                document.getElementById('articleYoutubeFrame').innerHTML = '';
-            }
-
-            if (panoSrc) {
-                panoBox.classList.remove('hidden');
-                document.getElementById('articlePanoramaFrame').innerHTML = `<iframe src="${panoSrc}" class="w-full h-full border-0" loading="lazy" allowfullscreen></iframe>`;
-            } else {
-                panoBox.classList.add('hidden');
-                document.getElementById('articlePanoramaFrame').innerHTML = '';
-            }
-
-            extraGrid.classList.toggle('hidden', !ytSrc && !panoSrc);
-
-            // Сцени сюжету (Vids)
-            if (Array.isArray(art.storyScenes) && art.storyScenes.length) {
-                storyScenes = art.storyScenes;
-            } else {
-                storyScenes = buildScenesFromArticleData(art);
-            }
-            activeSceneIdx = 0;
-            renderStoryStoryboard();
-
-            updateSeoTags(art);
-            updateActionButtonsVisibility();
-        }
-
         function renderArticleGallery() {
             const mainImg = document.getElementById('articleMainPhoto');
-            const counter = document.getElementById('articlePhotoCounter');
             const prevBtn = document.getElementById('prevPhotoBtn');
             const nextBtn = document.getElementById('nextPhotoBtn');
-            const thumbsRow = document.getElementById('articleThumbsRow');
+            const counter = document.getElementById('photoCounterBadge');
+            const thumbs = document.getElementById('articleThumbsBox');
 
-            if (!articlePhotos.length) return;
-            mainImg.src = articlePhotos[articlePhotoIdx];
-            mainImg.alt = currentArticle?.title || 'Фото статті';
+            const fallback = 'https://images.unsplash.com/photo-1585829365295-ab7cd400c167?w=1200';
+            const photos = currentArticlePhotos.length ? currentArticlePhotos : [fallback];
+            mainImg.src = photos[currentPhotoIndex] || fallback;
+            mainImg.alt = currentArticle?.title || 'Фото матеріалу';
 
-            const multi = articlePhotos.length > 1;
+            const multi = photos.length > 1;
             prevBtn.classList.toggle('hidden', !multi);
             nextBtn.classList.toggle('hidden', !multi);
             counter.classList.toggle('hidden', !multi);
-            if (multi) counter.textContent = `${articlePhotoIdx + 1} / ${articlePhotos.length}`;
+            if (multi) counter.textContent = `${currentPhotoIndex + 1} / ${photos.length}`;
 
-            thumbsRow.innerHTML = '';
+            thumbs.innerHTML = '';
             if (multi) {
-                articlePhotos.forEach((url, idx) => {
+                photos.forEach((url, idx) => {
                     const btn = document.createElement('button');
                     btn.type = 'button';
-                    btn.className = `w-16 h-12 rounded-lg overflow-hidden border shrink-0 cursor-pointer ${idx === articlePhotoIdx ? 'border-slate-700 ring-2 ring-slate-500' : 'border-slate-300 opacity-75 hover:opacity-100'}`;
-                    btn.innerHTML = `<img src="${url}" alt="Мініатюра ${idx + 1}" class="w-full h-full object-cover">`;
+                    btn.className = `w-16 h-11 rounded-lg overflow-hidden border shrink-0 cursor-pointer ${idx === currentPhotoIndex ? 'border-slate-700 ring-2 ring-slate-500' : 'border-slate-300 opacity-75 hover:opacity-100'}`;
+                    btn.innerHTML = `<img src="${escapeAttr(url)}" alt="Кадр ${idx + 1}" class="w-full h-full object-cover">`;
                     btn.onclick = () => {
-                        articlePhotoIdx = idx;
+                        currentPhotoIndex = idx;
                         renderArticleGallery();
                     };
-                    thumbsRow.appendChild(btn);
+                    thumbs.appendChild(btn);
                 });
             }
         }
 
         function nextArticlePhoto() {
-            if (!articlePhotos.length) return;
-            articlePhotoIdx = (articlePhotoIdx + 1) % articlePhotos.length;
+            if (!currentArticlePhotos.length) return;
+            currentPhotoIndex = (currentPhotoIndex + 1) % currentArticlePhotos.length;
             renderArticleGallery();
         }
 
         function prevArticlePhoto() {
-            if (!articlePhotos.length) return;
-            articlePhotoIdx = (articlePhotoIdx - 1 + articlePhotos.length) % articlePhotos.length;
+            if (!currentArticlePhotos.length) return;
+            currentPhotoIndex = (currentPhotoIndex - 1 + currentArticlePhotos.length) % currentArticlePhotos.length;
             renderArticleGallery();
         }
 
-        // =========================================================
-        // VIDS-СТУДІЯ СЮЖЕТУ ТА РОЗКАДРОВКА
-        // =========================================================
-        function buildScenesFromArticleData(art) {
-            const photos = Array.isArray(art.photos) && art.photos.length
-                ? art.photos
-                : ['https://images.unsplash.com/photo-1585829365295-ab7cd400c167?w=1200'];
-            const plain = stripHtml(art.htmlContent || art.text || '').trim();
-            const sentences = plain
-                .split(/(?<=[.!?…])\s+/)
-                .map(s => s.trim())
-                .filter(Boolean);
-
-            if (!sentences.length) {
-                return [{
-                    title: art.title || 'Кадр 1',
-                    narration: art.title || '',
-                    photo: photos[0],
-                    duration: 6
-                }];
-            }
-
-            const chunks = [];
-            for (let i = 0; i < sentences.length; i += 2) {
-                chunks.push(sentences.slice(i, i + 2).join(' '));
-            }
-
-            return chunks.slice(0, 6).map((textChunk, idx) => {
-                const wordsCount = textChunk.split(/\s+/).filter(Boolean).length;
-                const estSeconds = Math.max(5, Math.min(18, Math.round(wordsCount / 2.3)));
-                return {
-                    title: idx === 0 ? (art.title || `Сцена ${idx + 1}`) : `Сцена ${idx + 1}`,
-                    narration: textChunk,
-                    photo: photos[idx % photos.length],
-                    duration: estSeconds
-                };
-            });
-        }
-
-        function renderStoryStoryboard() {
-            stopStoryAutoPlay();
-            if (!storyScenes.length) return;
-
-            activeSceneIdx = Math.min(Math.max(0, activeSceneIdx), storyScenes.length - 1);
-            const sc = storyScenes[activeSceneIdx];
-            const fallbackImg = articlePhotos[0] || 'https://images.unsplash.com/photo-1585829365295-ab7cd400c167?w=1200';
-
-            document.getElementById('storySceneImage').src = sc.photo || fallbackImg;
-            document.getElementById('storySceneIndexLabel').textContent = `${activeSceneIdx + 1} / ${storyScenes.length}`;
-            document.getElementById('storySceneDurationLabel').textContent = `${sc.duration || 6} сек`;
-            document.getElementById('storySceneHeading').textContent = sc.title || `Сцена ${activeSceneIdx + 1}`;
-            document.getElementById('storySceneNarration').textContent = sc.narration || '';
-
-            const totalSec = storyScenes.reduce((sum, item) => sum + (Number(item.duration) || 6), 0);
-            document.getElementById('storyTotalDurationLabel').textContent = `Загальний хронометраж: ~${totalSec} сек`;
-
-            const listEl = document.getElementById('storyScenesList');
-            listEl.innerHTML = '';
-            storyScenes.forEach((item, idx) => {
-                const card = document.createElement('button');
-                card.type = 'button';
-                card.className = `text-left p-3 rounded-xl border transition-all cursor-pointer ${idx === activeSceneIdx ? 'bg-white border-slate-700 ring-2 ring-slate-400 shadow-xs' : 'bg-white/80 border-slate-300 hover:bg-white'}`;
-                card.innerHTML = `
-                    <div class="flex items-center justify-between text-[10px] font-bold uppercase text-slate-500 mb-1">
-                        <span>Сцена ${idx + 1}</span>
-                        <span>${item.duration || 6} сек</span>
-                    </div>
-                    <div class="font-bold text-xs text-slate-800 line-clamp-1">${item.title || ''}</div>
-                    <div class="text-[11px] text-slate-600 line-clamp-2 mt-1">${item.narration || ''}</div>
-                `;
-                card.onclick = () => {
-                    activeSceneIdx = idx;
-                    renderStoryStoryboard();
-                };
-                listEl.appendChild(card);
-            });
-        }
-
-        function nextStoryScene() {
-            if (!storyScenes.length) return;
-            activeSceneIdx = (activeSceneIdx + 1) % storyScenes.length;
-            renderStoryStoryboard();
-        }
-
-        function prevStoryScene() {
-            if (!storyScenes.length) return;
-            activeSceneIdx = (activeSceneIdx - 1 + storyScenes.length) % storyScenes.length;
-            renderStoryStoryboard();
-        }
-
-        function stopStoryAutoPlay() {
-            if (storyTimer) {
-                clearInterval(storyTimer);
-                storyTimer = null;
-            }
-            const label = document.getElementById('storyPlayLabel');
-            const btn = document.getElementById('storyPlayBtn');
-            if (label) label.textContent = 'Перегляд сцен';
-            if (btn) btn.querySelector('i')?.classList.replace('fa-pause', 'fa-play');
-        }
-
-        function toggleStoryAutoPlay() {
-            if (storyTimer) {
-                stopStoryAutoPlay();
+        function renderStoryScenes(scenes) {
+            const section = document.getElementById('storyScenesSection');
+            const grid = document.getElementById('storyScenesGrid');
+            currentScenes = Array.isArray(scenes) ? scenes : [];
+            if (!currentScenes.length) {
+                section.classList.add('hidden');
                 return;
             }
-            if (!storyScenes.length) return;
-            const label = document.getElementById('storyPlayLabel');
-            const btn = document.getElementById('storyPlayBtn');
-            if (label) label.textContent = 'Пауза';
-            btn?.querySelector('i')?.classList.replace('fa-play', 'fa-pause');
-
-            const currentDurMs = ((storyScenes[activeSceneIdx]?.duration) || 6) * 1000;
-            storyTimer = setInterval(() => {
-                activeSceneIdx = (activeSceneIdx + 1) % storyScenes.length;
-                const sc = storyScenes[activeSceneIdx];
-                const fallbackImg = articlePhotos[0] || 'https://images.unsplash.com/photo-1585829365295-ab7cd400c167?w=1200';
-                document.getElementById('storySceneImage').src = sc.photo || fallbackImg;
-                document.getElementById('storySceneIndexLabel').textContent = `${activeSceneIdx + 1} / ${storyScenes.length}`;
-                document.getElementById('storySceneDurationLabel').textContent = `${sc.duration || 6} сек`;
-                document.getElementById('storySceneHeading').textContent = sc.title || `Сцена ${activeSceneIdx + 1}`;
-                document.getElementById('storySceneNarration').textContent = sc.narration || '';
-            }, Math.max(3000, currentDurMs));
-        }
-
-        function buildStoryScriptText() {
-            const header = `СЮЖЕТ: ${currentArticle?.title || ''}\nМісто: ${currentArticle?.cityName || ''}\nПосилання: ${window.location.href}\n\n`;
-            const body = storyScenes.map((s, i) =>
-                `[${i + 1}] ${s.title || `Сцена ${i + 1}`} (${s.duration || 6} сек)\nКадр/Фото: ${s.photo || '-'}\nТекст диктора: ${s.narration || ''}\n`
-            ).join('\n');
-            return header + body;
-        }
-
-        async function copyStoryScript() {
-            const text = buildStoryScriptText();
-            try {
-                await navigator.clipboard.writeText(text);
-                const lbl = document.getElementById('copyScriptLabel');
-                if (lbl) {
-                    lbl.textContent = 'Скопійовано';
-                    setTimeout(() => { lbl.textContent = 'Копіювати сценарій'; }, 2000);
-                }
-            } catch {
-                alert(text);
-            }
+            section.classList.remove('hidden');
+            grid.innerHTML = '';
+            currentScenes.forEach((sc, i) => {
+                const card = document.createElement('div');
+                card.className = 'dossier-card overflow-hidden flex flex-col justify-between';
+                card.innerHTML = `
+                    <div>
+                        <div class="w-full h-36 bg-slate-200 border-b border-slate-200 overflow-hidden">
+                            <img src="${escapeAttr(sc.photo || currentArticlePhotos[0] || '')}" alt="${escapeAttr(sc.title || `Сцена ${i + 1}`)}" class="w-full h-full object-cover">
+                        </div>
+                        <div class="p-3.5 space-y-1.5">
+                            <div class="flex items-center justify-between text-[11px] font-bold text-slate-500">
+                                <span>КАДР ${i + 1}</span>
+                                <span>~${sc.duration || 6} сек</span>
+                            </div>
+                            <h3 class="text-xs font-extrabold text-slate-800">${sc.title || `Сцена ${i + 1}`}</h3>
+                            <p class="text-xs text-slate-600 leading-relaxed">${sc.narration || ''}</p>
+                        </div>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
         }
 
         function formatSrtTime(totalSeconds) {
-            const hrs = Math.floor(totalSeconds / 3600);
-            const mins = Math.floor((totalSeconds % 3600) / 60);
-            const secs = Math.floor(totalSeconds % 60);
-            const pad = n => String(n).padStart(2, '0');
-            return `${pad(hrs)}:${pad(mins)}:${pad(secs)},000`;
+            const sec = Math.max(0, Math.floor(totalSeconds));
+            const h = String(Math.floor(sec / 3600)).padStart(2, '0');
+            const m = String(Math.floor((sec % 3600) / 60)).padStart(2, '0');
+            const s = String(sec % 60).padStart(2, '0');
+            return `${h}:${m}:${s},000`;
         }
 
         function downloadStorySrt() {
-            if (!storyScenes.length) return;
-            let cursorSec = 0;
-            const srtBlocks = storyScenes.map((sc, idx) => {
+            if (!currentScenes.length) return;
+            let cursor = 0;
+            const blocks = currentScenes.map((sc, idx) => {
                 const dur = Number(sc.duration) || 6;
-                const startStr = formatSrtTime(cursorSec);
-                const endStr = formatSrtTime(cursorSec + dur);
-                cursorSec += dur;
-                return `${idx + 1}\n${startStr} --> ${endStr}\n${sc.narration || sc.title || ''}\n`;
+                const start = formatSrtTime(cursor);
+                const end = formatSrtTime(cursor + dur);
+                cursor += dur;
+                return `${idx + 1}\n${start} --> ${end}\n${sc.narration || sc.title || ''}`;
             });
-            const blob = new Blob([srtBlocks.join('\n')], { type: 'text/plain;charset=utf-8' });
+            const blob = new Blob([blocks.join('\n\n') + '\n'], { type: 'text/plain;charset=utf-8' });
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = url;
-            a.download = `story_${articleId || 'news'}.srt`;
+            a.download = `story_${currentArticle?.docId || 'article'}.srt`;
             document.body.appendChild(a);
             a.click();
             a.remove();
             URL.revokeObjectURL(url);
         }
 
-        async function generateScenesForCurrentArticle() {
-            if (!canManageCurrentArticle() || !currentArticle) return;
-            storyScenes = buildScenesFromArticleData(currentArticle);
-            activeSceneIdx = 0;
-            renderStoryStoryboard();
+        function copyStoryScript() {
+            if (!currentScenes.length) return;
+            const text = currentScenes.map((sc, i) => `[Кадр ${i + 1} • ${sc.title || ''}]\n${sc.narration || ''}`).join('\n\n');
+            navigator.clipboard?.writeText(text).then(() => {
+                alert("Сценарій скопійовано у буфер обміну.");
+            }).catch(() => {
+                alert("Не вдалося скопіювати автоматично.");
+            });
+        }
 
+        function copyArticleLink() {
+            navigator.clipboard?.writeText(window.location.href).then(() => {
+                alert("Посилання на матеріал скопійовано.");
+            }).catch(() => {});
+        }
+
+        function renderArticleView(item) {
+            currentArticle = item;
+            const statusBox = document.getElementById('articleStatusBox');
+            const panel = document.getElementById('articleContentPanel');
+
+            const cityLabel = item.cityName && item.cityName !== 'Усі міста' ? item.cityName : 'Загальне';
+            syncCityLinks(cityLabel === 'Загальне' ? '' : cityLabel);
+
+            const channelName = (item.collectionName || item.channel) === 'google_news' ? 'Google Новини' : 'Новини міста';
+            document.getElementById('articleChannelBadge').textContent = channelName;
+            document.getElementById('articleCityBadge').textContent = cityLabel;
+            document.getElementById('articleRubricBadge').textContent = item.rubric || 'Громада та суспільство';
+            document.getElementById('articleTitle').textContent = item.title || 'Без заголовка';
+            document.getElementById('breadcrumbArticleTitle').textContent = item.title || 'Матеріал';
+
+            const authorRaw = item.userEmail || item.author || 'Редакція';
+            document.getElementById('articleAuthor').textContent = authorRaw.includes('@') ? authorRaw.split('@')[0] : authorRaw;
+            document.getElementById('articleDate').textContent = item.date || '';
+
+            currentArticlePhotos = Array.isArray(item.photos) && item.photos.length ? item.photos : [];
+            currentPhotoIndex = 0;
+            renderArticleGallery();
+
+            const bodyEl = document.getElementById('articleBody');
+            const cleanHtml = item.htmlContent
+                ? sanitizeHtml(item.htmlContent)
+                : `<p>${escapeAttr(item.text || '').replace(/\n+/g, '</p><p>')}</p>`;
+            bodyEl.innerHTML = cleanHtml;
+            const plainText = stripHtmlTags(cleanHtml).trim();
+
+            const ytUrl = extractYoutubeEmbedUrl(item.youtube || item.video || '');
+            const panoUrl = extractSafeEmbedUrl(item.panorama || '');
+            const ytBox = document.getElementById('articleYoutubeBox');
+            const ytFrame = document.getElementById('articleYoutubeFrame');
+            const panoBox = document.getElementById('articlePanoramaBox');
+            const panoFrame = document.getElementById('articlePanoramaFrame');
+            const mediaGrid = document.getElementById('articleExtraMediaGrid');
+
+            if (ytUrl) {
+                ytBox.classList.remove('hidden');
+                ytFrame.innerHTML = `<iframe src="${escapeAttr(ytUrl)}" class="w-full h-full border-0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`;
+            } else {
+                ytBox.classList.add('hidden');
+                ytFrame.innerHTML = '';
+            }
+
+            if (panoUrl) {
+                panoBox.classList.remove('hidden');
+                panoFrame.innerHTML = `<iframe src="${escapeAttr(panoUrl)}" class="w-full h-full border-0" loading="lazy" allowfullscreen></iframe>`;
+            } else {
+                panoBox.classList.add('hidden');
+                panoFrame.innerHTML = '';
+            }
+            mediaGrid.classList.toggle('hidden', !ytUrl && !panoUrl);
+
+            const partnerBox = document.getElementById('articlePartnerBox');
+            if (item.adText && item.adLink) {
+                partnerBox.classList.remove('hidden');
+                partnerBox.classList.add('flex');
+                document.getElementById('articleAdText').textContent = item.adText;
+                document.getElementById('articleAdLink').href = item.adLink;
+            } else {
+                partnerBox.classList.add('hidden');
+                partnerBox.classList.remove('flex');
+            }
+
+            renderStoryScenes(buildScenesFallback(item, plainText, currentArticlePhotos));
+            updateArticleSeo(item, plainText, currentArticlePhotos[0] || 'https://images.unsplash.com/photo-1585829365295-ab7cd400c167?w=1200');
+            updateOwnerActionButtons();
+
+            statusBox.classList.add('hidden');
+            panel.classList.remove('hidden');
+        }
+
+        function showNotFound(message) {
+            document.getElementById('articleContentPanel').classList.add('hidden');
+            document.getElementById('storyScenesSection').classList.add('hidden');
+            const box = document.getElementById('articleStatusBox');
+            box.classList.remove('hidden');
+            box.innerHTML = `
+                <div class="text-base font-bold text-slate-800">${escapeAttr(message || 'Матеріал не знайдено')}</div>
+                <p class="text-xs text-slate-500">Можливо, публікацію було видалено або переміщено.</p>
+                <div class="pt-2 flex justify-center gap-2">
+                    <a href="gnews.html" class="btn-slate-primary px-4 py-2 rounded-lg text-xs">До стрічки публікацій</a>
+                    <a href="city.html" class="btn-slate-secondary px-4 py-2 rounded-lg text-xs">До порталу міста</a>
+                </div>
+            `;
+        }
+
+        async function loadArticle() {
+            syncCityLinks('');
             try {
-                if (currentArticle.isLegacy && typeof currentArticle.legacyIdx === 'number') {
-                    const storageKey = `${regionKey}_${cityKey}`;
-                    const docRef = db.collection('city_portals').doc(storageKey);
-                    const snap = await docRef.get();
-                    if (snap.exists) {
-                        const d = snap.data();
-                        if (Array.isArray(d.news) && d.news[currentArticle.legacyIdx]) {
-                            d.news[currentArticle.legacyIdx].storyScenes = storyScenes;
-                            await docRef.set(d);
-                        }
+                if (paramLegacy >= 0) {
+                    const storageKey = `${paramRegion}_${paramCity}`;
+                    const snap = await db.collection('city_portals').doc(storageKey).get();
+                    const newsArr = snap.exists && Array.isArray(snap.data().news) ? snap.data().news : [];
+                    if (newsArr[paramLegacy]) {
+                        renderArticleView({
+                            ...newsArr[paramLegacy],
+                            isLegacy: true,
+                            legacyIdx: paramLegacy,
+                            collectionName: 'city_portals',
+                            cityName: snap.data().name || ''
+                        });
+                        return;
                     }
-                } else if (currentArticle.docId && currentArticle.collectionName) {
-                    await db.collection(currentArticle.collectionName).doc(currentArticle.docId).update({
-                        storyScenes
-                    });
                 }
-                currentArticle.storyScenes = storyScenes;
-            } catch (e) {
-                alert("Не вдалося зберегти сцени: " + e.message);
+
+                if (!paramId) {
+                    showNotFound("Не вказано ідентифікатор публікації.");
+                    return;
+                }
+
+                const channelsToTry = paramChannel
+                    ? [paramChannel, 'google_news', 'city_news'].filter((v, i, a) => a.indexOf(v) === i)
+                    : ['google_news', 'city_news'];
+
+                for (const col of channelsToTry) {
+                    const docSnap = await db.collection(col).doc(paramId).get();
+                    if (docSnap.exists) {
+                        renderArticleView({
+                            docId: docSnap.id,
+                            collectionName: col,
+                            ...docSnap.data()
+                        });
+                        return;
+                    }
+                }
+
+                showNotFound("Публікацію не знайдено.");
+            } catch (err) {
+                console.error("Помилка завантаження статті:", err);
+                showNotFound("Помилка завантаження матеріалу.");
             }
         }
 
-        // =========================================================
-        // РЕДАГУВАННЯ ТА СТВОРЕННЯ ПУБЛІКАЦІЙ
-        // =========================================================
         function formatEditor(editorId, command) {
             const editor = document.getElementById(editorId);
             editor?.focus();
@@ -1058,284 +953,126 @@
             }
         }
 
-        function renderFormScenes(scenes) {
-            const box = document.getElementById('formScenesContainer');
-            box.innerHTML = '';
-            const list = Array.isArray(scenes) && scenes.length ? scenes : [{ title: 'Сцена 1', narration: '', photo: '', duration: 6 }];
-            list.forEach((sc, idx) => {
-                const row = document.createElement('div');
-                row.className = 'p-2.5 bg-slate-50 border border-slate-200 rounded-lg space-y-2 scene-editor-row';
-                row.innerHTML = `
-                    <div class="flex items-center justify-between gap-2">
-                        <span class="text-[11px] font-bold text-slate-700">Сцена #${idx + 1}</span>
-                        <div class="flex items-center gap-2">
-                            <label class="text-[11px] text-slate-600">Тривалість (сек):
-                                <input type="number" min="2" max="60" value="${Number(sc.duration) || 6}" class="w-16 px-2 py-0.5 text-xs bg-white border border-slate-300 rounded scene-dur-input">
-                            </label>
-                            <button type="button" onclick="this.closest('.scene-editor-row').remove()" class="text-rose-600 hover:bg-rose-50 px-1.5 py-0.5 rounded text-xs font-bold cursor-pointer">✕</button>
-                        </div>
-                    </div>
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                        <input type="text" value="${(sc.title || '').replace(/"/g, '&quot;')}" placeholder="Назва кадру" class="px-2.5 py-1.5 text-xs bg-white border border-slate-300 rounded scene-title-input">
-                        <input type="text" value="${(sc.photo || '').replace(/"/g, '&quot;')}" placeholder="URL фото/фону сцени (опціонально)" class="px-2.5 py-1.5 text-xs bg-white border border-slate-300 rounded scene-photo-input">
-                    </div>
-                    <textarea rows="2" placeholder="Текст диктора / субтитри..." class="w-full px-2.5 py-1.5 text-xs bg-white border border-slate-300 rounded scene-narr-input">${sc.narration || ''}</textarea>
-                `;
-                box.appendChild(row);
-            });
-        }
+        function openEditArticleModal() {
+            if (!canEditCurrentArticle() || !currentArticle) return;
+            const channelVal = (currentArticle.collectionName || currentArticle.channel) === 'google_news'
+                ? 'google_news'
+                : 'city_news';
+            document.getElementById('editNewsChannel').value = channelVal;
+            document.getElementById('editNewsRubric').value = currentArticle.rubric || 'Громада та суспільство';
+            document.getElementById('editNewsTitle').value = currentArticle.title || '';
+            document.getElementById('editNewsPhotos').value = Array.isArray(currentArticle.photos) ? currentArticle.photos.join(', ') : '';
+            document.getElementById('editNewsYoutube').value = currentArticle.youtube || currentArticle.video || '';
+            document.getElementById('editNewsPanorama').value = currentArticle.panorama || '';
+            document.getElementById('editNewsRichEditor').innerHTML = currentArticle.htmlContent
+                ? sanitizeHtml(currentArticle.htmlContent)
+                : (currentArticle.text || '').replace(/\n/g, '<br>');
+            document.getElementById('editAdText').value = currentArticle.adText || '';
+            document.getElementById('editAdLink').value = currentArticle.adLink || '';
 
-        function addFormSceneRow() {
-            const rows = collectFormScenes();
-            rows.push({ title: `Сцена ${rows.length + 1}`, narration: '', photo: '', duration: 6 });
-            renderFormScenes(rows);
-        }
-
-        function autoFillFormScenes() {
-            const title = document.getElementById('formTitle').value.trim();
-            const photosRaw = document.getElementById('formPhotos').value;
-            const photos = photosRaw ? photosRaw.split(',').map(s => s.trim()).filter(Boolean) : [];
-            const htmlText = document.getElementById('newsRichEditor').innerHTML;
-            const generated = buildScenesFromArticleData({ title, photos, htmlContent: htmlText });
-            renderFormScenes(generated);
-        }
-
-        function collectFormScenes() {
-            const rows = [...document.querySelectorAll('#formScenesContainer .scene-editor-row')];
-            return rows.map((row, idx) => ({
-                title: row.querySelector('.scene-title-input')?.value.trim() || `Сцена ${idx + 1}`,
-                photo: row.querySelector('.scene-photo-input')?.value.trim() || '',
-                duration: Math.max(2, parseInt(row.querySelector('.scene-dur-input')?.value || '6', 10) || 6),
-                narration: row.querySelector('.scene-narr-input')?.value.trim() || ''
-            })).filter(s => s.title || s.narration);
-        }
-
-        function openEditCurrentArticle() {
-            if (!canManageCurrentArticle() || !currentArticle) return;
-            isCreatingNewArticle = false;
-            const art = currentArticle;
-            const storageKey = `${regionKey}_${cityKey}`;
-            const cityLabel = (cityPortalData && cityPortalData.name) || art.cityName || cityKey;
-
-            document.getElementById('editModalTitle').textContent = 'Редагування публікації';
-            const chVal = (art.collectionName === 'google_news' || art.channel === 'google_news') ? 'google_news' : 'city_news';
-            document.getElementById('formChannel').value = chVal;
-
-            const bindSelect = document.getElementById('formCityBinding');
-            bindSelect.options[0].textContent = cityLabel;
-            bindSelect.value = (art.cityKey === 'all_cities') ? 'all' : 'current';
-
-            document.getElementById('formRubric').value = art.rubric || 'Громада та суспільство';
-            document.getElementById('formTitle').value = art.title || '';
-            document.getElementById('formPhotos').value = Array.isArray(art.photos) ? art.photos.join(', ') : '';
-            document.getElementById('formYoutube').value = art.youtube || art.video || '';
-            document.getElementById('formPanorama').value = art.panorama || '';
-            document.getElementById('newsRichEditor').innerHTML = art.htmlContent
-                ? sanitizeHtml(art.htmlContent)
-                : (art.text || '').replace(/\n/g, '<br>');
-            document.getElementById('formAdText').value = art.adText || '';
-            document.getElementById('formAdLink').value = art.adLink || '';
-
-            renderFormScenes(storyScenes);
-
-            const modal = document.getElementById('editNewsModal');
+            const modal = document.getElementById('editArticleModal');
             modal.classList.remove('hidden');
             modal.classList.add('flex');
         }
 
-        function openCreateNewsModal() {
-            const user = currentUser || auth.currentUser;
-            if (!user) return;
-            isCreatingNewArticle = true;
-            const cityLabel = (cityPortalData && cityPortalData.name) || cityKey;
-
-            document.getElementById('editModalTitle').textContent = 'Новий матеріал Google Новин';
-            document.getElementById('formChannel').value = 'google_news';
-            const bindSelect = document.getElementById('formCityBinding');
-            bindSelect.options[0].textContent = cityLabel;
-            bindSelect.value = 'current';
-            document.getElementById('formRubric').value = 'Громада та суспільство';
-            ['formTitle', 'formPhotos', 'formYoutube', 'formPanorama', 'formAdText', 'formAdLink'].forEach(id => {
-                document.getElementById(id).value = '';
-            });
-            document.getElementById('newsRichEditor').innerHTML = '';
-            renderFormScenes([{ title: 'Вступний кадр', narration: '', photo: '', duration: 6 }]);
-
-            const modal = document.getElementById('editNewsModal');
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-        }
-
-        function closeEditNewsModal() {
-            const modal = document.getElementById('editNewsModal');
+        function closeEditArticleModal() {
+            const modal = document.getElementById('editArticleModal');
             modal.classList.remove('flex');
             modal.classList.add('hidden');
         }
 
-        async function saveArticleChanges(e) {
+        async function saveEditedArticle(e) {
             e.preventDefault();
-            const user = currentUser || auth.currentUser;
-            if (!user) return;
+            if (!canEditCurrentArticle() || !currentArticle) return;
 
-            const targetChannel = document.getElementById('formChannel').value;
-            const cityBinding = document.getElementById('formCityBinding').value;
-            const rubric = document.getElementById('formRubric').value;
-            const title = document.getElementById('formTitle').value.trim();
-            const photosRaw = document.getElementById('formPhotos').value;
+            const targetChannel = document.getElementById('editNewsChannel').value;
+            const prevCollection = currentArticle.collectionName || currentArticle.channel || 'city_news';
+            const title = document.getElementById('editNewsTitle').value.trim();
+            const rubric = document.getElementById('editNewsRubric').value;
+            const photosRaw = document.getElementById('editNewsPhotos').value;
             const photos = photosRaw ? photosRaw.split(',').map(s => s.trim()).filter(Boolean) : [];
-            const youtube = document.getElementById('formYoutube').value.trim();
-            const panorama = document.getElementById('formPanorama').value.trim();
-            const richHtml = sanitizeHtml(document.getElementById('newsRichEditor').innerHTML).trim();
-            const plainText = stripHtml(richHtml).trim();
-            const adText = document.getElementById('formAdText').value.trim();
-            const adLink = document.getElementById('formAdLink').value.trim();
-            const scenes = collectFormScenes();
+            const youtube = document.getElementById('editNewsYoutube').value.trim();
+            const panorama = document.getElementById('editNewsPanorama').value.trim();
+            const richHtml = sanitizeHtml(document.getElementById('editNewsRichEditor').innerHTML).trim();
+            const plainText = stripHtmlTags(richHtml).trim();
+            const adText = document.getElementById('editAdText').value.trim();
+            const adLink = document.getElementById('editAdLink').value.trim();
 
             if (!plainText) {
                 alert("Введіть текст публікації.");
                 return;
             }
 
-            const storageKey = `${regionKey}_${cityKey}`;
-            const currentCityTitle = (cityPortalData && cityPortalData.name) || cityKey;
-            const boundCityKey = cityBinding === 'all' ? 'all_cities' : storageKey;
-            const boundCityName = cityBinding === 'all' ? 'Усі міста' : currentCityTitle;
-
             try {
-                if (isCreatingNewArticle) {
-                    const nowStr = new Date().toLocaleString('uk-UA', {
-                        day: 'numeric',
-                        month: 'long',
-                        year: 'numeric',
-                        hour: '2-digit',
-                        minute: '2-digit'
-                    });
-                    const docRef = await db.collection(targetChannel).add({
-                        channel: targetChannel,
-                        cityKey: boundCityKey,
-                        cityName: boundCityName,
-                        regionKey,
-                        title,
-                        rubric,
-                        photos,
-                        youtube,
-                        panorama,
-                        text: plainText,
-                        htmlContent: richHtml,
-                        storyScenes: scenes,
-                        adText,
-                        adLink,
-                        userEmail: user.email,
-                        author: user.email,
-                        date: nowStr,
-                        createdAtMs: Date.now()
-                    });
-                    closeEditNewsModal();
-                    window.location.href = `news.html?id=${encodeURIComponent(docRef.id)}&channel=${encodeURIComponent(targetChannel)}&region=${encodeURIComponent(regionKey)}&city=${encodeURIComponent(cityKey)}`;
-                    return;
-                }
-
                 if (currentArticle.isLegacy && typeof currentArticle.legacyIdx === 'number') {
-                    const docRef = db.collection('city_portals').doc(storageKey);
-                    const snap = await docRef.get();
+                    const storageKey = `${paramRegion}_${paramCity}`;
+                    const ref = db.collection('city_portals').doc(storageKey);
+                    const snap = await ref.get();
                     if (snap.exists) {
-                        const d = snap.data();
-                        d.news[currentArticle.legacyIdx] = {
-                            ...d.news[currentArticle.legacyIdx],
-                            title,
-                            rubric,
-                            photos,
-                            youtube,
-                            panorama,
+                        const arr = Array.isArray(snap.data().news) ? [...snap.data().news] : [];
+                        arr[currentArticle.legacyIdx] = {
+                            ...arr[currentArticle.legacyIdx],
+                            title, rubric, photos, youtube, panorama,
                             text: plainText,
                             htmlContent: richHtml,
-                            storyScenes: scenes,
-                            adText,
-                            adLink
+                            adText, adLink
                         };
-                        await docRef.set(d);
-                        currentArticle = { ...d.news[currentArticle.legacyIdx], isLegacy: true, legacyIdx: currentArticle.legacyIdx, collectionName: 'city_portals', cityName: currentCityTitle };
+                        await ref.update({ news: arr });
+                        renderArticleView({ ...currentArticle, title, rubric, photos, youtube, panorama, text: plainText, htmlContent: richHtml, adText, adLink });
                     }
                 } else if (currentArticle.docId) {
-                    const prevCol = currentArticle.collectionName || 'city_news';
                     const payload = {
                         channel: targetChannel,
-                        cityKey: boundCityKey,
-                        cityName: boundCityName,
-                        regionKey,
-                        title,
-                        rubric,
-                        photos,
-                        youtube,
-                        panorama,
+                        title, rubric, photos, youtube, panorama,
                         text: plainText,
                         htmlContent: richHtml,
-                        storyScenes: scenes,
-                        adText,
-                        adLink,
+                        adText, adLink,
                         updatedAtMs: Date.now()
                     };
-
-                    if (prevCol !== targetChannel) {
-                        const added = await db.collection(targetChannel).add({
+                    if (prevCollection !== targetChannel) {
+                        const newRef = await db.collection(targetChannel).add({
+                            ...currentArticle,
                             ...payload,
-                            userEmail: currentArticle.userEmail || user.email,
-                            author: currentArticle.author || user.email,
-                            date: currentArticle.date || new Date().toLocaleDateString('uk-UA'),
                             createdAtMs: currentArticle.createdAtMs || Date.now()
                         });
-                        await db.collection(prevCol).doc(currentArticle.docId).delete();
-                        closeEditNewsModal();
-                        window.location.href = `news.html?id=${encodeURIComponent(added.id)}&channel=${encodeURIComponent(targetChannel)}&region=${encodeURIComponent(regionKey)}&city=${encodeURIComponent(cityKey)}`;
+                        await db.collection(prevCollection).doc(currentArticle.docId).delete();
+                        window.location.href = `news.html?id=${encodeURIComponent(newRef.id)}&channel=${encodeURIComponent(targetChannel)}&region=${encodeURIComponent(paramRegion)}&city=${encodeURIComponent(paramCity)}`;
                         return;
                     } else {
                         await db.collection(targetChannel).doc(currentArticle.docId).update(payload);
-                        currentArticle = { ...currentArticle, ...payload };
+                        renderArticleView({ ...currentArticle, ...payload });
                     }
                 }
-
-                closeEditNewsModal();
-                renderArticleView();
+                closeEditArticleModal();
             } catch (err) {
-                alert("Помилка збереження: " + err.message);
+                alert("Помилка збереження змін: " + err.message);
             }
         }
 
         async function deleteCurrentArticle() {
-            if (!canManageCurrentArticle() || !currentArticle) return;
-            if (!confirm("Видалити цю публікацію остаточно?")) return;
+            if (!canEditCurrentArticle() || !currentArticle) return;
+            if (!confirm("Видалити цю публікацію назавжди?")) return;
 
             try {
                 if (currentArticle.isLegacy && typeof currentArticle.legacyIdx === 'number') {
-                    const storageKey = `${regionKey}_${cityKey}`;
-                    const docRef = db.collection('city_portals').doc(storageKey);
-                    const snap = await docRef.get();
+                    const storageKey = `${paramRegion}_${paramCity}`;
+                    const ref = db.collection('city_portals').doc(storageKey);
+                    const snap = await ref.get();
                     if (snap.exists) {
-                        const d = snap.data();
-                        d.news.splice(currentArticle.legacyIdx, 1);
-                        await docRef.set(d);
+                        const arr = (snap.data().news || []).filter((_, i) => i !== currentArticle.legacyIdx);
+                        await ref.update({ news: arr });
                     }
-                } else if (currentArticle.docId && currentArticle.collectionName) {
-                    await db.collection(currentArticle.collectionName).doc(currentArticle.docId).delete();
+                } else if (currentArticle.docId) {
+                    const col = currentArticle.collectionName || currentArticle.channel || 'city_news';
+                    await db.collection(col).doc(currentArticle.docId).delete();
                 }
-                window.location.href = `city.html?region=${encodeURIComponent(regionKey)}&city=${encodeURIComponent(cityKey)}`;
+                window.location.href = 'gnews.html';
             } catch (err) {
                 alert("Помилка видалення: " + err.message);
             }
         }
 
-        async function copyArticleShareLink() {
-            try {
-                await navigator.clipboard.writeText(window.location.href);
-                const lbl = document.getElementById('copyLinkLabel');
-                if (lbl) {
-                    lbl.textContent = 'Скопійовано';
-                    setTimeout(() => { lbl.textContent = 'Скопіювати посилання'; }, 2000);
-                }
-            } catch {
-                prompt("Скопіюйте посилання:", window.location.href);
-            }
-        }
+        document.addEventListener('DOMContentLoaded', loadArticle);
     </script>
 </body>
 </html>

@@ -119,6 +119,25 @@
             text-decoration: underline;
         }
 
+        #editNewsRichEditor {
+            max-width: 100%;
+            overflow-x: hidden;
+            overflow-y: auto;
+            word-break: break-word;
+            overflow-wrap: anywhere;
+        }
+        #editNewsRichEditor p,
+        #editNewsRichEditor div {
+            margin: 0.25rem 0;
+        }
+        #editNewsRichEditor p:first-child,
+        #editNewsRichEditor div:first-child {
+            margin-top: 0;
+        }
+        #editNewsRichEditor p:last-child,
+        #editNewsRichEditor div:last-child {
+            margin-bottom: 0;
+        }
         #editNewsRichEditor:empty:before {
             content: attr(data-placeholder);
             color: #94a3b8;
@@ -376,15 +395,16 @@
                 <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1">Текст публікації *</label>
                     <div class="flex flex-wrap items-center gap-1 p-2 bg-slate-200/80 border border-b-0 border-slate-300 rounded-t-lg">
-                        <button type="button" onmousedown="event.preventDefault(); formatEditor('editNewsRichEditor', 'bold')" class="editor-tool-btn font-bold"><i class="fa-solid fa-bold"></i></button>
-                        <button type="button" onmousedown="event.preventDefault(); formatEditor('editNewsRichEditor', 'italic')" class="editor-tool-btn italic"><i class="fa-solid fa-italic"></i></button>
-                        <button type="button" onmousedown="event.preventDefault(); formatEditor('editNewsRichEditor', 'underline')" class="editor-tool-btn underline"><i class="fa-solid fa-underline"></i></button>
-                        <button type="button" onmousedown="event.preventDefault(); formatEditorBlock('editNewsRichEditor', 'H3')" class="editor-tool-btn font-bold">H3</button>
-                        <button type="button" onmousedown="event.preventDefault(); formatEditorBlock('editNewsRichEditor', 'BLOCKQUOTE')" class="editor-tool-btn"><i class="fa-solid fa-quote-right"></i></button>
-                        <button type="button" onmousedown="event.preventDefault(); formatEditor('editNewsRichEditor', 'insertUnorderedList')" class="editor-tool-btn"><i class="fa-solid fa-list-ul"></i></button>
-                        <button type="button" onmousedown="event.preventDefault(); insertEditorLink('editNewsRichEditor')" class="editor-tool-btn"><i class="fa-solid fa-link"></i></button>
+                        <button type="button" onmousedown="event.preventDefault(); formatEditor('editNewsRichEditor', 'bold')" class="editor-tool-btn font-bold" title="Жирний"><i class="fa-solid fa-bold"></i></button>
+                        <button type="button" onmousedown="event.preventDefault(); formatEditor('editNewsRichEditor', 'italic')" class="editor-tool-btn italic" title="Курсив"><i class="fa-solid fa-italic"></i></button>
+                        <button type="button" onmousedown="event.preventDefault(); formatEditor('editNewsRichEditor', 'underline')" class="editor-tool-btn underline" title="Підкреслений"><i class="fa-solid fa-underline"></i></button>
+                        <button type="button" onmousedown="event.preventDefault(); formatEditorBlock('editNewsRichEditor', 'H3')" class="editor-tool-btn font-bold" title="Підзаголовок">H3</button>
+                        <button type="button" onmousedown="event.preventDefault(); formatEditorBlock('editNewsRichEditor', 'BLOCKQUOTE')" class="editor-tool-btn" title="Цитата"><i class="fa-solid fa-quote-right"></i></button>
+                        <button type="button" onmousedown="event.preventDefault(); formatEditor('editNewsRichEditor', 'insertUnorderedList')" class="editor-tool-btn" title="Список"><i class="fa-solid fa-list-ul"></i></button>
+                        <button type="button" onmousedown="event.preventDefault(); insertEditorLink('editNewsRichEditor')" class="editor-tool-btn" title="Посилання"><i class="fa-solid fa-link"></i></button>
+                        <button type="button" onmousedown="event.preventDefault(); clearEditorFormatting('editNewsRichEditor')" class="editor-tool-btn" title="Прибрати форматування"><i class="fa-solid fa-eraser"></i> Очистити</button>
                     </div>
-                    <div id="editNewsRichEditor" contenteditable="true" data-placeholder="Текст матеріалу..." class="w-full min-h-[140px] max-h-[260px] overflow-y-auto px-3 py-2 text-xs sm:text-sm bg-white border border-slate-300 rounded-b-lg text-slate-800 shadow-inner"></div>
+                    <div id="editNewsRichEditor" contenteditable="true" data-placeholder="Текст матеріалу..." class="w-full min-h-[140px] max-h-[260px] px-3 py-2 text-xs sm:text-sm bg-white border border-slate-300 rounded-b-lg text-slate-800 shadow-inner"></div>
                 </div>
 
                 <div class="p-3 bg-white rounded-lg border border-slate-300 shadow-2xs grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -861,6 +881,35 @@
                 document.execCommand('createLink', false, url);
             }
         }
+
+        function clearEditorFormatting(editorId) {
+            const editor = document.getElementById(editorId);
+            if (!editor) return;
+            const plain = (editor.innerText || '')
+                .replace(/\r\n/g, '\n')
+                .replace(/\n{3,}/g, '\n\n')
+                .trim();
+            editor.innerHTML = plain
+                ? plain.split(/\n{2,}/).map(block => `<p>${escapeAttr(block).replace(/\n/g, '<br>')}</p>`).join('')
+                : '';
+        }
+
+        document.getElementById('editNewsRichEditor')?.addEventListener('paste', (e) => {
+            e.preventDefault();
+            const text = (e.clipboardData || window.clipboardData)?.getData('text/plain') || '';
+            const cleaned = text
+                .replace(/\r\n/g, '\n')
+                .replace(/\n{3,}/g, '\n\n')
+                .trim();
+            const paragraphs = cleaned
+                ? cleaned.split(/\n{2,}/).map(part => `<p>${escapeAttr(part).replace(/\n/g, '<br>')}</p>`).join('')
+                : '';
+            if (typeof document.execCommand === 'function') {
+                document.execCommand('insertHTML', false, paragraphs);
+            } else {
+                e.currentTarget.innerHTML += paragraphs;
+            }
+        });
 
         function openEditArticleModal() {
             if (!canEditCurrentArticle() || !currentArticle) return;

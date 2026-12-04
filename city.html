@@ -380,10 +380,7 @@
                 </div>
 
                 <div class="flex items-center flex-wrap gap-2">
-                    <button id="gnewsScopeCityBtn" onclick="setGoogleNewsScope('city')" class="px-3 py-1.5 rounded-lg bg-slate-600 text-white text-xs font-bold shadow-2xs cursor-pointer">
-                        По місту
-                    </button>
-                    <button id="gnewsScopeAllBtn" onclick="setGoogleNewsScope('all')" class="px-3 py-1.5 rounded-lg bg-white text-slate-700 border border-slate-300 shadow-2xs text-xs font-bold cursor-pointer">
+                    <button id="gnewsScopeAllBtn" onclick="setGoogleNewsScope('all')" class="px-3 py-1.5 rounded-lg bg-slate-600 text-white text-xs font-bold shadow-2xs cursor-pointer">
                         Усі Google Новини
                     </button>
                     <a href="gnews.html" class="btn-slate-secondary px-3 py-1.5 rounded-lg text-xs flex items-center gap-1" title="Перейти до загальної стрічки публікацій">
@@ -761,10 +758,6 @@
 
                 <div class="flex items-center justify-between gap-2 flex-wrap pt-1">
                     <label class="flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer">
-                        <input type="checkbox" id="inputAutoStoryScenes" checked class="rounded text-slate-600 w-4 h-4 cursor-pointer">
-                        <span>Сформувати сцени сюжету для розкадровки в <code class="text-slate-800">news.html</code></span>
-                    </label>
-                    <label class="flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer">
                         <input type="checkbox" id="inputOpenAfterCreate" class="rounded text-slate-600 w-4 h-4 cursor-pointer">
                         <span>Відкрити в <code class="text-slate-800">news.html</code> після збереження</span>
                     </label>
@@ -888,7 +881,7 @@
         let currentBusinessPage = 1;
         let currentNewsPage = 1;
         let selectedNewsRubric = 'all';
-        let googleNewsScope = 'city';
+        let googleNewsScope = 'all';
         const ITEMS_PER_PAGE = 6;
         let activeCityData = null;
         let communityNewsList = [];
@@ -2071,15 +2064,12 @@
         }
 
         function setGoogleNewsScope(scope) {
-            googleNewsScope = scope;
-            const cityBtn = document.getElementById('gnewsScopeCityBtn');
+            googleNewsScope = scope === 'city' ? 'city' : 'all';
             const allBtn = document.getElementById('gnewsScopeAllBtn');
-            if (scope === 'city') {
-                cityBtn.className = "px-3 py-1.5 rounded-lg bg-slate-600 text-white text-xs font-bold shadow-2xs cursor-pointer";
-                allBtn.className = "px-3 py-1.5 rounded-lg bg-white text-slate-700 border border-slate-300 shadow-2xs text-xs font-bold cursor-pointer";
-            } else {
-                allBtn.className = "px-3 py-1.5 rounded-lg bg-slate-600 text-white text-xs font-bold shadow-2xs cursor-pointer";
-                cityBtn.className = "px-3 py-1.5 rounded-lg bg-white text-slate-700 border border-slate-300 shadow-2xs text-xs font-bold cursor-pointer";
+            if (allBtn) {
+                allBtn.className = googleNewsScope === 'all'
+                    ? "px-3 py-1.5 rounded-lg bg-slate-600 text-white text-xs font-bold shadow-2xs cursor-pointer"
+                    : "px-3 py-1.5 rounded-lg bg-white text-slate-700 border border-slate-300 shadow-2xs text-xs font-bold cursor-pointer";
             }
             renderGoogleNewsGrid();
         }
@@ -2109,7 +2099,6 @@
                 document.getElementById(id).value = '';
             });
             document.getElementById('newsRichEditor').innerHTML = '';
-            document.getElementById('inputAutoStoryScenes').checked = true;
             document.getElementById('inputOpenAfterCreate').checked = normalizedChannel === 'google_news';
 
             const modal = document.getElementById('addNewsModal');
@@ -2163,7 +2152,6 @@
                 : (item.text || '').replace(/\n/g, '<br>');
             document.getElementById('inputAdText').value = item.adText || '';
             document.getElementById('inputAdLink').value = item.adLink || '';
-            document.getElementById('inputAutoStoryScenes').checked = false;
             document.getElementById('inputOpenAfterCreate').checked = false;
 
             const modal = document.getElementById('addNewsModal');
@@ -2195,7 +2183,7 @@
             const panorama = document.getElementById('inputNewsPanorama').value.trim();
             const richHtml = sanitizeHtml(document.getElementById('newsRichEditor').innerHTML).trim();
             const plainText = stripHtmlTags(richHtml).trim();
-            const autoScenes = document.getElementById('inputAutoStoryScenes')?.checked;
+            const autoScenes = false;
             const openAfterCreate = document.getElementById('inputOpenAfterCreate')?.checked;
 
             if (!plainText) {

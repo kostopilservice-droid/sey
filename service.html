@@ -21,7 +21,6 @@
             --card-bg: #ffffff;
             --text: #1e293b;
             --muted: #64748b;
-            --border: #e2e8f0;
         }
         * { box-sizing: border-box; }
         body {
@@ -656,6 +655,15 @@
       const alertBox = document.getElementById('orderFormAlert');
       const submitBtn = document.getElementById('submitOrderBtn');
 
+      function escapeHtml(value) {
+        return String(value ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
       function setFormAlert(type, message) {
         if (!alertBox) return;
         if (!message) {
@@ -673,7 +681,7 @@
           if (user) {
             const label = user.displayName || user.email || 'Профіль активний';
             authStatusEl.href = 'index.html#auth-section';
-            authStatusEl.innerHTML = `<i class="fa-solid fa-circle-check"></i><span>${label}</span>`;
+            authStatusEl.innerHTML = `<i class="fa-solid fa-circle-check"></i><span>${escapeHtml(label)}</span>`;
           } else {
             authStatusEl.href = 'index.html#auth-section';
             authStatusEl.innerHTML = `<i class="fa-solid fa-right-to-bracket"></i><span>Увійти для заявки</span>`;
@@ -741,7 +749,7 @@
             createdAt: serverTimestamp()
           });
 
-          setFormAlert('success', 'Дякуємо! Заявку успішно прийнято — майстер зв’яжеться найближчим часом.');
+          setFormAlert('success', 'Дякуємо! Заявку успішно прийнято. Ми зв’яжемося з Вами найближчим часом.');
           document.getElementById('serviceOrderForm').reset();
           setTimeout(() => {
             closeOrderModal();

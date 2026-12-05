@@ -264,12 +264,25 @@
       .ticker-wrapper {
         overflow: hidden;
         width: 100%;
+        position: relative;
+      }
+
+      @keyframes tickerMove {
+        0% { transform: translateX(0); }
+        100% { transform: translateX(-50%); }
       }
 
       .ticker-track {
         display: flex;
+        flex-wrap: nowrap;
         gap: 12px;
         width: max-content;
+        animation: tickerMove 30s linear infinite;
+        padding: 4px 0;
+      }
+
+      .ticker-track:hover {
+        animation-play-state: paused;
       }
 
       .ticker-item {
@@ -708,7 +721,7 @@
                       </div>
 
                       <div style="padding: 16px; background: white;">
-                          <h4 id="sidebarBannerTitle" style="font-weight: 800; font-size: 1rem; color: #1e293b; margin: 0 0 4px 0;">Оцінка Нерухомості</h4>
+                          <h4 id="sidebarBannerTitle" style="font-weight: 800; font-size: 1rem; color: #1e3a8a; margin: 0 0 4px 0;">Оцінка Нерухомості</h4>
                           <p id="sidebarBannerSubtitle" style="font-size: 0.8rem; color: #64748b; margin: 0; font-weight: 500;">Твоє місто</p>
                           <div style="margin-top: 12px;">
                               <span id="sidebarBannerBtnText" class="slider-cta-btn">Дізнатися більше <i class="fa-solid fa-arrow-right" style="font-size: 11px; margin-left: 4px;"></i></span>
@@ -2016,10 +2029,10 @@
               </div>
 
               <div id="detailContactBox" style="display: flex; gap: 10px; flex-wrap: wrap;">
-  <button type="button" id="revealSellerPhoneBtn" class="btn-primary" style="flex: 1; justify-content: center; padding: 10px;">
-    <i class="fa-solid fa-phone"></i> <b>Показати телефон продавця</b>
-  </button>
-</div>
+                <button type="button" id="revealSellerPhoneBtn" class="btn-primary" style="flex: 1; justify-content: center; padding: 10px;">
+                  <i class="fa-solid fa-phone"></i> <b>Показати телефон продавця</b>
+                </button>
+              </div>
 
               <div>
                 <button type="button" onclick="shareProductPage()" class="btn-primary" style="background: #475569; width: 100%; justify-content: center; padding: 9px;">
@@ -2069,6 +2082,22 @@
           </div>
         `;
         window.scrollTo(0, 0);
+
+        const revealPhoneBtn = document.getElementById('revealSellerPhoneBtn');
+        if (revealPhoneBtn) {
+          revealPhoneBtn.addEventListener('click', () => {
+            const box = document.getElementById('detailContactBox');
+            if (!box) return;
+            if (item.contact) {
+              box.innerHTML = `<a href="tel:${item.contact}" style="white-space: nowrap; display: inline-block; flex: 1; text-align: center; text-decoration: none; padding: 10px; background: #059669; color: white; border-radius: 8px; font-weight: bold;">${item.contact}</a><button type="button" id="copySellerPhoneBtn" style="background: #f1f5f9; border: 1px solid #cbd5e1; padding: 0 14px; border-radius: 8px; cursor: pointer; font-weight: bold; font-size: 0.78rem;"><i class="fa-regular fa-copy"></i></button>`;
+              document.getElementById('copySellerPhoneBtn')?.addEventListener('click', () => {
+                navigator.clipboard.writeText(item.contact).then(() => alert('Номер скопійовано!'));
+              });
+            } else {
+              box.innerHTML = `<span style="font-size: 0.82rem; color: #64748b;">Контактний номер вказано в описі.</span>`;
+            }
+          });
+        }
 
         try {
           const revQuery = query(collection(db, "shop_reviews"), where("listingId", "==", id));

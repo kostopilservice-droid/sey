@@ -57,7 +57,7 @@
           <a href="admin.html" class="px-3 py-2 rounded-lg text-slate-300 hover:text-white hover:bg-slate-800/60 transition-all flex items-center gap-1.5">
             <i class="fa-solid fa-sliders text-indigo-400"></i> Параметри
           </a>
-          <a href="#" class="px-3 py-2 rounded-lg bg-blue-600 text-white shadow-md flex items-center gap-1.5">
+          <a href="chat.html" class="px-3 py-2 rounded-lg bg-blue-600 text-white shadow-md flex items-center gap-1.5">
             <i class="fa-solid fa-tower-broadcast"></i> Технічний ефір
           </a>
           <a href="account.html" class="px-3 py-2 rounded-lg text-slate-300 hover:text-white hover:bg-slate-800/60 transition-all flex items-center gap-1.5">
@@ -65,7 +65,7 @@
           </a>
         </nav>
 
-        <button onClick="toggleMobileMenu()" class="md:hidden text-slate-300 hover:text-white p-2 text-xl focus:outline-none">
+        <button type="button" onClick="toggleMobileMenu()" class="md:hidden text-slate-300 hover:text-white p-2 text-xl focus:outline-none">
           <i class="fa-solid fa-bars"></i>
         </button>
       </div>
@@ -76,7 +76,7 @@
       <a href="service.html" class="block py-2 text-slate-300"><i class="fa-solid fa-wrench mr-2 text-sky-400"></i> Сервіс</a>
       <a href="baza.html" class="block py-2 text-slate-300"><i class="fa-solid fa-book-open mr-2 text-amber-400"></i> База знань</a>
       <a href="admin.html" class="block py-2 text-slate-300"><i class="fa-solid fa-sliders mr-2 text-indigo-400"></i> Параметри</a>
-      <a href="#" class="block py-2 text-white font-bold"><i class="fa-solid fa-tower-broadcast mr-2 text-blue-400"></i> Технічний ефір</a>
+      <a href="chat.html" class="block py-2 text-white font-bold"><i class="fa-solid fa-tower-broadcast mr-2 text-blue-400"></i> Технічний ефір</a>
       <a href="account.html" class="block py-2 text-slate-300"><i class="fa-solid fa-user mr-2 text-emerald-400"></i> Особистий кабінет</a>
     </div>
   </header>
@@ -92,7 +92,7 @@
       </div>
 
       <div class="flex items-center gap-3 flex-wrap">
-        <button onClick="createGoogleMeetRoom()" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl shadow transition-all flex items-center gap-2 cursor-pointer">
+        <button type="button" onClick="createGoogleMeetRoom()" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl shadow transition-all flex items-center gap-2 cursor-pointer">
           <i class="fa-solid fa-video text-sm"></i> Створити Google Meet
         </button>
         <span class="bg-amber-500/10 text-amber-400 border border-amber-500/20 text-xs font-extrabold px-3 py-1.5 rounded-full inline-flex items-center gap-1.5">
@@ -112,10 +112,10 @@
         </div>
       </div>
       <div class="flex items-center gap-2 w-full sm:w-auto">
-        <a id="joinMeetBtn" href="#" target="_blank" class="flex-1 sm:flex-none px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl text-center shadow transition-all">
+        <a id="joinMeetBtn" href="https://meet.google.com" target="_blank" rel="noopener noreferrer" class="flex-1 sm:flex-none px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl text-center shadow transition-all">
           Приєднатися до Meet ➔
         </a>
-        <button onClick="shareMeetToChat()" class="flex-1 sm:flex-none px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold rounded-xl shadow transition-all flex items-center justify-center gap-1.5 cursor-pointer">
+        <button type="button" onClick="shareMeetToChat()" class="flex-1 sm:flex-none px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold rounded-xl shadow transition-all flex items-center justify-center gap-1.5 cursor-pointer">
           <i class="fa-solid fa-share-nodes"></i> Опублікувати в чат
         </button>
       </div>
@@ -224,6 +224,25 @@
   </footer>
 
   <script>
+    function safeUrl(rawUrl, fallback = '#') {
+      if (typeof window.safeUrl === 'function') {
+        return window.safeUrl(rawUrl, fallback);
+      }
+      const trimmed = String(rawUrl ?? '').trim();
+      if (!trimmed) return fallback;
+      if (/^(https?:\/\/|\/|\.\/|\.\.\/)/i.test(trimmed)) {
+        return trimmed;
+      }
+      return fallback;
+    }
+
+    function sanitizeMeetUrl(rawUrl) {
+      const valid = safeUrl(rawUrl, 'https://meet.google.com');
+      return /^https:\/\/meet\.google\.com(\/[A-Za-z0-9-]+)?$/i.test(valid)
+        ? valid
+        : 'https://meet.google.com';
+    }
+
     const firebaseConfig = {
       apiKey: "AIzaSyBlKoP6-M8tdrKq88bSdnWSnak5Gpddnpk",
       authDomain: "neoservice-ks-ua.firebaseapp.com",
@@ -247,7 +266,7 @@
       const p2 = Math.random().toString(36).substring(2, 6);
       const p3 = Math.random().toString(36).substring(2, 5);
 
-      currentMeetUrl = `https://meet.google.com/${p1}-${p2}-${p3}`;
+      currentMeetUrl = sanitizeMeetUrl(`https://meet.google.com/${p1}-${p2}-${p3}`);
 
       const banner = document.getElementById('meetActiveBanner');
       const linkDisplay = document.getElementById('meetLinkDisplay');
@@ -268,7 +287,8 @@
         return;
       }
 
-      const meetMessage = `📹 Розпочато відеоконференцію Google Meet для спільного обговорення: ${currentMeetUrl}`;
+      const safeMeet = sanitizeMeetUrl(currentMeetUrl);
+      const meetMessage = `📹 Розпочато відеоконференцію Google Meet для спільного обговорення: ${safeMeet}`;
 
       try {
         await db.collection('chat').add({
@@ -290,7 +310,7 @@
       if (user) {
         container.innerHTML = `
           <form onsubmit="sendChatMessage(event)" class="flex gap-2">
-            <input type="text" id="chatInput" required placeholder="Напишіть у чат технічного ефіру..."
+            <input type="text" id="chatInput" required maxlength="1000" placeholder="Напишіть у чат технічного ефіру..."
                    class="flex-grow px-3.5 py-2.5 text-xs bg-slate-900 border border-slate-700 rounded-xl text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-600">
             <button type="submit" class="px-4 py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs rounded-xl shadow transition-colors flex items-center gap-1.5 cursor-pointer">
               <span>Надіслати</span> <i class="fa-solid fa-paper-plane"></i>
@@ -308,6 +328,37 @@
         `;
       }
     });
+
+    function appendFormattedMessageText(targetEl, rawText) {
+      const str = String(rawText ?? '');
+      const urlRegex = /(https?:\/\/[^\s<>"']+)/gi;
+      let lastIndex = 0;
+      let match;
+
+      while ((match = urlRegex.exec(str)) !== null) {
+        if (match.index > lastIndex) {
+          targetEl.appendChild(document.createTextNode(str.slice(lastIndex, match.index)));
+        }
+        const candidateUrl = match[0];
+        const validHref = safeUrl(candidateUrl, '');
+        if (validHref) {
+          const linkEl = document.createElement('a');
+          linkEl.href = validHref;
+          linkEl.target = '_blank';
+          linkEl.rel = 'noopener noreferrer';
+          linkEl.className = 'text-emerald-400 underline hover:text-emerald-300 break-all';
+          linkEl.textContent = candidateUrl;
+          targetEl.appendChild(linkEl);
+        } else {
+          targetEl.appendChild(document.createTextNode(candidateUrl));
+        }
+        lastIndex = match.index + candidateUrl.length;
+      }
+
+      if (lastIndex < str.length) {
+        targetEl.appendChild(document.createTextNode(str.slice(lastIndex)));
+      }
+    }
 
     db.collection('chat').orderBy('createdAt', 'asc').onSnapshot(snapshot => {
       const chatContainer = document.getElementById('chatMessages');
@@ -329,13 +380,26 @@
 
         const shortEmail = (msg.userEmail || 'Гість').split('@')[0];
 
-        msgDiv.innerHTML = `
-          <div class="flex items-center justify-between mb-1 gap-2">
-            <span class="font-bold text-xs text-blue-400">${escapeHtml(shortEmail)}</span>
-            <span class="text-[9px] text-slate-500">${timeStr}</span>
-          </div>
-          <p class="text-xs text-slate-200 break-words">${escapeHtml(msg.text)}</p>
-        `;
+        const headerDiv = document.createElement('div');
+        headerDiv.className = 'flex items-center justify-between mb-1 gap-2';
+
+        const authorSpan = document.createElement('span');
+        authorSpan.className = 'font-bold text-xs text-blue-400';
+        authorSpan.textContent = shortEmail;
+
+        const timeSpan = document.createElement('span');
+        timeSpan.className = 'text-[9px] text-slate-500';
+        timeSpan.textContent = timeStr;
+
+        headerDiv.appendChild(authorSpan);
+        headerDiv.appendChild(timeSpan);
+
+        const bodyP = document.createElement('p');
+        bodyP.className = 'text-xs text-slate-200 break-words';
+        appendFormattedMessageText(bodyP, msg.text);
+
+        msgDiv.appendChild(headerDiv);
+        msgDiv.appendChild(bodyP);
         chatContainer.appendChild(msgDiv);
       });
 
@@ -367,10 +431,14 @@
           createdAt: firebase.firestore.FieldValue.serverTimestamp()
         });
 
-        const userRef = db.collection('users').doc(user.uid);
-        await userRef.set({
-          points: firebase.firestore.FieldValue.increment(5)
-        }, { merge: true });
+        try {
+          const userRef = db.collection('users').doc(user.uid);
+          await userRef.set({
+            points: firebase.firestore.FieldValue.increment(5)
+          }, { merge: true });
+        } catch (pointsErr) {
+          console.warn("Не вдалося оновити бали користувача:", pointsErr);
+        }
 
         input.value = '';
       } catch (err) {
@@ -382,11 +450,6 @@
     function toggleMobileMenu() {
       const menu = document.getElementById('mobileMenu');
       menu.classList.toggle('hidden');
-    }
-
-    function escapeHtml(text) {
-      if (!text) return '';
-      return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;");
     }
   </script>
 </body>

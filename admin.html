@@ -3,19 +3,23 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
   <title>Адмін-панель — Neoservice.ks.ua</title>
-  
+
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
-  
+
   <!-- Font Awesome Icons -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-  
+
+  <!-- Утиліти безпеки DOM -->
+  <script type="module" src="./js/dom-security.js"></script>
+
   <!-- Firebase SDKs (Compat v9) -->
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
-  
+
   <script>
     tailwind.config = {
       theme: {
@@ -32,7 +36,6 @@
     }
   </script>
   <style>
-    /* Стилі для редактора орфографічного форматування */
     .editor-content {
       min-height: 220px;
       white-space: pre-wrap;
@@ -55,7 +58,7 @@
   <header class="bg-brand-header text-white shadow-lg sticky top-0 z-40">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       <div class="flex items-center justify-between h-16">
-        
+
         <a href="index.html" class="flex items-center space-x-3 group">
           <div class="w-10 h-10 bg-blue-600 rounded-xl flex items-center justify-center font-bold text-xl shadow-md">
             🧙‍♂️
@@ -89,7 +92,7 @@
   <!-- MAIN CONTAINER                             -->
   <!-- ========================================== -->
   <main class="max-w-5xl mx-auto px-4 py-8 flex-grow w-full space-y-8">
-    
+
     <!-- БЛОК АВТОРИЗАЦІЇ -->
     <div id="loginCard" class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm hidden">
       <h2 class="text-sm font-black text-slate-900 mb-3 flex items-center gap-2">
@@ -362,8 +365,7 @@
             <span>Повний текст (з орфографічним форматуванням — індексується кожне слово) *</span>
             <span class="text-[10px] text-blue-600 font-normal">Зберігає форматування та охайно структурує абзаци</span>
           </label>
-          
-          <!-- Тулбар редактора -->
+
           <div class="flex flex-wrap items-center gap-1 p-2 bg-slate-100 border border-slate-300 border-b-0 rounded-t-xl text-xs">
             <select onchange="execCmd('fontName', this.value)" class="px-2 py-1 border rounded bg-white text-xs">
               <option value="sans-serif">Sans-Serif</option>
@@ -372,7 +374,7 @@
               <option value="Courier New">Monospace</option>
               <option value="Georgia">Georgia</option>
             </select>
-            
+
             <select onchange="execCmd('fontSize', this.value)" class="px-2 py-1 border rounded bg-white text-xs">
               <option value="3">Звичайний</option>
               <option value="1">Малий</option>
@@ -385,7 +387,7 @@
             <button type="button" onclick="execCmd('bold')" class="p-1.5 hover:bg-slate-200 rounded text-slate-700 font-bold" title="Жирний (Ctrl+B)"><b>B</b></button>
             <button type="button" onclick="execCmd('italic')" class="p-1.5 hover:bg-slate-200 rounded text-slate-700 italic" title="Курсив (Ctrl+I)"><i>I</i></button>
             <button type="button" onclick="execCmd('underline')" class="p-1.5 hover:bg-slate-200 rounded text-slate-700 underline" title="Підкреслений (Ctrl+U)"><u>U</u></button>
-            
+
             <div class="h-4 w-[1px] bg-slate-300 mx-1"></div>
 
             <button type="button" onclick="execCmd('justifyLeft')" class="p-1.5 hover:bg-slate-200 rounded text-slate-700" title="По лівому краю"><i class="fa-solid fa-align-left"></i></button>
@@ -399,7 +401,6 @@
             <button type="button" onclick="execCmd('insertHTML', '<br>')" class="p-1.5 hover:bg-slate-200 rounded text-slate-700 text-[10px] font-bold" title="Перенос на новий рядок">⏎ Рядок</button>
           </div>
 
-          <!-- Поле редагування з збереженням структури -->
           <div id="articleEditor" contenteditable="true" oninput="updateSeoPreview(); saveArticleDraft();" class="editor-content w-full p-3 text-xs border border-slate-300 rounded-b-xl bg-white focus:outline-none focus:ring-2 focus:ring-blue-600"></div>
         </div>
 
@@ -437,7 +438,6 @@
             <textarea id="articleSeoDescription" rows="2" maxlength="200" oninput="updateSeoPreview(); saveArticleDraft();" placeholder="Автоматично береться з короткого анонсу, якщо порожньо" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-indigo-600"></textarea>
           </div>
 
-          <!-- Живий вигляд у пошуковій видачі Google -->
           <div class="bg-white p-3 rounded-xl border border-slate-200 space-y-1">
             <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Попередній перегляд у пошуку Google:</div>
             <div class="text-[11px] text-emerald-700 truncate">https://neoservice.ks.ua › <span id="googlePreviewPath">baza.html</span></div>
@@ -505,6 +505,40 @@
       sport_posts: 'sport'
     };
 
+    function esc(value) {
+      if (typeof window.escapeHtml === 'function') {
+        return window.escapeHtml(value);
+      }
+      if (value === null || value === undefined) return '';
+      return String(value)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function safeLink(url, fallback = '#') {
+      if (typeof window.safeUrl === 'function') {
+        return window.safeUrl(url, fallback);
+      }
+      if (!url || typeof url !== 'string') return fallback;
+      const trimmed = url.trim();
+      if (/^(https?:|mailto:|tel:|\/|\.\/|\.\.\/)/i.test(trimmed)) {
+        return esc(trimmed);
+      }
+      return fallback;
+    }
+
+    function sanitizeRich(dirtyHtml) {
+      if (typeof window.sanitizeRichHtml === 'function') {
+        return window.sanitizeRichHtml(dirtyHtml);
+      }
+      const div = document.createElement('div');
+      div.textContent = dirtyHtml || '';
+      return div.innerHTML;
+    }
+
     function isAdminEmail(email) {
       if (!email) return false;
       return ALLOWED_ADMINS.some(adminEmail => adminEmail.toLowerCase() === email.trim().toLowerCase());
@@ -518,7 +552,7 @@
       messagingSenderId: "528941827813",
       appId: "1:528941827813:web:354ef989d200087634b60c",
       measurementId: "G-BYGHEHVYY3"
-    }; 
+    };
 
     if (!firebase.apps.length) {
       firebase.initializeApp(firebaseConfig);
@@ -554,7 +588,7 @@
         .filter(line => line.length > 0);
 
       if (lines.length === 0) return '';
-      return lines.map(line => `<p>${line}</p>`).join('');
+      return lines.map(line => `<p>${sanitizeRich(line)}</p>`).join('');
     }
 
     function serializeEditorContent(editorEl) {
@@ -565,17 +599,16 @@
           block.innerHTML = '';
         }
       });
-      return normalizeLineBreaksToHtml(clone.innerHTML);
+      return normalizeLineBreaksToHtml(sanitizeRich(clone.innerHTML));
     }
 
     function stripHtmlToPlainText(html) {
       if (!html) return '';
       const tmp = document.createElement('div');
-      tmp.innerHTML = html;
+      tmp.innerHTML = sanitizeRich(html);
       return (tmp.textContent || tmp.innerText || '').replace(/\s+/g, ' ').trim();
     }
 
-    // Парсинг тегів через кому
     function parseTagsInput(rawTags) {
       if (!rawTags) return [];
       const seen = new Set();
@@ -589,7 +622,6 @@
         });
     }
 
-    // Повна індексація кожного слова з заголовка, опису, повного тексту, тегів та локації
     function buildFullWordIndex(parts) {
       const joined = parts.filter(Boolean).join(' ').toLowerCase();
       const words = joined.match(/[a-zа-яіїєґ0-9'-]{2,}/gi) || [];
@@ -637,7 +669,6 @@
       if (counterEl) counterEl.textContent = `Проіндексовано слів: ${words.length}`;
     }
 
-    // Чернетка статті в localStorage
     function saveArticleDraft() {
       const titleEl = document.getElementById('articleTitle');
       if (!titleEl) return;
@@ -653,7 +684,7 @@
         imagesExtra: document.getElementById('articleImagesExtra').value || '',
         youtubeUrl: document.getElementById('youtubeUrl').value || '',
         summary: document.getElementById('articleSummary').value || '',
-        editorHtml: document.getElementById('articleEditor').innerHTML || '',
+        editorHtml: sanitizeRich(document.getElementById('articleEditor').innerHTML || ''),
         seoTitle: document.getElementById('articleSeoTitle')?.value || '',
         seoDescription: document.getElementById('articleSeoDescription')?.value || '',
         tags: document.getElementById('articleTags')?.value || ''
@@ -691,7 +722,7 @@
           previewYouTube(draft.youtubeUrl);
         }
         if (draft.summary) document.getElementById('articleSummary').value = draft.summary;
-        if (draft.editorHtml) document.getElementById('articleEditor').innerHTML = draft.editorHtml;
+        if (draft.editorHtml) document.getElementById('articleEditor').innerHTML = sanitizeRich(draft.editorHtml);
         if (draft.seoTitle && document.getElementById('articleSeoTitle')) document.getElementById('articleSeoTitle').value = draft.seoTitle;
         if (draft.seoDescription && document.getElementById('articleSeoDescription')) document.getElementById('articleSeoDescription').value = draft.seoDescription;
         if (draft.tags && document.getElementById('articleTags')) document.getElementById('articleTags').value = draft.tags;
@@ -740,11 +771,11 @@
       const artSec = document.getElementById('articlesSection');
       const backupSec = document.getElementById('backupSection');
       const adminTabs = document.getElementById('adminTabs');
-      
+
       if (user && user.email && isAdminEmail(user.email)) {
         status.textContent = '● Адмін (' + user.email + ')';
         status.className = 'text-[11px] font-bold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-600 border border-emerald-200';
-        
+
         logoutBtn.classList.remove('hidden');
         loginCard.classList.add('hidden');
         loginErrorMsg.classList.add('hidden');
@@ -767,7 +798,7 @@
 
         status.textContent = '● Не авторизовано';
         status.className = 'text-[11px] font-bold px-2.5 py-1 rounded-full bg-rose-50 text-rose-600 border border-rose-200';
-        
+
         logoutBtn.classList.add('hidden');
         loginCard.classList.remove('hidden');
 
@@ -813,7 +844,6 @@
       }
     }
 
-    // 1. Отримання та фільтрація замовлень
     function listenToRequests() {
       const tbody = document.getElementById('requestsTableBody');
       const countEl = document.getElementById('requestsCount');
@@ -847,7 +877,7 @@
 
         renderFilteredRequests();
       }, err => {
-        tbody.innerHTML = `<tr><td colspan="6" class="p-6 text-center text-rose-500">Помилка завантаження: ${err.message}</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="6" class="p-6 text-center text-rose-500">Помилка завантаження: ${esc(err.message)}</td></tr>`;
       });
     }
 
@@ -874,25 +904,34 @@
 
       filtered.forEach(data => {
         const date = data.createdAt ? new Date(data.createdAt.seconds * 1000).toLocaleString('uk-UA') : 'Щойно';
+        const safeId = esc(data.id);
+        const safeDate = esc(date);
+        const safeService = esc(data.service);
+        const safeName = esc(data.clientName);
+        const safePhone = esc(data.clientPhone);
+        const cleanPhoneDigits = String(data.clientPhone || '').replace(/[^+\d]/g, '');
+        const safeTelHref = safeLink(cleanPhoneDigits ? `tel:${cleanPhoneDigits}` : '#', '#');
+        const safeDesc = esc(data.description);
+
         const tr = document.createElement('tr');
         tr.className = "hover:bg-slate-50 transition-colors";
         tr.innerHTML = `
-          <td class="p-3 text-[10px] text-slate-400 font-medium">${date}</td>
-          <td class="p-3 font-bold text-slate-800">${data.service}</td>
+          <td class="p-3 text-[10px] text-slate-400 font-medium">${safeDate}</td>
+          <td class="p-3 font-bold text-slate-800">${safeService}</td>
           <td class="p-3">
-            <div class="font-bold text-slate-900">${data.clientName}</div>
-            ${data.clientPhone ? `<a href="tel:${data.clientPhone}" class="text-blue-600 hover:underline font-semibold">${data.clientPhone}</a>` : '<span class="text-slate-400">-</span>'}
+            <div class="font-bold text-slate-900">${safeName}</div>
+            ${data.clientPhone ? `<a href="${safeTelHref}" class="text-blue-600 hover:underline font-semibold">${safePhone}</a>` : '<span class="text-slate-400">-</span>'}
           </td>
-          <td class="p-3 text-slate-600 max-w-xs break-words">${data.description}</td>
+          <td class="p-3 text-slate-600 max-w-xs break-words">${safeDesc}</td>
           <td class="p-3">
-            <select onchange="updateStatus('${data.id}', this.value)" class="text-[11px] font-bold px-2 py-1 rounded-lg border border-slate-200 bg-white focus:outline-none">
+            <select onchange="updateStatus('${safeId}', this.value)" class="text-[11px] font-bold px-2 py-1 rounded-lg border border-slate-200 bg-white focus:outline-none">
               <option value="Нова" ${data.status === 'Нова' ? 'selected' : ''}>🟡 Нова</option>
               <option value="В роботі" ${data.status === 'В роботі' ? 'selected' : ''}>🔵 В роботі</option>
               <option value="Виконано" ${data.status === 'Виконано' ? 'selected' : ''}>🟢 Виконано</option>
             </select>
           </td>
           <td class="p-3 text-center">
-            <button onclick="deleteRequest('${data.id}')" class="p-1.5 text-rose-500 hover:bg-rose-50 rounded-lg transition-colors" title="Видалити">
+            <button onclick="deleteRequest('${safeId}')" class="p-1.5 text-rose-500 hover:bg-rose-50 rounded-lg transition-colors" title="Видалити">
               <i class="fa-solid fa-trash-can"></i>
             </button>
           </td>
@@ -901,7 +940,6 @@
       });
     }
 
-    // 2. Завантаження клієнтської бази
     async function loadClients() {
       const tbody = document.getElementById('clientsTableBody');
       const countEl = document.getElementById('clientsCount');
@@ -930,7 +968,7 @@
         countEl.textContent = cachedClients.length;
         renderFilteredClients();
       } catch (err) {
-        tbody.innerHTML = `<tr><td colspan="4" class="p-6 text-center text-rose-500">Помилка: ${err.message}</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="4" class="p-6 text-center text-rose-500">Помилка: ${esc(err.message)}</td></tr>`;
       }
     }
 
@@ -952,23 +990,33 @@
       }
 
       filtered.forEach(c => {
-        const actionHtml = c.email
-          ? `<a href="mailto:${c.email}" class="px-2.5 py-1 bg-blue-50 text-blue-600 hover:bg-blue-100 font-bold rounded-lg transition-colors text-[11px]"><i class="fa-solid fa-envelope mr-1"></i> Написати</a>`
-          : (c.phone ? `<a href="tel:${c.phone}" class="px-2.5 py-1 bg-emerald-50 text-emerald-700 hover:bg-emerald-100 font-bold rounded-lg transition-colors text-[11px]"><i class="fa-solid fa-phone mr-1"></i> Зателефонувати</a>` : `<span class="text-[11px] text-slate-400">Немає контакту</span>`);
+        const safeId = esc(c.id);
+        const safeContact = esc(c.displayContact);
+        const safePhone = esc(c.phone);
+        const safePoints = Number.isFinite(Number(c.points)) ? Number(c.points) : 0;
+
+        const cleanEmail = String(c.email || '').trim();
+        const safeMailHref = safeLink(cleanEmail ? `mailto:${cleanEmail}` : '#', '#');
+        const cleanPhoneDigits = String(c.phone || '').replace(/[^+\d]/g, '');
+        const safeTelHref = safeLink(cleanPhoneDigits ? `tel:${cleanPhoneDigits}` : '#', '#');
+
+        const actionHtml = cleanEmail
+          ? `<a href="${safeMailHref}" class="px-2.5 py-1 bg-blue-50 text-blue-600 hover:bg-blue-100 font-bold rounded-lg transition-colors text-[11px]"><i class="fa-solid fa-envelope mr-1"></i> Написати</a>`
+          : (cleanPhoneDigits ? `<a href="${safeTelHref}" class="px-2.5 py-1 bg-emerald-50 text-emerald-700 hover:bg-emerald-100 font-bold rounded-lg transition-colors text-[11px]"><i class="fa-solid fa-phone mr-1"></i> Зателефонувати</a>` : `<span class="text-[11px] text-slate-400">Немає контакту</span>`);
 
         const tr = document.createElement('tr');
         tr.className = "hover:bg-slate-50 transition-colors";
         tr.innerHTML = `
           <td class="p-3">
-            <div class="font-bold text-slate-900">${c.displayContact}</div>
-            ${c.email && c.phone ? `<div class="text-[11px] text-slate-500">${c.phone}</div>` : ''}
+            <div class="font-bold text-slate-900">${safeContact}</div>
+            ${c.email && c.phone ? `<div class="text-[11px] text-slate-500">${safePhone}</div>` : ''}
           </td>
-          <td class="p-3 text-[10px] text-slate-400 font-mono">${c.id}</td>
+          <td class="p-3 text-[10px] text-slate-400 font-mono">${safeId}</td>
           <td class="p-3">
             <div class="inline-flex items-center gap-1">
-              <button type="button" onclick="adjustClientPoints('${c.id}', -10)" class="px-1.5 py-0.5 bg-slate-100 hover:bg-slate-200 rounded text-[10px] font-bold">-10</button>
-              <span class="px-2 py-1 bg-amber-50 text-amber-600 border border-amber-200 rounded-lg font-extrabold text-[11px]"><i class="fa-solid fa-coins mr-1"></i>${c.points} балів</span>
-              <button type="button" onclick="adjustClientPoints('${c.id}', 10)" class="px-1.5 py-0.5 bg-slate-100 hover:bg-slate-200 rounded text-[10px] font-bold">+10</button>
+              <button type="button" onclick="adjustClientPoints('${safeId}', -10)" class="px-1.5 py-0.5 bg-slate-100 hover:bg-slate-200 rounded text-[10px] font-bold">-10</button>
+              <span class="px-2 py-1 bg-amber-50 text-amber-600 border border-amber-200 rounded-lg font-extrabold text-[11px]"><i class="fa-solid fa-coins mr-1"></i>${safePoints} балів</span>
+              <button type="button" onclick="adjustClientPoints('${safeId}', 10)" class="px-1.5 py-0.5 bg-slate-100 hover:bg-slate-200 rounded text-[10px] font-bold">+10</button>
             </div>
           </td>
           <td class="p-3 text-center">${actionHtml}</td>
@@ -990,7 +1038,6 @@
       }
     }
 
-    // 3. Експорт CSV
     function exportEmailCSV() {
       const withEmails = cachedClients.filter(c => c.email);
       if (!withEmails.length) {
@@ -1000,7 +1047,9 @@
 
       let csvContent = "data:text/csv;charset=utf-8,Email,UID,Points\n";
       withEmails.forEach(c => {
-        csvContent += `"${c.email}","${c.id}","${c.points}"\n`;
+        const cleanEmail = String(c.email).replace(/"/g, '""');
+        const cleanId = String(c.id).replace(/"/g, '""');
+        csvContent += `"${cleanEmail}","${cleanId}","${Number(c.points || 0)}"\n`;
       });
 
       const encodedUri = encodeURI(csvContent);
@@ -1048,7 +1097,7 @@
         loginErrorMsg.classList.remove('hidden');
         return;
       }
-      
+
       auth.signInWithEmailAndPassword(email, pass)
         .then(() => {
           loginErrorMsg.classList.add('hidden');
@@ -1076,7 +1125,7 @@
       const videoId = extractYouTubeID(url);
 
       if (videoId) {
-        iframe.src = `https://www.youtube.com/embed/${videoId}`;
+        iframe.src = `https://www.youtube.com/embed/${encodeURIComponent(videoId)}`;
         container.classList.remove('hidden');
       } else {
         iframe.src = '';
@@ -1087,7 +1136,7 @@
     function getAllImageUrls() {
       const mainImg = document.getElementById('articleImage').value.trim();
       const extraRaw = document.getElementById('articleImagesExtra').value;
-      
+
       let list = [];
       if (mainImg) list.push(mainImg);
 
@@ -1121,12 +1170,14 @@
         if (cleanUrl.includes('drive.google.com') && cleanUrl.includes('/view')) {
           cleanUrl = cleanUrl.split('/view')[0];
         }
+        const safeSrc = safeLink(cleanUrl, '');
+        if (!safeSrc) return;
 
         const wrap = document.createElement('div');
         wrap.className = "relative w-20 h-20 rounded-lg overflow-hidden border border-slate-300 bg-black shadow-sm flex-shrink-0";
         wrap.innerHTML = `
-          <img src="${cleanUrl}" alt="Фото ${idx+1}" class="w-full h-full object-cover" onerror="this.parentElement.classList.add('border-rose-500')">
-          <span class="absolute top-1 left-1 bg-slate-900/80 text-white text-[9px] font-bold px-1.5 py-0.5 rounded">${idx === 0 ? 'Обкладинка' : idx+1}</span>
+          <img src="${safeSrc}" alt="Фото ${idx + 1}" class="w-full h-full object-cover" onerror="this.parentElement.classList.add('border-rose-500')">
+          <span class="absolute top-1 left-1 bg-slate-900/80 text-white text-[9px] font-bold px-1.5 py-0.5 rounded">${idx === 0 ? 'Обкладинка' : idx + 1}</span>
         `;
         container.appendChild(wrap);
       });
@@ -1135,7 +1186,7 @@
     async function publishArticle(event) {
       event.preventDefault();
       const user = auth.currentUser;
-      
+
       if (!user || !isAdminEmail(user.email)) {
         alert('Помилка доступу! Публікація дозволена лише для адміністраторів.');
         return;
@@ -1171,7 +1222,7 @@
         ...tagsList
       ]);
 
-      const imagesList = getAllImageUrls();
+      const imagesList = getAllImageUrls().filter(u => Boolean(safeLink(u, '')));
       const mainImageUrl = imagesList.length > 0 ? imagesList[0] : '';
 
       const btn = document.getElementById('submitBtn');

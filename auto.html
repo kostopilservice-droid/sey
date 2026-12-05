@@ -6,21 +6,23 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>NEOSERVICE — Автобазар & Автозапчастини</title>
-    
+
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Font Awesome Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <!-- Google Fonts -->
     <link href="https://fonts.googleapis.com/css2?family=Open+Sans:ital,wght@0,400;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
+    <!-- Утиліти безпеки DOM -->
+    <script type="module" src="./js/dom-security.js"></script>
     <!-- Синхронізація категорій порталу -->
     <script src="categories-sync.js"></script>
 
     <style>
-        body { 
-            font-family: 'Open Sans', sans-serif; 
-            background-color: #f4f5f7; 
-            color: #2b2b2b; 
+        body {
+            font-family: 'Open Sans', sans-serif;
+            background-color: #f4f5f7;
+            color: #2b2b2b;
         }
 
         .ria-header-top {
@@ -104,7 +106,6 @@
             gap: 4px;
         }
 
-        /* КОЛЬОРОВІ ТАБЛИЧНІ СТИЛІ ДЛЯ ДЕТАЛЬНОЇ СТОРІНКИ */
         .spec-table-pro {
             width: 100%;
             border-collapse: separate;
@@ -194,7 +195,7 @@
                     <a href="chat.html" class="hover:text-red-600 font-semibold">Чат</a>
                     <span class="text-blue-600 font-bold hidden sm:inline"><i class="fa-solid fa-flag"></i> Підтримка ЗСУ</span>
                 </div>
-                
+
                 <div class="flex items-center gap-4">
                     <a href="#favoritesSection" onClick="closeAutoDetail()" class="hover:text-red-600"><i class="fa-regular fa-heart"></i> Обране</a>
                     <span id="authStatusBadge" class="font-bold text-gray-700 cursor-pointer hover:text-red-600" onClick="handleAuthClick()">👤 Особистий кабінет (Гість)</span>
@@ -205,7 +206,7 @@
         <!-- ОСНОВНА ШАПКА NEOSERVICE -->
         <div class="ria-header-main py-3">
             <div class="max-w-6xl mx-auto px-4 flex items-center justify-between">
-                
+
                 <div class="flex items-center gap-3">
                     <button onClick="toggleMobileMenu()" class="md:hidden text-gray-700 text-xl focus:outline-none">
                         <i class="fa-solid fa-bars"></i>
@@ -245,19 +246,19 @@
 
     <!-- ГОЛОВНИЙ КОНТЕЙНЕР -->
     <main class="max-w-6xl mx-auto px-4 py-4 flex-grow w-full space-y-4">
-        
+
         <!-- В'ЮШКА КАТАЛОГУ -->
         <div id="autoCatalogWrapper" class="space-y-4">
             <div class="text-[11px] text-gray-500">
                 <a href="index.html" class="hover:underline">NEOSERVICE</a> &gt; <span id="breadcrumbCategory">Автобазар</span>
             </div>
-            
+
             <h1 class="text-xl sm:text-2xl font-black text-gray-900" id="mainHeaderTitle">Продаж автомобілів в Україні</h1>
 
             <!-- ЧЕРВОНИЙ БЛОК ФІЛЬТРІВ ТА СОРТУВАННЯ -->
             <div class="search-box-red p-4 text-white">
                 <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-                    
+
                     <div class="space-y-3">
                         <div class="flex gap-1 text-[11px] font-bold">
                             <button id="btnCatAll" onClick="setMainCategory('all')" class="px-3 py-1 bg-red-700 text-white rounded-t hover:bg-red-800">Всі товари</button>
@@ -367,7 +368,7 @@
 
                 <form id="addListingForm" class="space-y-4 text-xs">
                     <input type="hidden" id="editingDocId" value="">
-                    
+
                     <div class="bg-blue-50 p-3 rounded border border-blue-200 flex items-center gap-6">
                         <span class="font-bold text-blue-900">Тип пропозиції:</span>
                         <label class="flex items-center gap-1.5 cursor-pointer font-semibold text-gray-800">
@@ -573,10 +574,10 @@
 
             <!-- ОСНОВНА СІТКА З ОГОЛОШЕННЯМИ -->
             <div class="grid grid-cols-1 lg:grid-cols-4 gap-6 pt-2">
-                
+
                 <div class="lg:col-span-3 space-y-3">
                     <h2 class="text-lg font-bold text-gray-800" id="feedTitle">Пропозиції з продажу авто</h2>
-                    
+
                     <div id="autoProductsContainer" class="space-y-2.5">
                         <p class="text-center text-gray-400 text-xs py-8">Завантаження пропозицій з бази даних...</p>
                     </div>
@@ -640,7 +641,7 @@
             </div>
         </div>
 
-        <!-- ДЕТАЛЬНА СТОРІНКА ОГОЛОШЕННЯ (ТАБЛИЧНІ СТИЛІ + ВІКНО ЗВ'ЯЗКУ + КОМЕНТАРІ В РЕАЛЬНОМУ ЧАСІ) -->
+        <!-- ДЕТАЛЬНА СТОРІНКА ОГОЛОШЕННЯ -->
         <div id="autoDetailView" class="hidden bg-white rounded-lg border border-gray-300 shadow-lg p-4 sm:p-6 space-y-6">
             <div class="flex flex-wrap items-center justify-between gap-3 border-b border-gray-200 pb-4">
                 <button onclick="closeAutoDetail()" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold rounded-md text-xs flex items-center gap-2 transition">
@@ -666,7 +667,7 @@
             </h2>
             <span class="text-xs text-gray-500">Персональне обране вашого аккаунта</span>
         </div>
-        
+
         <div id="favoriteProductsContainer" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
             <p class="text-gray-400 text-xs italic col-span-full">Увійдіть у систему та натисніть на сердечко ❤️ на оголошенні, щоб додати його сюди.</p>
         </div>
@@ -675,7 +676,7 @@
     <!-- LIGHTBOX ДЛЯ ГАЛЕРЕЇ -->
     <div id="lightboxModal" class="lightbox-modal">
         <span class="absolute top-4 right-6 text-white text-3xl cursor-pointer font-bold z-50 hover:text-red-400" onClick="closeGallery()">&times;</span>
-        
+
         <div id="galleryCounter" class="text-white text-xs font-semibold mb-3 bg-black/60 px-3 py-1 rounded-full">
             Фото 1 з 1
         </div>
@@ -699,9 +700,11 @@
         import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
         import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
         import { getFirestore, collection, addDoc, query, orderBy, onSnapshot, doc, deleteDoc, updateDoc, setDoc, getDoc, serverTimestamp, arrayUnion, arrayRemove } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+        import { escapeHtml, safeUrl } from "./js/dom-security.js";
 
         const ADMIN_EMAIL = "kostopilservice@gmail.com";
         const USD_TO_UAH_RATE = 45.41;
+        const FALLBACK_CAR_IMAGE = "https://images.unsplash.com/photo-1533473359331-0135ef1b58bf?w=800";
 
         const ITEMS_PER_PAGE = 12;
         let currentPage = 1;
@@ -712,6 +715,50 @@
         let commentsUnsubscribe = null;
         let activeDetailAdId = null;
         let initialCategoryApplied = false;
+        const galleryStore = new Map();
+
+        function escapeHTML(str) {
+            return escapeHtml(str);
+        }
+
+        function safeLink(url, fallback = '#') {
+            return safeUrl(url, fallback);
+        }
+
+        function safeImageUrl(url, fallback = FALLBACK_CAR_IMAGE) {
+            return safeUrl(url, fallback);
+        }
+
+        function sanitizePhoneHref(phone) {
+            const cleaned = String(phone || '').replace(/[^+\d]/g, '');
+            if (!cleaned) return '#';
+            return safeLink(`tel:${cleaned}`, '#');
+        }
+
+        function sanitizePhotoList(list, fallback = FALLBACK_CAR_IMAGE) {
+            if (!Array.isArray(list)) return [fallback];
+            const clean = list
+                .map(u => safeUrl(u, ''))
+                .filter(Boolean);
+            return clean.length > 0 ? clean : [fallback];
+        }
+
+        function registerGallery(key, photos) {
+            galleryStore.set(key, photos);
+        }
+
+        window.openGalleryByKey = function(key) {
+            const photos = galleryStore.get(key) || [FALLBACK_CAR_IMAGE];
+            openGallery(photos);
+        };
+
+        window.setDetailMainImage = function(imgId, key, idx) {
+            const photos = galleryStore.get(key);
+            const targetImg = document.getElementById(imgId);
+            if (photos && photos[idx] && targetImg) {
+                targetImg.src = photos[idx];
+            }
+        };
 
         const ukraineRegions = {
             "Рівненська область": ["Костопіль", "Рівне", "Березне", "Дубно", "Сарни", "Вараш", "Здолбунів", "Острог"],
@@ -818,18 +865,8 @@
             const paramVal = params.get('category') || params.get('cat') || params.get('tab');
             return resolveTabFromValue(paramVal) || resolveTabFromValue(window.location.hash) || 'auto';
         }
-        
-        let activeCategoryFilter = detectInitialCategory();
 
-        function escapeHTML(str) {
-            if (!str) return '';
-            return String(str)
-                .replace(/&/g, "&amp;")
-                .replace(/</g, "&lt;")
-                .replace(/>/g, "&gt;")
-                .replace(/"/g, "&quot;")
-                .replace(/'/g, "&#039;");
-        }
+        let activeCategoryFilter = detectInitialCategory();
 
         function formatTimeAgo(timestamp, fallbackStr = '') {
             if (!timestamp) return fallbackStr || 'Нещодавно';
@@ -888,13 +925,15 @@
 
             sidebarList.innerHTML = '';
             const allLi = document.createElement('li');
-            allLi.innerHTML = `<a href="#" onclick="filterByBrandQuick('')" class="hover:underline font-bold text-gray-700">Усі марки</a>`;
+            allLi.innerHTML = `<a href="#" onclick="filterByBrandQuick(''); return false;" class="hover:underline font-bold text-gray-700">Усі марки</a>`;
             sidebarList.appendChild(allLi);
 
             Array.from(selectBrand.options).forEach(opt => {
                 if (opt.value) {
                     const li = document.createElement('li');
-                    li.innerHTML = `<a href="#" onclick="filterByBrandQuick('${opt.value}')" class="hover:underline">${opt.textContent}</a>`;
+                    const safeBrandAttr = escapeHTML(opt.value);
+                    const safeBrandLabel = escapeHTML(opt.textContent);
+                    li.innerHTML = `<a href="#" onclick="filterByBrandQuick('${safeBrandAttr}'); return false;" class="hover:underline">${safeBrandLabel}</a>`;
                     sidebarList.appendChild(li);
                 }
             });
@@ -966,7 +1005,7 @@
             const normalized = resolveTabFromValue(cat) || 'auto';
             activeCategoryFilter = normalized;
             currentPage = 1;
-            
+
             if (normalized === 'parts') window.location.hash = 'parts';
             else if (normalized === 'auto') window.location.hash = 'auto';
             else window.location.hash = 'all';
@@ -1037,11 +1076,16 @@
             const targetUrl = document.getElementById('bannerTargetUrl').value.trim();
             if (!imgUrl) { alert("Вкажіть URL зображення!"); return; }
 
+            if (!safeUrl(imgUrl, '')) {
+                alert("Некоректне посилання на зображення (дозволено лише http/https або відносні шляхи).");
+                return;
+            }
+
             try {
                 await addDoc(collection(db, "ad_banners"), {
                     title: title || "Реклама",
                     imgUrl: imgUrl,
-                    targetUrl: targetUrl || "#",
+                    targetUrl: safeUrl(targetUrl, '#'),
                     createdBy: currentUser.email,
                     createdAt: serverTimestamp()
                 });
@@ -1066,7 +1110,7 @@
             const badge = document.getElementById('authStatusBadge');
             const toggleFormBtn = document.getElementById('toggleFormBtn');
             const adminBtn = document.getElementById('adminAddBannerBtn');
-            
+
             if (adminBtn) {
                 if (user && user.email === ADMIN_EMAIL) adminBtn.classList.remove('hidden');
                 else adminBtn.classList.add('hidden');
@@ -1078,7 +1122,7 @@
 
                 if (badge) badge.textContent = `👤 ${user.email.split('@')[0]}`;
                 if (toggleFormBtn) toggleFormBtn.innerHTML = `<i class="fa-solid fa-plus-circle"></i> <span class="hidden sm:inline">Додати оголошення</span><span class="sm:hidden">Додати</span>`;
-                
+
                 onSnapshot(doc(db, "user_favorites", user.uid), (docSnap) => {
                     userFavoritesList = docSnap.exists() ? (docSnap.data().favorites || []) : [];
                     renderListings(allListingsData);
@@ -1121,12 +1165,17 @@
             if (currentBannerIndex >= bannerList.length) currentBannerIndex = 0;
             const item = bannerList[currentBannerIndex];
             const isAdmin = currentUser && currentUser.email === ADMIN_EMAIL;
+            const safeBannerId = escapeHTML(item.id);
+            const safeHref = safeLink(item.targetUrl, '#');
+            const safeImg = safeImageUrl(item.imgUrl, FALLBACK_CAR_IMAGE);
+            const safeAlt = escapeHTML(item.title || 'Реклама');
+
             container.innerHTML = `
                 <div class="relative group rounded overflow-hidden border border-gray-200 shadow-sm">
-                    <a href="${item.targetUrl}" target="_blank" rel="noopener noreferrer" class="block">
-                        <img src="${item.imgUrl}" alt="${item.title}" class="w-full h-auto object-cover rounded hover:opacity-95 transition">
+                    <a href="${safeHref}" target="_blank" rel="noopener noreferrer" class="block">
+                        <img src="${safeImg}" alt="${safeAlt}" class="w-full h-auto object-cover rounded hover:opacity-95 transition">
                     </a>
-                    ${isAdmin ? `<button onclick="deleteAdminBanner('${item.id}')" class="absolute top-1 right-1 bg-red-600 text-white font-bold text-[10px] px-1.5 py-0.5 rounded shadow hover:bg-red-700 z-10">✕</button>` : ''}
+                    ${isAdmin ? `<button onclick="deleteAdminBanner('${safeBannerId}')" class="absolute top-1 right-1 bg-red-600 text-white font-bold text-[10px] px-1.5 py-0.5 rounded shadow hover:bg-red-700 z-10">✕</button>` : ''}
                     ${bannerList.length > 1 ? `<div class="absolute bottom-1 right-1 bg-black/60 text-white text-[9px] px-1.5 py-0.5 rounded-full">${currentBannerIndex + 1}/${bannerList.length}</div>` : ''}
                 </div>
             `;
@@ -1242,14 +1291,14 @@
             let city = (document.getElementById('formCity').value || '').replace(/,/g, '').trim();
             if (city && !city.toLowerCase().startsWith('м.')) city = 'м. ' + city;
 
-            const p1 = document.getElementById('adPhoto1').value.trim();
-            const p2 = document.getElementById('adPhoto2').value.trim();
-            const p3 = document.getElementById('adPhoto3').value.trim();
-            const p4 = document.getElementById('adPhoto4').value.trim();
-            const photosArray = [p1, p2, p3, p4].filter(url => url.startsWith('http'));
-            if (photosArray.length === 0) {
-                photosArray.push('https://images.unsplash.com/photo-1486262715619-67b85e0b08d3?w=600');
-            }
+            const rawPhotos = [
+                document.getElementById('adPhoto1').value.trim(),
+                document.getElementById('adPhoto2').value.trim(),
+                document.getElementById('adPhoto3').value.trim(),
+                document.getElementById('adPhoto4').value.trim()
+            ].filter(url => Boolean(safeUrl(url, '')));
+
+            const photosArray = rawPhotos.length > 0 ? rawPhotos : [FALLBACK_CAR_IMAGE];
 
             let payload = {
                 type: listingType,
@@ -1260,22 +1309,22 @@
                 priceUAH: priceUahVal,
                 city: city || "м. Костопіль",
                 region: region || "Рівненська область",
-                contact: document.getElementById('adContact').value,
-                description: document.getElementById('adDescription').value,
+                contact: document.getElementById('adContact').value.trim(),
+                description: document.getElementById('adDescription').value.trim(),
                 photosArray: photosArray
             };
 
             if (listingType === 'part') {
-                const partTitle = document.getElementById('partName').value;
+                const partTitle = document.getElementById('partName').value.trim();
                 payload.title = `${partTitle} (${brand} ${model})`;
                 payload.partName = partTitle;
-                payload.partNumber = document.getElementById('partNumber').value || "OEM-12345";
+                payload.partNumber = document.getElementById('partNumber').value.trim() || "OEM-12345";
                 payload.partCondition = document.getElementById('partCondition').value;
                 payload.category = "Автозапчастини";
             } else {
-                const gen = document.getElementById('formGeneration').value || "Офіційне авто";
+                const gen = document.getElementById('formGeneration').value.trim() || "Офіційне авто";
                 const fuel = document.getElementById('adFuel').value;
-                const disp = document.getElementById('adDisplacement').value || "1.9 л.";
+                const disp = document.getElementById('adDisplacement').value.trim() || "1.9 л.";
                 payload.title = `${brand} ${model} ${year}`;
                 payload.generation = gen;
                 payload.category = "Продаж авто";
@@ -1283,8 +1332,8 @@
                 payload.engine = `${fuel}, ${disp}`;
                 payload.gearbox = document.getElementById('adGearbox').value;
                 payload.drive = document.getElementById('adDrive').value;
-                payload.vin = document.getElementById('adVin').value || "VF1JA050527...";
-                payload.stateNum = document.getElementById('adStateNum').value || "BK 1234 AA";
+                payload.vin = document.getElementById('adVin').value.trim() || "VF1JA050527...";
+                payload.stateNum = document.getElementById('adStateNum').value.trim() || "BK 1234 AA";
                 payload.topBadge = "ТОП";
             }
 
@@ -1319,7 +1368,7 @@
             renderListings(allListingsData);
             renderFavoritesSection();
             initSidebarBrands();
-            
+
             const urlParams = new URLSearchParams(window.location.search);
             const targetId = urlParams.get('id');
             if (targetId && allListingsData.some(p => p.id === targetId)) {
@@ -1336,7 +1385,7 @@
         });
 
         /* =====================================================================
-           ДЕТАЛЬНА СТОРІНКА ОГОЛОШЕННЯ + ТАБЛИЦЯ + ВІКНО ПОВІДОМЛЕНЬ + КОМЕНТАРІ
+           ДЕТАЛЬНА СТОРІНКА ОГОЛОШЕННЯ
         ===================================================================== */
         window.openAutoDetail = function(docId, pushHistory = true) {
             const item = allListingsData.find(p => p.id === docId);
@@ -1344,49 +1393,52 @@
 
             activeDetailAdId = docId;
             if (pushHistory) {
-                history.pushState({ id: docId }, '', `auto.html?id=${docId}`);
+                history.pushState({ id: docId }, '', `auto.html?id=${encodeURIComponent(docId)}`);
             }
 
             document.getElementById('autoCatalogWrapper').classList.add('hidden');
             document.getElementById('autoDetailView').classList.remove('hidden');
 
-            const photos = (item.photosArray && item.photosArray.length > 0)
-                ? item.photosArray
-                : ['https://images.unsplash.com/photo-1533473359331-0135ef1b58bf?w=800'];
-            
-            const priceUsd = item.priceUSD || 0;
+            const photos = sanitizePhotoList(item.photosArray, FALLBACK_CAR_IMAGE);
+            const galleryKey = `detail_${docId}`;
+            registerGallery(galleryKey, photos);
+
+            const priceUsd = Number(item.priceUSD || 0);
             const priceUah = Math.round(priceUsd * USD_TO_UAH_RATE);
             const cardType = item.type || 'auto';
             const isPart = (cardType === 'parts' || cardType === 'part' || item.category === 'Автозапчастини');
             const isOwnerOrAdmin = currentUser && (currentUser.email === ADMIN_EMAIL || currentUser.email === item.userEmail);
-            const pubDateFormatted = formatTimeAgo(item.createdAt, item.dateStr);
-            const photosJSON = JSON.stringify(photos).replace(/"/g, '&quot;');
+            const pubDateFormatted = escapeHTML(formatTimeAgo(item.createdAt, item.dateStr));
 
             let rawCity = (item.city || 'Костопіль').replace(/,/g, '').trim();
             if (!rawCity.toLowerCase().startsWith('м.')) rawCity = 'м. ' + rawCity;
             const itemRegion = (item.region || 'Рівненська область').trim();
+            const safeDocId = escapeHTML(docId);
+            const safeTitle = escapeHTML(item.title);
+            const safeTelHref = sanitizePhoneHref(item.contact);
+            const safeContactText = escapeHTML(item.contact || 'Не вказано');
 
             const thumbsMarkup = photos.length > 1 ? `
                 <div class="flex gap-2 mt-2 overflow-x-auto pb-1">
                     ${photos.map((url, idx) => `
-                        <img src="${url}" onclick="document.getElementById('detailMainImg').src='${url}'"
-                             class="w-20 h-14 object-cover rounded border-2 border-gray-300 hover:border-blue-600 cursor-pointer transition">
+                        <img src="${url}" onclick="setDetailMainImage('detailMainImg', '${galleryKey}', ${idx})"
+                             class="w-20 h-14 object-cover rounded border-2 border-gray-300 hover:border-blue-600 cursor-pointer transition" alt="Мініатюра ${idx + 1}">
                     `).join('')}
                 </div>
             ` : '';
 
             const specRowsHTML = isPart ? `
                 <tr><th>Тип позиції</th><td><span class="px-2 py-0.5 bg-orange-100 text-orange-800 rounded font-bold text-xs">⚙️ Автозапчастина / Комплектуючі</span></td></tr>
-                <tr><th>Сумісність (Марка / Модель)</th><td>${escapeHTML(item.brand || '—')} ${escapeHTML(item.model || '—')} (${item.year || '—'} р.)</td></tr>
+                <tr><th>Сумісність (Марка / Модель)</th><td>${escapeHTML(item.brand || '—')} ${escapeHTML(item.model || '—')} (${escapeHTML(item.year || '—')} р.)</td></tr>
                 <tr><th>Стан запчастини</th><td><span class="px-2 py-0.5 bg-blue-100 text-blue-800 rounded font-bold text-xs">${escapeHTML(item.partCondition || 'Вживана (б/в)')}</span></td></tr>
                 <tr><th>OEM / Партномер</th><td><span class="part-number-tag px-2.5 py-0.5 text-xs rounded"><i class="fa-solid fa-barcode"></i> ${escapeHTML(item.partNumber || 'Не вказано')}</span></td></tr>
                 <tr><th>Місто та область</th><td><i class="fa-solid fa-location-dot text-red-600 mr-1"></i> ${escapeHTML(rawCity)}, ${escapeHTML(itemRegion)}</td></tr>
                 <tr><th>Продавець</th><td>${escapeHTML(item.userEmail || 'Приховано')}</td></tr>
             ` : `
                 <tr><th>Марка та модель</th><td>${escapeHTML(item.brand || '—')} ${escapeHTML(item.model || '—')}</td></tr>
-                <tr><th>Рік випуску</th><td>${item.year || '—'} рік</td></tr>
+                <tr><th>Рік випуску</th><td>${escapeHTML(item.year || '—')} рік</td></tr>
                 <tr><th>Покоління / Комплектація</th><td>${escapeHTML(item.generation || 'Базова')}</td></tr>
-                <tr><th>Пробіг</th><td><span class="text-blue-700 font-extrabold">${item.mileage || '0'} тис. км</span></td></tr>
+                <tr><th>Пробіг</th><td><span class="text-blue-700 font-extrabold">${escapeHTML(item.mileage || '0')} тис. км</span></td></tr>
                 <tr><th>Двигун та паливо</th><td><i class="fa-solid fa-gas-pump text-slate-500 mr-1"></i> ${escapeHTML(item.engine || '—')}</td></tr>
                 <tr><th>Коробка передач (КПП)</th><td><i class="fa-solid fa-gear text-slate-500 mr-1"></i> ${escapeHTML(item.gearbox || '—')}</td></tr>
                 <tr><th>Тип приводу</th><td>${escapeHTML(item.drive || 'Передній')}</td></tr>
@@ -1396,11 +1448,13 @@
                 <tr><th>Продавець</th><td>${escapeHTML(item.userEmail || 'Приховано')}</td></tr>
             `;
 
-            const chatLink = `chat.html?adId=${encodeURIComponent(docId)}&seller=${encodeURIComponent(item.userEmail || '')}&title=${encodeURIComponent(item.title || '')}`;
+            const chatLink = safeLink(
+                `chat.html?adId=${encodeURIComponent(docId)}&seller=${encodeURIComponent(item.userEmail || '')}&title=${encodeURIComponent(item.title || '')}`,
+                'chat.html'
+            );
 
             document.getElementById('autoDetailContent').innerHTML = `
                 <div class="space-y-6">
-                    <!-- ЗАГОЛОВОК ТА ЦІНА -->
                     <div class="flex flex-col md:flex-row md:items-start justify-between gap-4 border-b border-gray-200 pb-4">
                         <div>
                             <div class="flex items-center gap-2 mb-1.5">
@@ -1409,7 +1463,7 @@
                                 </span>
                                 <span class="text-xs text-gray-500 font-semibold"><i class="fa-regular fa-clock"></i> Опубліковано: ${pubDateFormatted}</span>
                             </div>
-                            <h1 class="text-2xl sm:text-3xl font-black text-gray-900">${escapeHTML(item.title)}</h1>
+                            <h1 class="text-2xl sm:text-3xl font-black text-gray-900">${safeTitle}</h1>
                         </div>
 
                         <div class="bg-green-50 border border-green-200 rounded-lg px-4 py-3 text-left md:text-right flex-shrink-0">
@@ -1418,20 +1472,17 @@
                         </div>
                     </div>
 
-                    <!-- ДВОКОЛОНКОВА СІТКА: ГАЛЕРЕЯ + ТАБЛИЦЯ ХАРАКТЕРИСТИК -->
                     <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-                        
-                        <!-- ЛІВА КОЛОНКА (7/12): ФОТО + ОПИС -->
+
                         <div class="lg:col-span-7 space-y-4">
-                            <div class="relative bg-gray-900 rounded-lg overflow-hidden border border-gray-300 h-72 sm:h-96 cursor-pointer group" onclick="openGallery(${photosJSON})">
-                                <img id="detailMainImg" src="${photos[0]}" alt="${escapeHTML(item.title)}" class="w-full h-full object-cover">
+                            <div class="relative bg-gray-900 rounded-lg overflow-hidden border border-gray-300 h-72 sm:h-96 cursor-pointer group" onclick="openGalleryByKey('${galleryKey}')">
+                                <img id="detailMainImg" src="${photos[0]}" alt="${safeTitle}" class="w-full h-full object-cover">
                                 <span class="absolute bottom-3 right-3 bg-black/75 text-white text-xs font-bold px-3 py-1.5 rounded-full flex items-center gap-1.5">
                                     <i class="fa-solid fa-expand"></i> Відкрити галерею (${photos.length} фото)
                                 </span>
                             </div>
                             ${thumbsMarkup}
 
-                            <!-- ОПИС ВІД ВЛАСНИКА -->
                             <div class="bg-slate-50 border border-slate-200 rounded-lg p-4 space-y-2">
                                 <h3 class="font-extrabold text-sm text-slate-800 uppercase tracking-wide flex items-center gap-2">
                                     <i class="fa-solid fa-align-left text-blue-600"></i> Детальний опис від власника
@@ -1441,21 +1492,20 @@
 
                             ${isOwnerOrAdmin ? `
                                 <div class="flex gap-3 pt-1">
-                                    <button onclick="editProduct('${docId}')" class="px-4 py-2 bg-amber-500 hover:bg-amber-600 text-white font-bold rounded text-xs flex items-center gap-1.5 shadow-sm">
+                                    <button onclick="editProduct('${safeDocId}')" class="px-4 py-2 bg-amber-500 hover:bg-amber-600 text-white font-bold rounded text-xs flex items-center gap-1.5 shadow-sm">
                                         <i class="fa-solid fa-pen"></i> Редагувати оголошення
                                     </button>
-                                    <button onclick="deleteDetailProduct('${docId}')" class="px-4 py-2 bg-red-600 hover:bg-red-700 text-white font-bold rounded text-xs flex items-center gap-1.5 shadow-sm">
+                                    <button onclick="deleteDetailProduct('${safeDocId}')" class="px-4 py-2 bg-red-600 hover:bg-red-700 text-white font-bold rounded text-xs flex items-center gap-1.5 shadow-sm">
                                         <i class="fa-solid fa-trash"></i> Видалити
                                     </button>
                                 </div>
                             ` : ''}
                         </div>
 
-                        <!-- ПРАВА КОЛОНКА (5/12): КОЛЬОРОВИЙ ТАБЛИЧНИЙ ПАСПОРТ + КНОПКИ ЗВ'ЯЗКУ -->
                         <div class="lg:col-span-5 space-y-4">
                             <div class="bg-blue-900 text-white px-4 py-2.5 rounded-t-lg font-extrabold text-xs uppercase tracking-wider flex items-center justify-between">
                                 <span><i class="fa-solid fa-clipboard-list mr-1.5"></i> Технічний паспорт позиції</span>
-                                <span class="text-blue-200 font-mono text-[10px]">ID: ${docId.slice(0, 6)}</span>
+                                <span class="text-blue-200 font-mono text-[10px]">ID: ${escapeHTML(docId.slice(0, 6))}</span>
                             </div>
                             <div class="-mt-4">
                                 <table class="spec-table-pro">
@@ -1465,7 +1515,6 @@
                                 </table>
                             </div>
 
-                            <!-- ПАНЕЛЬ ЗВ'ЯЗКУ З ПРОДАВЦЕМ -->
                             <div class="bg-white border-2 border-blue-600 rounded-lg p-4 shadow-sm space-y-3">
                                 <div class="flex items-center justify-between">
                                     <span class="text-xs font-extrabold uppercase text-blue-900">Зв'язок із продавцем</span>
@@ -1474,8 +1523,8 @@
                                     </span>
                                 </div>
 
-                                <a href="tel:${escapeHTML(item.contact)}" class="w-full py-3 bg-green-600 hover:bg-green-700 text-white font-black text-sm rounded-md shadow flex items-center justify-center gap-2 transition">
-                                    <i class="fa-solid fa-phone-volume"></i> Зателефонувати: ${escapeHTML(item.contact)}
+                                <a href="${safeTelHref}" class="w-full py-3 bg-green-600 hover:bg-green-700 text-white font-black text-sm rounded-md shadow flex items-center justify-center gap-2 transition">
+                                    <i class="fa-solid fa-phone-volume"></i> Зателефонувати: ${safeContactText}
                                 </a>
 
                                 <a href="${chatLink}" class="w-full py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs rounded-md shadow-sm flex items-center justify-center gap-2 transition">
@@ -1485,7 +1534,6 @@
                         </div>
                     </div>
 
-                    <!-- ІНТЕРАКТИВНЕ ВІКНО: НАПИСАТИ ПРОДАВЦЮ ТА ПУБЛІЧНІ КОМЕНТАРІ ПІД ОГОЛОШЕННЯМ -->
                     <div class="border-t-2 border-gray-200 pt-6 space-y-5">
                         <div class="flex flex-wrap items-center justify-between gap-2">
                             <h3 class="text-lg font-black text-gray-900 flex items-center gap-2">
@@ -1495,12 +1543,11 @@
                             <span class="text-xs text-gray-500">Миттєвий обмін повідомленнями в реальному часі</span>
                         </div>
 
-                        <!-- ФОРМА НАДСИЛАННЯ ПОВІДОМЛЕННЯ -->
-                        <form id="adCommentForm" onsubmit="submitAdComment(event, '${docId}')" class="bg-slate-50 border border-slate-300 rounded-lg p-4 space-y-3">
+                        <form id="adCommentForm" onsubmit="submitAdComment(event, '${safeDocId}')" class="bg-slate-50 border border-slate-300 rounded-lg p-4 space-y-3">
                             <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
                                 <span class="font-bold text-slate-700">
-                                    ${currentUser 
-                                        ? `<i class="fa-solid fa-user-check text-green-600 mr-1"></i> Ви пишете як: <span class="text-blue-700">${escapeHTML(currentUser.email)}</span>` 
+                                    ${currentUser
+                                        ? `<i class="fa-solid fa-user-check text-green-600 mr-1"></i> Ви пишете як: <span class="text-blue-700">${escapeHTML(currentUser.email)}</span>`
                                         : `<i class="fa-solid fa-triangle-exclamation text-amber-600 mr-1"></i> Для надсилання повідомлення увійдіть у свій акаунт`}
                                 </span>
                                 <div class="flex flex-wrap gap-1.5">
@@ -1519,7 +1566,6 @@
                             </div>
                         </form>
 
-                        <!-- СТРІЧКА КОМЕНТАРІВ / ПОВІДОМЛЕНЬ ПІД ОГОЛОШЕННЯМ -->
                         <div id="adCommentsList" class="space-y-3">
                             <p class="text-xs text-gray-400 italic text-center py-4">Завантаження повідомлень...</p>
                         </div>
@@ -1620,8 +1666,13 @@
                     const c = cDoc.data();
                     const isSeller = sellerEmail && c.authorEmail && c.authorEmail.toLowerCase() === sellerEmail.toLowerCase();
                     const canDelete = currentUser && (currentUser.email === ADMIN_EMAIL || currentUser.email === c.authorEmail || currentUser.email === sellerEmail);
-                    const timeStr = formatTimeAgo(c.createdAt);
+                    const timeStr = escapeHTML(formatTimeAgo(c.createdAt));
                     const authorDisplay = c.authorEmail ? c.authorEmail.split('@')[0] : 'Користувач';
+                    const safeAuthor = escapeHTML(authorDisplay);
+                    const safeInitial = escapeHTML(authorDisplay.charAt(0));
+                    const safeCommentText = escapeHTML(c.text);
+                    const safeDocId = escapeHTML(docId);
+                    const safeCommentId = escapeHTML(cDoc.id);
 
                     const msgCard = document.createElement('div');
                     msgCard.className = `p-3.5 rounded-lg border ${isSeller ? 'bg-blue-50/80 border-blue-300 ml-0 sm:ml-6' : 'bg-white border-gray-200'} shadow-sm space-y-1.5`;
@@ -1629,17 +1680,17 @@
                         <div class="flex items-center justify-between gap-2 text-xs">
                             <div class="flex items-center gap-2">
                                 <span class="w-7 h-7 rounded-full ${isSeller ? 'bg-blue-700 text-white' : 'bg-slate-200 text-slate-700'} font-extrabold flex items-center justify-center uppercase text-[11px]">
-                                    ${escapeHTML(authorDisplay.charAt(0))}
+                                    ${safeInitial}
                                 </span>
-                                <span class="font-bold text-gray-900">${escapeHTML(authorDisplay)}</span>
+                                <span class="font-bold text-gray-900">${safeAuthor}</span>
                                 ${isSeller ? `<span class="px-2 py-0.5 bg-blue-700 text-white text-[10px] font-extrabold rounded uppercase">Автор оголошення</span>` : ''}
                             </div>
                             <div class="flex items-center gap-3 text-[11px] text-gray-400">
                                 <span><i class="fa-regular fa-clock"></i> ${timeStr}</span>
-                                ${canDelete ? `<button onclick="deleteAdComment('${docId}', '${cDoc.id}')" class="text-red-500 hover:underline font-bold" title="Видалити"><i class="fa-solid fa-trash"></i></button>` : ''}
+                                ${canDelete ? `<button onclick="deleteAdComment('${safeDocId}', '${safeCommentId}')" class="text-red-500 hover:underline font-bold" title="Видалити"><i class="fa-solid fa-trash"></i></button>` : ''}
                             </div>
                         </div>
-                        <p class="text-sm text-gray-800 pl-9 whitespace-pre-line leading-relaxed">${escapeHTML(c.text)}</p>
+                        <p class="text-sm text-gray-800 pl-9 whitespace-pre-line leading-relaxed">${safeCommentText}</p>
                     `;
                     listEl.appendChild(msgCard);
                 });
@@ -1662,14 +1713,11 @@
            КОМПАКТНІ КАРТКИ В СТРІЧЦІ КАТАЛОГУ
         ===================================================================== */
         function createListingCardHTML(item, docId) {
-            const photos = (item.photosArray && item.photosArray.length > 0) 
-                ? item.photosArray 
-                : ['https://images.unsplash.com/photo-1533473359331-0135ef1b58bf?w=600'];
-            
+            const photos = sanitizePhotoList(item.photosArray, FALLBACK_CAR_IMAGE);
             const mainPhoto = photos[0];
             const photosCount = photos.length;
-            
-            const priceUsd = item.priceUSD || 0;
+
+            const priceUsd = Number(item.priceUSD || 0);
             const priceUah = Math.round(priceUsd * USD_TO_UAH_RATE);
 
             const cardType = item.type || 'auto';
@@ -1677,7 +1725,7 @@
 
             const isOwnerOrAdmin = currentUser && (currentUser.email === ADMIN_EMAIL || currentUser.email === item.userEmail);
             const isFav = userFavoritesList.includes(docId);
-            const pubDateFormatted = formatTimeAgo(item.createdAt, item.dateStr);
+            const pubDateFormatted = escapeHTML(formatTimeAgo(item.createdAt, item.dateStr));
 
             const timestampVal = item.createdAt?.toMillis ? item.createdAt.toMillis() : (item.createdAt?.seconds ? item.createdAt.seconds * 1000 : Date.now());
 
@@ -1685,40 +1733,42 @@
             if (!rawCity.toLowerCase().startsWith('м.')) rawCity = 'м. ' + rawCity;
             const itemRegion = (item.region || 'Рівненська область').trim();
 
+            const safeDocId = escapeHTML(docId);
+            const safeTitle = escapeHTML(item.title);
+            const safeTelHref = sanitizePhoneHref(item.contact);
+            const safeContactText = escapeHTML(item.contact || '');
+
             return `
                 <div class="product-card p-2.5 sm:p-3 bg-white rounded flex flex-col sm:flex-row gap-3 items-stretch w-full"
-                     data-city="${rawCity.toLowerCase()}"
-                     data-region="${itemRegion.toLowerCase()}"
-                     data-brand="${(item.brand || '').toLowerCase()}"
-                     data-model="${(item.model || '').toLowerCase()}"
-                     data-year="${item.year || '2022'}"
+                     data-city="${escapeHTML(rawCity.toLowerCase())}"
+                     data-region="${escapeHTML(itemRegion.toLowerCase())}"
+                     data-brand="${escapeHTML((item.brand || '').toLowerCase())}"
+                     data-model="${escapeHTML((item.model || '').toLowerCase())}"
+                     data-year="${escapeHTML(item.year || '2022')}"
                      data-price="${priceUsd}"
                      data-timestamp="${timestampVal}"
                      data-type="${isPart ? 'parts' : 'auto'}"
-                     data-partnum="${(item.partNumber || '').toLowerCase()}">
-                    
-                    <!-- КОМПАКТНЕ ФОТО -->
-                    <div class="w-full sm:w-52 h-36 sm:h-auto min-h-[128px] bg-gray-900 rounded overflow-hidden relative flex-shrink-0 cursor-pointer group" onclick="openAutoDetail('${docId}')">
-                        <img src="${mainPhoto}" alt="${escapeHTML(item.title)}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
-                        
-                        ${isPart ? 
+                     data-partnum="${escapeHTML((item.partNumber || '').toLowerCase())}">
+
+                    <div class="w-full sm:w-52 h-36 sm:h-auto min-h-[128px] bg-gray-900 rounded overflow-hidden relative flex-shrink-0 cursor-pointer group" onclick="openAutoDetail('${safeDocId}')">
+                        <img src="${mainPhoto}" alt="${safeTitle}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
+
+                        ${isPart ?
                             `<span class="absolute top-1.5 left-1.5 px-1.5 py-0.5 bg-orange-600 text-white font-bold text-[9px] rounded flex items-center gap-1">⚙️ Запчастина</span>` :
                             `<span class="absolute top-1.5 left-1.5 px-1.5 py-0.5 bg-green-600 text-white font-bold text-[9px] rounded flex items-center gap-1"><i class="fa-solid fa-circle-check"></i> VIN ОК</span>`
                         }
-                        
+
                         <span class="absolute bottom-1.5 right-1.5 px-1.5 py-0.5 bg-black/75 text-white font-bold text-[9px] rounded flex items-center gap-1">
                             <i class="fa-solid fa-camera"></i> ${photosCount}
                         </span>
                     </div>
 
-                    <!-- ОСНОВНИЙ КОНТЕНТ -->
                     <div class="flex-grow flex flex-col justify-between space-y-1 text-xs w-full min-w-0">
                         <div>
-                            <!-- ВЕРХНІЙ РЯДОК: НАЗВА + ЦІНА + КНОПКА -->
                             <div class="flex flex-wrap justify-between items-start gap-2">
                                 <div class="min-w-0">
                                     <div class="flex items-baseline gap-2 flex-wrap">
-                                        <h3 class="font-extrabold ${isPart ? 'text-orange-700' : 'text-blue-700'} text-base hover:underline cursor-pointer leading-snug" onclick="openAutoDetail('${docId}')">${escapeHTML(item.title)}</h3>
+                                        <h3 class="font-extrabold ${isPart ? 'text-orange-700' : 'text-blue-700'} text-base hover:underline cursor-pointer leading-snug" onclick="openAutoDetail('${safeDocId}')">${safeTitle}</h3>
                                         <span class="text-[11px] text-gray-400 font-semibold truncate">${isPart ? `(${escapeHTML(item.brand || '')} ${escapeHTML(item.model || '')})` : escapeHTML(item.generation || '')}</span>
                                     </div>
                                     <div class="flex items-baseline gap-2">
@@ -1727,12 +1777,11 @@
                                     </div>
                                 </div>
 
-                                <button onclick="openAutoDetail('${docId}')" class="px-2.5 py-1 bg-blue-50 hover:bg-blue-600 text-blue-700 hover:text-white border border-blue-200 rounded font-bold text-[11px] flex-shrink-0 flex items-center gap-1 transition">
+                                <button onclick="openAutoDetail('${safeDocId}')" class="px-2.5 py-1 bg-blue-50 hover:bg-blue-600 text-blue-700 hover:text-white border border-blue-200 rounded font-bold text-[11px] flex-shrink-0 flex items-center gap-1 transition">
                                     <i class="fa-solid fa-comment-dots"></i> Деталі / Чат
                                 </button>
                             </div>
 
-                            <!-- ХАРАКТЕРИСТИКИ В КОМПАКТНУ СІТКУ -->
                             ${isPart ? `
                                 <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-gray-700 text-[11px] pt-1">
                                     <span><i class="fa-solid fa-tag text-orange-500"></i> Стан: <b>${escapeHTML(item.partCondition || 'б/в')}</b></span>
@@ -1743,7 +1792,7 @@
                                 </div>
                             ` : `
                                 <div class="grid grid-cols-2 sm:grid-cols-4 gap-x-2 gap-y-0.5 text-gray-700 text-[11px] pt-1">
-                                    <div class="truncate"><i class="fa-regular fa-clock text-blue-600"></i> ${item.mileage || '0'} тис. км</div>
+                                    <div class="truncate"><i class="fa-regular fa-clock text-blue-600"></i> ${escapeHTML(item.mileage || '0')} тис. км</div>
                                     <div class="truncate"><i class="fa-solid fa-gas-pump text-gray-500"></i> ${escapeHTML(item.engine || '—')}</div>
                                     <div class="truncate"><i class="fa-solid fa-gear text-gray-500"></i> ${escapeHTML(item.gearbox || '—')}</div>
                                     <div class="truncate"><i class="fa-solid fa-location-dot text-red-500"></i> ${escapeHTML(rawCity)}</div>
@@ -1761,7 +1810,6 @@
                             `}
                         </div>
 
-                        <!-- НИЖНІЙ РЯДОК У ОДНУ ЛІНІЮ -->
                         <div class="flex flex-wrap justify-between items-center gap-2 pt-1.5 mt-1 border-t border-gray-100 text-[10px] text-gray-400">
                             <div class="flex items-center gap-2.5 truncate">
                                 <span><i class="fa-regular fa-clock"></i> ${pubDateFormatted}</span>
@@ -1769,15 +1817,15 @@
                                 <span class="text-gray-500 truncate hidden sm:inline">• ${escapeHTML(item.userEmail || '')}</span>
                             </div>
                             <div class="flex items-center gap-3 flex-shrink-0">
-                                <a href="tel:${escapeHTML(item.contact)}" class="font-bold text-blue-600 hover:underline text-[11px]">📞 ${escapeHTML(item.contact)}</a>
-                                
-                                <button onclick="toggleFavorite('${docId}')" class="text-sm transition-transform active:scale-125 ${isFav ? 'text-red-600' : 'text-gray-400 hover:text-red-500'}" title="${isFav ? 'Видалити з обраного' : 'Додати в обране'}">
+                                ${safeContactText ? `<a href="${safeTelHref}" class="font-bold text-blue-600 hover:underline text-[11px]">📞 ${safeContactText}</a>` : ''}
+
+                                <button onclick="toggleFavorite('${safeDocId}')" class="text-sm transition-transform active:scale-125 ${isFav ? 'text-red-600' : 'text-gray-400 hover:text-red-500'}" title="${isFav ? 'Видалити з обраного' : 'Додати в обране'}">
                                     <i class="${isFav ? 'fa-solid' : 'fa-regular'} fa-heart"></i>
                                 </button>
 
                                 ${isOwnerOrAdmin ? `
-                                    <button onclick="editProduct('${docId}')" class="text-blue-600 font-bold hover:underline">Ред.</button>
-                                    <button class="delete-btn text-red-500 font-bold hover:underline" data-id="${docId}">Вид.</button>
+                                    <button onclick="editProduct('${safeDocId}')" class="text-blue-600 font-bold hover:underline">Ред.</button>
+                                    <button class="delete-btn text-red-500 font-bold hover:underline" data-id="${safeDocId}">Вид.</button>
                                 ` : ''}
                             </div>
                         </div>
@@ -1825,30 +1873,35 @@
             const favItems = allListingsData.filter(item => userFavoritesList.includes(item.id));
 
             favItems.forEach(item => {
-                const photos = item.photosArray || ['https://images.unsplash.com/photo-1533473359331-0135ef1b58bf?w=600'];
+                const photos = sanitizePhotoList(item.photosArray, FALLBACK_CAR_IMAGE);
                 const mainPhoto = photos[0];
-                const priceUsd = item.priceUSD || 0;
+                const priceUsd = Number(item.priceUSD || 0);
                 const isPart = (item.type === 'parts' || item.type === 'part' || item.category === 'Автозапчастини');
-                const pubDateFormatted = formatTimeAgo(item.createdAt, item.dateStr);
+                const pubDateFormatted = escapeHTML(formatTimeAgo(item.createdAt, item.dateStr));
                 let rawCity = (item.city || 'Костопіль').replace(/,/g, '').trim();
                 if (!rawCity.toLowerCase().startsWith('м.')) rawCity = 'м. ' + rawCity;
+
+                const safeId = escapeHTML(item.id);
+                const safeTitle = escapeHTML(item.title);
+                const safeTelHref = sanitizePhoneHref(item.contact);
+                const safeContactText = escapeHTML(item.contact || '');
 
                 const miniCard = document.createElement('div');
                 miniCard.className = "bg-white border rounded p-3 flex flex-col justify-between shadow-sm relative group";
                 miniCard.innerHTML = `
                     <div>
-                        <div class="h-28 bg-gray-900 rounded overflow-hidden relative cursor-pointer mb-2" onclick="openAutoDetail('${item.id}')">
-                            <img src="${mainPhoto}" alt="${escapeHTML(item.title)}" class="w-full h-full object-cover group-hover:scale-105 transition-transform">
-                            <button onclick="event.stopPropagation(); toggleFavorite('${item.id}')" class="absolute top-2 right-2 bg-white/80 p-1.5 rounded-full text-red-600 hover:bg-white shadow">
+                        <div class="h-28 bg-gray-900 rounded overflow-hidden relative cursor-pointer mb-2" onclick="openAutoDetail('${safeId}')">
+                            <img src="${mainPhoto}" alt="${safeTitle}" class="w-full h-full object-cover group-hover:scale-105 transition-transform">
+                            <button onclick="event.stopPropagation(); toggleFavorite('${safeId}')" class="absolute top-2 right-2 bg-white/80 p-1.5 rounded-full text-red-600 hover:bg-white shadow">
                                 <i class="fa-solid fa-heart"></i>
                             </button>
                         </div>
-                        <h4 class="font-bold ${isPart ? 'text-orange-700' : 'text-blue-700'} text-sm line-clamp-1 cursor-pointer" onclick="openAutoDetail('${item.id}')">${escapeHTML(item.title)}</h4>
+                        <h4 class="font-bold ${isPart ? 'text-orange-700' : 'text-blue-700'} text-sm line-clamp-1 cursor-pointer" onclick="openAutoDetail('${safeId}')">${safeTitle}</h4>
                         <div class="text-xs font-black text-green-700 mt-1">${priceUsd.toLocaleString()} $</div>
                         <div class="text-[11px] text-gray-500 mt-0.5"><i class="fa-solid fa-location-dot text-red-500"></i> ${escapeHTML(rawCity)}</div>
                     </div>
                     <div class="pt-2 mt-2 border-t border-gray-100 flex justify-between items-center text-[11px]">
-                        <a href="tel:${escapeHTML(item.contact)}" class="font-bold text-blue-600 hover:underline">📞 ${escapeHTML(item.contact)}</a>
+                        ${safeContactText ? `<a href="${safeTelHref}" class="font-bold text-blue-600 hover:underline">📞 ${safeContactText}</a>` : '<span></span>'}
                         <span class="text-gray-400">${pubDateFormatted}</span>
                     </div>
                 `;
@@ -1876,8 +1929,9 @@
         }
 
         window.openGallery = function(photos) {
-            if (!photos || photos.length === 0) return;
-            currentGalleryPhotos = photos;
+            const safePhotos = sanitizePhotoList(photos, FALLBACK_CAR_IMAGE);
+            if (!safePhotos.length) return;
+            currentGalleryPhotos = safePhotos;
             currentPhotoIndex = 0;
             updateGalleryUI();
             document.getElementById('lightboxModal').style.display = 'flex';
@@ -1945,7 +1999,7 @@
             const regionVal = (document.getElementById('filterRegion')?.value || '').trim().toLowerCase();
             const cityVal = (document.getElementById('filterCity')?.value || '').replace(/,/g, '').trim().toLowerCase();
             const partNumVal = (document.getElementById('filterPartNumber')?.value || '').toLowerCase();
-            
+
             const minYear = parseInt(document.getElementById('filterYearMin')?.value) || 0;
             const maxYear = parseInt(document.getElementById('filterYearMax')?.value) || 9999;
             const minPrice = parseFloat(document.getElementById('filterPriceMin')?.value) || 0;
@@ -1976,11 +2030,11 @@
                 const matchBrand = !brandVal || cardBrand === brandVal;
                 const matchModel = !modelVal || cardModel === modelVal;
                 const matchRegion = !regionVal || !cardRegion || cardRegion === regionVal || cardRegion.includes(regionVal) || cardText.includes(regionVal);
-                
+
                 const cleanCardCity = cardCity.replace(/^м\.\s*/, '');
                 const cleanFilterCity = cityVal.replace(/^м\.\s*/, '');
                 const matchCity = !cityVal || !cardCity || cleanCardCity.includes(cleanFilterCity) || cardText.includes(cleanFilterCity);
-                
+
                 const matchPartNum = !partNumVal || cardPartNum.includes(partNumVal) || cardText.includes(partNumVal);
                 const matchYear = (cardYear >= minYear && cardYear <= maxYear);
                 const matchPrice = (cardPrice >= minPrice && cardPrice <= maxPrice);

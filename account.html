@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
   <title>Особистий кабінет — NEOSERVICE.KS.UA</title>
   <style>
     body {
@@ -96,47 +97,46 @@
     }
   </style>
 
+  <!-- Підключення утиліт безпеки DOM -->
+  <script type="module" src="./js/dom-security.js"></script>
+
   <!-- Підключення Firebase -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
     import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
     import { getFirestore, doc, getDoc, setDoc, collection, query, where, getDocs } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+    import { escapeHtml } from "./js/dom-security.js";
 
-    // For Firebase JS SDK v7.20.0 and later, measurementId is optional
-const firebaseConfig = {
-  apiKey: "AIzaSyBlKoP6-M8tdrKq88bSdnWSnak5Gpddnpk",
-  authDomain: "neoservice-ks-ua.firebaseapp.com",
-  projectId: "neoservice-ks-ua",
-  storageBucket: "neoservice-ks-ua.firebasestorage.app",
-  messagingSenderId: "528941827813",
-  appId: "1:528941827813:web:354ef989d200087634b60c",
-  measurementId: "G-BYGHEHVYY3"
-};
+    const firebaseConfig = {
+      apiKey: "AIzaSyBlKoP6-M8tdrKq88bSdnWSnak5Gpddnpk",
+      authDomain: "neoservice-ks-ua.firebaseapp.com",
+      projectId: "neoservice-ks-ua",
+      storageBucket: "neoservice-ks-ua.firebasestorage.app",
+      messagingSenderId: "528941827813",
+      appId: "1:528941827813:web:354ef989d200087634b60c",
+      measurementId: "G-BYGHEHVYY3"
+    };
 
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
     const db = getFirestore(app);
 
-    // Ховаємо обоє блоків перед перевіркою стану авторизації
     const authRequiredBlock = document.getElementById('auth-required');
     const accountContentBlock = document.getElementById('account-content');
 
     onAuthStateChanged(auth, async (user) => {
       if (user) {
-        console.log("✅ Користувач увійшов:", user.email);
         authRequiredBlock.classList.add('hidden');
         accountContentBlock.classList.remove('hidden');
 
         await loadUserProfile(user.uid, user.email);
-        await loadUserRequests(user.email); // Шукаємо замовлення за email
+        await loadUserRequests(user.email);
       } else {
-        console.log("❌ Користувач не авторизований");
         accountContentBlock.classList.add('hidden');
         authRequiredBlock.classList.remove('hidden');
       }
     });
 
-    // Завантаження даних профілю
     async function loadUserProfile(uid, email) {
       try {
         const userRef = doc(db, "users", uid);
@@ -147,32 +147,34 @@ const firebaseConfig = {
           document.getElementById('profileName').value = data.name || '';
           document.getElementById('profilePhone').value = data.phone || '';
           document.getElementById('profileAddress').value = data.address || '';
-          
-          const points = data.points !== undefined ? data.points : 0;
-          document.getElementById('userPoints').innerText = `${points} 🪙`;
+
+          const points = Number.isFinite(Number(data.points)) ? Number(data.points) : 0;
+          document.getElementById('userPoints').textContent = `${points} 🪙`;
         } else {
           document.getElementById('profileName').value = email ? email.split('@')[0] : '';
-          document.getElementById('userPoints').innerText = '0 🪙';
+          document.getElementById('userPoints').textContent = '0 🪙';
         }
       } catch (err) {
         console.error("Помилка завантаження профілю:", err);
       }
     }
 
-    // Збереження даних профілю
     document.getElementById('profileForm').addEventListener('submit', async (e) => {
       e.preventDefault();
       const user = auth.currentUser;
       if (!user) return;
 
       const btn = document.getElementById('saveBtn');
-      btn.innerText = 'Збереження...';
+      const originalText = btn.textContent;
+      btn.textContent = 'Збереження...';
+      btn.disabled = true;
 
       try {
         await setDoc(doc(db, "users", user.uid), {
-          name: document.getElementById('profileName').value,
-          phone: document.getElementById('profilePhone').value,
-          address: document.getElementById('profileAddress').value,
+          name: document.getElementById('profileName').value.trim(),
+          phone: document.getElementById('profilePhone').value.trim(),
+          address: document.getElementById('profileAddress').value.trim(),
+          email: user.email || '',
           updatedAt: new Date()
         }, { merge: true });
 
@@ -181,59 +183,70 @@ const firebaseConfig = {
         console.error("Помилка збереження:", err);
         alert('❌ Помилка при збереженні даних');
       } finally {
-        btn.innerText = 'Зберегти зміни';
+        btn.textContent = originalText;
+        btn.disabled = false;
       }
     });
 
-    // Завантаження замовлень за полем userEmail
     async function loadUserRequests(userEmail) {
       const tableBody = document.getElementById('requestsTableBody');
+      if (!userEmail) {
+        tableBody.innerHTML = `<tr><td colspan="3" style="padding: 15px; text-align: center; color: #94a3b8;">Не вказано email акаунта</td></tr>`;
+        return;
+      }
+
       tableBody.innerHTML = `<tr><td colspan="3" style="padding: 15px; text-align: center; color: #64748b;">Завантаження звернень...</td></tr>`;
 
       try {
         const q = query(collection(db, "requests"), where("userEmail", "==", userEmail));
         const querySnapshot = await getDocs(q);
-        
-        tableBody.innerHTML = '';
 
         if (querySnapshot.empty) {
           tableBody.innerHTML = `<tr><td colspan="3" style="padding: 15px; text-align: center; color: #94a3b8;">У вас поки немає збережених звернень</td></tr>`;
           return;
         }
 
+        const rowsHtml = [];
+
         querySnapshot.forEach((docSnap) => {
           const data = docSnap.data();
 
           let dateStr = '—';
           if (data.createdAt) {
-            if (data.createdAt.seconds) {
-              dateStr = new Date(data.createdAt.seconds * 1000).toLocaleDateString();
-            } else {
-              dateStr = new Date(data.createdAt).toLocaleDateString();
+            const parsedDate = data.createdAt.seconds
+              ? new Date(data.createdAt.seconds * 1000)
+              : new Date(data.createdAt);
+            if (!Number.isNaN(parsedDate.getTime())) {
+              dateStr = parsedDate.toLocaleDateString('uk-UA');
             }
           }
 
           const isCompleted = data.status === 'completed' || data.status === 'Виконано';
           const badgeClass = isCompleted ? 'badge-completed' : 'badge-pending';
-          const statusText = data.status || 'В обробці';
+          const statusText = escapeHtml(data.status || 'В обробці');
           const badgeText = isCompleted ? `🟢 ${statusText}` : `🟡 ${statusText}`;
-          const serviceTitle = data.category || data.description || 'Послуга спільноти';
 
-          tableBody.innerHTML += `
+          const rawTitle = data.category || data.description || 'Послуга спільноти';
+          const safeTitle = escapeHtml(rawTitle);
+          const safeId = escapeHtml(docSnap.id.substring(0, 5));
+          const safeDate = escapeHtml(dateStr);
+
+          rowsHtml.push(`
             <tr style="border-bottom: 1px solid #f1f5f9;">
-              <td style="padding: 10px 5px;"><b>#${docSnap.id.substring(0, 5)}</b> — ${serviceTitle}</td>
-              <td style="padding: 10px 5px;">${dateStr}</td>
+              <td style="padding: 10px 5px;"><b>#${safeId}</b> — ${safeTitle}</td>
+              <td style="padding: 10px 5px;">${safeDate}</td>
               <td style="padding: 10px 5px;"><span class="${badgeClass}">${badgeText}</span></td>
             </tr>
-          `;
+          `);
         });
+
+        tableBody.innerHTML = rowsHtml.join('');
       } catch (err) {
         console.error("Помилка завантаження звернень:", err);
         tableBody.innerHTML = `<tr><td colspan="3" style="padding: 15px; text-align: center; color: #ef4444;">Помилка завантаження даних з бази</td></tr>`;
       }
     }
 
-    // Вихід з акаунта
     document.getElementById('logoutBtn').addEventListener('click', () => {
       signOut(auth).then(() => {
         window.location.href = 'index.html';
@@ -264,7 +277,7 @@ const firebaseConfig = {
   </header>
 
   <div class="container">
-    
+
     <!-- Повідомлення для неавторизованих -->
     <div id="auth-required" class="card hidden" style="text-align: center; padding: 40px 20px;">
       <h2 style="color: #1e3a8a; margin-top: 0;">🔒 Доступ обмежено</h2>
@@ -274,7 +287,7 @@ const firebaseConfig = {
 
     <!-- Контент для авторизованих -->
     <div id="account-content" class="hidden">
-      
+
       <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
         <h2 style="margin: 0; color: #1e3a8a;">Вітаємо в особистому кабінеті!</h2>
         <button id="logoutBtn" style="background: #ef4444; color: white; border: none; padding: 8px 15px; border-radius: 6px; cursor: pointer; font-weight: bold;">Вийти з акаунта</button>
@@ -289,15 +302,15 @@ const firebaseConfig = {
           </p>
           <form id="profileForm">
             <div class="form-group">
-              <label>ПІБ або ім'я в спільноті:</label>
+              <label for="profileName">ПІБ або ім'я в спільноті:</label>
               <input type="text" id="profileName" placeholder="Ваше ім'я" required>
             </div>
             <div class="form-group">
-              <label>Телефон для зв'язку:</label>
+              <label for="profilePhone">Телефон для зв'язку:</label>
               <input type="tel" id="profilePhone" placeholder="+380...">
             </div>
             <div class="form-group">
-              <label>Населений пункт / Відділення доставки:</label>
+              <label for="profileAddress">Населений пункт / Відділення доставки:</label>
               <input type="text" id="profileAddress" placeholder="Костопіль, Нова Пошта №...">
             </div>
             <button type="submit" id="saveBtn" class="btn">Зберегти зміни</button>
@@ -346,4 +359,4 @@ const firebaseConfig = {
   </div>
 
 </body>
-</html> 
+</html>

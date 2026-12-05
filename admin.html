@@ -200,13 +200,16 @@
         </div>
       </div>
 
-      <div class="mb-4">
-        <div class="relative max-w-md">
+      <div class="mb-4 flex flex-wrap items-center gap-2">
+        <div class="relative flex-1 min-w-[220px] max-w-md">
           <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-slate-400 pointer-events-none">
             <i class="fa-solid fa-magnifying-glass text-xs"></i>
           </span>
           <input type="text" id="clientSearch" oninput="renderFilteredClients()" placeholder="Пошук клієнта за email, ім'ям, телефоном або UID..." class="w-full pl-9 pr-3 py-2 text-xs border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-600">
         </div>
+        <button type="button" onclick="resetClientSearch()" class="px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold rounded-xl transition-colors">
+          Скинути фільтр
+        </button>
       </div>
 
       <div class="overflow-x-auto">
@@ -479,6 +482,7 @@
   <script>
     const ALLOWED_ADMINS = [
       "kostopilservice@gmail.com",
+      "admin@neoservice.ks.ua",
       "olegdriganec@gmail.com"
     ];
     const DRAFT_STORAGE_KEY = 'neoservice_admin_article_draft_v2';
@@ -970,6 +974,12 @@
       } catch (err) {
         tbody.innerHTML = `<tr><td colspan="4" class="p-6 text-center text-rose-500">Помилка: ${esc(err.message)}</td></tr>`;
       }
+    }
+
+    function resetClientSearch() {
+      const input = document.getElementById('clientSearch');
+      if (input) input.value = '';
+      renderFilteredClients();
     }
 
     function renderFilteredClients() {

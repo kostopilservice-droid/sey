@@ -70,7 +70,7 @@
         </a>
 
         <div class="flex items-center gap-2 sm:gap-3">
-          <a href="service.html" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold rounded-lg transition-colors flex items-center gap-1.5">
+          <a href="service_3.html" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold rounded-lg transition-colors flex items-center gap-1.5">
             <i class="fa-solid fa-wrench"></i> <span class="hidden sm:inline">Сервіс</span>
           </a>
           <a href="baza.html" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold rounded-lg transition-colors flex items-center gap-1.5">
@@ -91,7 +91,7 @@
   <!-- ========================================== -->
   <!-- MAIN CONTAINER                             -->
   <!-- ========================================== -->
-  <main class="max-w-5xl mx-auto px-4 py-8 flex-grow w-full space-y-8">
+  <main class="max-w-6xl mx-auto px-4 py-8 flex-grow w-full space-y-8">
 
     <!-- БЛОК АВТОРИЗАЦІЇ -->
     <div id="loginCard" class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm hidden">
@@ -111,7 +111,7 @@
     <!-- ТАБИ ПЕРЕМИКАННЯ РОЗДІЛІВ -->
     <div id="adminTabs" class="flex border-b border-slate-200 gap-2 overflow-x-auto">
       <button id="tabRequestsBtn" onclick="switchTab('requests')" class="px-4 py-2 text-xs font-bold rounded-t-xl bg-white border-t border-l border-r border-slate-200 text-blue-600 flex items-center gap-2 whitespace-nowrap">
-        <i class="fa-solid fa-clipboard-list"></i> Заявки з сервісу (<span id="requestsCount">0</span>)
+        <i class="fa-solid fa-clipboard-list"></i> Заявки та матеріали (<span id="requestsCount">0</span>)
         <span id="newRequestsBadge" class="hidden px-1.5 py-0.5 text-[10px] font-extrabold rounded-full bg-amber-100 text-amber-800">0 нових</span>
       </button>
       <button id="tabClientsBtn" onclick="switchTab('clients')" class="px-4 py-2 text-xs font-bold rounded-t-xl bg-slate-200 text-slate-600 flex items-center gap-2 whitespace-nowrap">
@@ -123,34 +123,48 @@
     </div>
 
     <!-- ========================================== -->
-    <!-- РОЗДІЛ 1: ЗАЯВКИ ТА ЗАМОВЛЕННЯ СЕРВІСУ      -->
+    <!-- РОЗДІЛ 1: ЗАЯВКИ ТА ЗАПИТИ НА МОДЕРАЦІЮ    -->
     <!-- ========================================== -->
     <section id="requestsSection" class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm">
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5 pb-4 border-b border-slate-100">
         <div>
           <h1 class="text-xl font-black text-slate-900 flex items-center gap-2">
-            <i class="fa-solid fa-inbox text-blue-600"></i> Вхідні замовлення послуг
+            <i class="fa-solid fa-inbox text-blue-600"></i> Вхідні замовлення та запити на модерацію
           </h1>
-          <p class="text-xs text-slate-500 mt-1">Всі заявки, надіслані клієнтами з форми сайту (оновлюється в реальному часі).</p>
+          <p class="text-xs text-slate-500 mt-1">Замовлення послуг з сервісу та матеріали з особистого кабінету користувачів (підприємства, новини, історія міста, сесії, звіти, звернення).</p>
         </div>
         <span id="authStatus" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-slate-100 text-slate-500 self-start sm:self-auto">
           Перевірка авторизації...
         </span>
       </div>
 
-      <!-- Фільтр та пошук по заявках -->
-      <div class="flex flex-col sm:flex-row gap-3 mb-5">
-        <div class="relative flex-1">
+      <!-- Фільтри та пошук по заявках -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-5">
+        <div class="relative sm:col-span-1">
           <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-slate-400 pointer-events-none">
             <i class="fa-solid fa-magnifying-glass text-xs"></i>
           </span>
-          <input type="text" id="requestSearch" oninput="renderFilteredRequests()" placeholder="Пошук за клієнтом, телефоном, послугою або описом..." class="w-full pl-9 pr-3 py-2 text-xs border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-600">
+          <input type="text" id="requestSearch" oninput="renderFilteredRequests()" placeholder="Пошук за автором, темою, текстом..." class="w-full pl-9 pr-3 py-2 text-xs border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-600">
         </div>
+        <select id="requestTypeFilter" onchange="renderFilteredRequests()" class="px-3 py-2 text-xs font-bold border border-slate-300 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-blue-600">
+          <option value="all">Усі типи запитів</option>
+          <option value="service_order">🛠️ Замовлення послуг</option>
+          <option value="add_business">🏢 Додавання підприємства в базу</option>
+          <option value="google_news_req">🌐 Заявка на новини Google</option>
+          <option value="city_news_req">📰 Заявка на новини міста</option>
+          <option value="city_history_req">🏛️ Додавання історії міста</option>
+          <option value="session_doc_req">📄 Долучення сесії</option>
+          <option value="work_report_req">📊 Звіт про роботу</option>
+          <option value="civic_appeal_req">📢 Громадське звернення</option>
+        </select>
         <select id="requestStatusFilter" onchange="renderFilteredRequests()" class="px-3 py-2 text-xs font-bold border border-slate-300 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-blue-600">
-          <option value="all">Всі статуси</option>
-          <option value="Нова">🟡 Нові</option>
+          <option value="all">Усі статуси</option>
+          <option value="Нова">🟡 Нова</option>
+          <option value="На модерації">🟡 На модерації</option>
           <option value="В роботі">🔵 В роботі</option>
+          <option value="Опубліковано">🟢 Опубліковано</option>
           <option value="Виконано">🟢 Виконано</option>
+          <option value="Відхилено">🔴 Відхилено</option>
         </select>
       </div>
 
@@ -159,16 +173,16 @@
           <thead>
             <tr class="bg-slate-900 text-white uppercase text-[10px] tracking-wider">
               <th class="p-3 rounded-l-xl">Дата</th>
-              <th class="p-3">Послуга</th>
-              <th class="p-3">Клієнт / Телефон</th>
-              <th class="p-3">Опис проблеми</th>
+              <th class="p-3">Тип / Напрямок</th>
+              <th class="p-3">Автор / Контакт</th>
+              <th class="p-3">Заголовок, текст та фото</th>
               <th class="p-3">Статус</th>
               <th class="p-3 rounded-r-xl text-center">Дії</th>
             </tr>
           </thead>
           <tbody id="requestsTableBody" class="divide-y divide-slate-100">
             <tr>
-              <td colspan="6" class="p-6 text-center text-slate-400">Завантаження замовлень...</td>
+              <td colspan="6" class="p-6 text-center text-slate-400">Завантаження запитів...</td>
             </tr>
           </tbody>
         </table>
@@ -184,7 +198,7 @@
           <h1 class="text-xl font-black text-slate-900 flex items-center gap-2">
             <i class="fa-solid fa-address-book text-emerald-600"></i> Клієнтська база та Email-розсилка
           </h1>
-          <p class="text-xs text-slate-500 mt-1">Перегляд зареєстрованих користувачів, експорт адресатів та підготовка повідомлень</p>
+          <p class="text-xs text-slate-500 mt-1">Перегляд зареєстрованих користувачів, експорт адресатів та керування балами</p>
         </div>
         <div class="flex items-center gap-2">
           <button onclick="exportEmailCSV()" class="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl shadow transition-colors flex items-center gap-1.5">
@@ -248,12 +262,14 @@
       </div>
 
       <form onsubmit="publishArticle(event)" oninput="saveArticleDraft()" class="space-y-4">
+        <input type="hidden" id="sourceRequestId" value="">
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
             <label class="block text-xs font-bold text-slate-700 mb-1">Розділ порталу (куди публікуємо) *</label>
             <select id="articleTargetCollection" required onchange="onTargetCollectionChange(); saveArticleDraft();" class="w-full px-3 py-2 text-xs font-bold border border-blue-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-600 bg-blue-50/40 text-slate-900">
               <option value="articles">📚 База знань / Статті / Оголошення (baza.html)</option>
               <option value="city_news">📰 Міські новини та оголошення (city.html / news.html)</option>
+              <option value="google_news">🌐 Новини Google / Медіастрічка</option>
               <option value="auto_listings">🚘 Автокомерція: Авто, запчастини, СТО (auto.html)</option>
               <option value="real_estate_listings">🏠 Житлова нерухомість: Квартири, будинки, земля (real_estate.html)</option>
               <option value="commercial_listings">🏢 Комерційна нерухомість, офіси, склади (commercial.html)</option>
@@ -286,6 +302,9 @@
               <optgroup label="Суспільство, духовне та медіа">
                 <option value="duhovne">✝️ Боже Слово / Духовні роздуми / Біблія</option>
                 <option value="city_news">📰 Новини міста та регіону</option>
+                <option value="city_history">🏛️ Історія міста</option>
+                <option value="session_docs">📄 Сесії та документи</option>
+                <option value="work_reports">📊 Звіти про роботу</option>
                 <option value="sport">⚽ Спорт та події</option>
                 <option value="law">⚖️ Законодавство & Юриспруденція</option>
                 <option value="paperwork">📑 Діловодство & Документи</option>
@@ -311,7 +330,7 @@
           </div>
           <div>
             <label class="block text-[11px] font-bold text-slate-700 mb-1">Місто / Локація</label>
-            <input type="text" id="articleLocation" placeholder="Напр.: Костопіль, Рівненська обл." class="w-full px-3 py-1.5 text-xs border border-slate-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-emerald-600">
+            <input type="text" id="articleLocation" placeholder="Напр.: Костопіль / Запоріжжя" class="w-full px-3 py-1.5 text-xs border border-slate-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-emerald-600">
           </div>
           <div>
             <label class="block text-[11px] font-bold text-slate-700 mb-1">Контактний телефон / Телеграм</label>
@@ -430,7 +449,7 @@
               <label class="block text-xs font-bold text-slate-700 mb-1">
                 Теги (через кому — для пошуку і перелінковки)
               </label>
-              <input type="text" id="articleTags" oninput="updateSeoPreview(); saveArticleDraft();" placeholder="Напр.: костопіль, авто, нерухомість, слово боже, ремонт" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-indigo-600">
+              <input type="text" id="articleTags" oninput="updateSeoPreview(); saveArticleDraft();" placeholder="Напр.: новини, підприємства, історія міста, ремонт" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-indigo-600">
             </div>
           </div>
 
@@ -490,6 +509,7 @@
     const COLLECTION_ROUTES = {
       articles: 'baza.html',
       city_news: 'news.html',
+      google_news: 'news.html',
       auto_listings: 'auto.html',
       real_estate_listings: 'real_estate.html',
       commercial_listings: 'commercial.html',
@@ -501,12 +521,25 @@
     const COLLECTION_DEFAULT_CATEGORY = {
       articles: 'auto',
       city_news: 'city_news',
+      google_news: 'city_news',
       auto_listings: 'auto_sale',
       real_estate_listings: 'real_estate',
       commercial_listings: 'commercial',
       shop_listings: 'shop',
       duhovne_posts: 'duhovne',
       sport_posts: 'sport'
+    };
+
+    const REQUEST_TYPE_PRESETS = {
+      add_business: { targetCollection: 'articles', category: 'local_biz', label: 'Додавання підприємства в базу' },
+      google_news_req: { targetCollection: 'google_news', category: 'city_news', label: 'Заявка на новини Google' },
+      city_news_req: { targetCollection: 'city_news', category: 'city_news', label: 'Заявка на новини міста' },
+      city_history_req: { targetCollection: 'articles', category: 'city_history', label: 'Додавання історії міста' },
+      session_doc_req: { targetCollection: 'articles', category: 'session_docs', label: 'Долучення сесії' },
+      work_report_req: { targetCollection: 'articles', category: 'work_reports', label: 'Звіт про роботу' },
+      civic_appeal_req: { targetCollection: 'articles', category: 'law', label: 'Громадське звернення' },
+      service_order: { targetCollection: 'articles', category: 'local_biz', label: 'Замовлення послуги' },
+      service_request: { targetCollection: 'articles', category: 'local_biz', label: 'Запит на сервіс' }
     };
 
     function esc(value) {
@@ -678,6 +711,7 @@
       if (!titleEl) return;
 
       const draft = {
+        sourceRequestId: document.getElementById('sourceRequestId')?.value || '',
         targetCollection: document.getElementById('articleTargetCollection')?.value || 'articles',
         title: titleEl.value || '',
         category: document.getElementById('articleCategory').value || 'auto',
@@ -711,6 +745,9 @@
         const draft = JSON.parse(raw);
         if (!draft) return;
 
+        if (draft.sourceRequestId && document.getElementById('sourceRequestId')) {
+          document.getElementById('sourceRequestId').value = draft.sourceRequestId;
+        }
         if (draft.targetCollection && document.getElementById('articleTargetCollection')) {
           document.getElementById('articleTargetCollection').value = draft.targetCollection;
         }
@@ -738,6 +775,7 @@
 
     function clearArticleDraft() {
       localStorage.removeItem(DRAFT_STORAGE_KEY);
+      if (document.getElementById('sourceRequestId')) document.getElementById('sourceRequestId').value = '';
       document.getElementById('articleTitle').value = '';
       if (document.getElementById('articlePrice')) document.getElementById('articlePrice').value = '';
       if (document.getElementById('articleLocation')) document.getElementById('articleLocation').value = '';
@@ -848,6 +886,15 @@
       }
     }
 
+    function extractRequestPhotos(data) {
+      const rawList = Array.isArray(data.photoUrls) && data.photoUrls.length > 0
+        ? data.photoUrls
+        : (data.photoUrl ? [data.photoUrl] : []);
+      return rawList
+        .map(u => String(u || '').trim())
+        .filter(u => Boolean(safeLink(u, '')));
+    }
+
     function listenToRequests() {
       const tbody = document.getElementById('requestsTableBody');
       const countEl = document.getElementById('requestsCount');
@@ -860,15 +907,29 @@
 
         snapshot.forEach(doc => {
           const data = doc.data();
-          if ((data.status || 'Нова') === 'Нова') newCount++;
+          const st = data.status || 'Нова';
+          if (st === 'Нова' || st === 'На модерації') newCount++;
+
+          const reqType = data.requestType || 'service_order';
+          const preset = REQUEST_TYPE_PRESETS[reqType] || REQUEST_TYPE_PRESETS.service_order;
+          const photos = extractRequestPhotos(data);
+          const fullBody = data.description || data.comment || 'Без опису';
+          const titleVal = data.title || data.service || preset.label;
+
           cachedRequests.push({
             id: doc.id,
             createdAt: data.createdAt,
-            service: data.service || 'Послуга',
-            clientName: data.clientName || 'Гість',
+            requestType: reqType,
+            typeLabel: data.service || preset.label,
+            targetCollection: data.targetCollection || preset.targetCollection,
+            title: titleVal,
+            clientName: data.clientName || (data.userEmail ? data.userEmail.split('@')[0] : 'Користувач'),
             clientPhone: data.clientPhone || '',
-            description: data.comment || data.description || 'Без опису',
-            status: data.status || 'Нова'
+            userEmail: data.userEmail || '',
+            userId: data.userId || '',
+            description: fullBody,
+            photos: photos,
+            status: st
           });
         });
 
@@ -888,53 +949,81 @@
     function renderFilteredRequests() {
       const tbody = document.getElementById('requestsTableBody');
       const searchVal = (document.getElementById('requestSearch')?.value || '').trim().toLowerCase();
+      const typeVal = document.getElementById('requestTypeFilter')?.value || 'all';
       const statusVal = document.getElementById('requestStatusFilter')?.value || 'all';
 
       const filtered = cachedRequests.filter(item => {
+        const matchesType = typeVal === 'all' || item.requestType === typeVal;
         const matchesStatus = statusVal === 'all' || item.status === statusVal;
         const matchesQuery = !searchVal ||
           item.clientName.toLowerCase().includes(searchVal) ||
           item.clientPhone.toLowerCase().includes(searchVal) ||
-          item.service.toLowerCase().includes(searchVal) ||
+          item.userEmail.toLowerCase().includes(searchVal) ||
+          item.typeLabel.toLowerCase().includes(searchVal) ||
+          item.title.toLowerCase().includes(searchVal) ||
           item.description.toLowerCase().includes(searchVal);
-        return matchesStatus && matchesQuery;
+        return matchesType && matchesStatus && matchesQuery;
       });
 
       tbody.innerHTML = '';
       if (filtered.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="6" class="p-6 text-center text-slate-400">Заявок за обраними умовами не знайдено.</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="6" class="p-6 text-center text-slate-400">Запитів за обраними умовами не знайдено.</td></tr>';
         return;
       }
+
+      const statusOptions = ['Нова', 'На модерації', 'В роботі', 'Опубліковано', 'Виконано', 'Відхилено'];
 
       filtered.forEach(data => {
         const date = data.createdAt ? new Date(data.createdAt.seconds * 1000).toLocaleString('uk-UA') : 'Щойно';
         const safeId = esc(data.id);
         const safeDate = esc(date);
-        const safeService = esc(data.service);
+        const safeTypeLabel = esc(data.typeLabel);
+        const safeTitle = esc(data.title);
         const safeName = esc(data.clientName);
         const safePhone = esc(data.clientPhone);
+        const safeEmail = esc(data.userEmail);
         const cleanPhoneDigits = String(data.clientPhone || '').replace(/[^+\d]/g, '');
         const safeTelHref = safeLink(cleanPhoneDigits ? `tel:${cleanPhoneDigits}` : '#', '#');
         const safeDesc = esc(data.description);
 
+        const photoLinksHtml = data.photos.length > 0
+          ? `<div class="mt-1.5 flex flex-wrap gap-2">${data.photos.map((pUrl, idx) => {
+              const href = safeLink(pUrl, '#');
+              return `<a href="${href}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-[11px] font-bold text-blue-600 hover:underline"><i class="fa-solid fa-image"></i> Фото ${idx + 1}</a>`;
+            }).join('')}</div>`
+          : '';
+
+        const canPublishToPortal = data.requestType !== 'service_order';
+        const publishBtnHtml = canPublishToPortal
+          ? `<button type="button" onclick="loadRequestIntoEditor('${safeId}')" class="px-2 py-1 bg-blue-50 text-blue-700 hover:bg-blue-100 rounded-lg font-bold text-[11px] transition-colors mr-1" title="Перенести в редактор публікації"><i class="fa-solid fa-file-export"></i> В публікацію</button>`
+          : '';
+
+        const statusSelectHtml = `
+          <select onchange="updateStatus('${safeId}', this.value)" class="text-[11px] font-bold px-2 py-1 rounded-lg border border-slate-200 bg-white focus:outline-none">
+            ${statusOptions.map(opt => `<option value="${esc(opt)}" ${data.status === opt ? 'selected' : ''}>${esc(opt)}</option>`).join('')}
+          </select>
+        `;
+
         const tr = document.createElement('tr');
-        tr.className = "hover:bg-slate-50 transition-colors";
+        tr.className = "hover:bg-slate-50 transition-colors align-top";
         tr.innerHTML = `
-          <td class="p-3 text-[10px] text-slate-400 font-medium">${safeDate}</td>
-          <td class="p-3 font-bold text-slate-800">${safeService}</td>
+          <td class="p-3 text-[10px] text-slate-400 font-medium whitespace-nowrap">${safeDate}</td>
+          <td class="p-3 font-bold text-slate-800">
+            <div>${safeTypeLabel}</div>
+            <div class="text-[10px] text-blue-600 font-semibold mt-0.5">${safeTitle}</div>
+          </td>
           <td class="p-3">
             <div class="font-bold text-slate-900">${safeName}</div>
-            ${data.clientPhone ? `<a href="${safeTelHref}" class="text-blue-600 hover:underline font-semibold">${safePhone}</a>` : '<span class="text-slate-400">-</span>'}
+            ${data.userEmail ? `<div class="text-[10px] text-slate-500">${safeEmail}</div>` : ''}
+            ${data.clientPhone ? `<a href="${safeTelHref}" class="text-blue-600 hover:underline font-semibold text-[11px]">${safePhone}</a>` : ''}
           </td>
-          <td class="p-3 text-slate-600 max-w-xs break-words">${safeDesc}</td>
-          <td class="p-3">
-            <select onchange="updateStatus('${safeId}', this.value)" class="text-[11px] font-bold px-2 py-1 rounded-lg border border-slate-200 bg-white focus:outline-none">
-              <option value="Нова" ${data.status === 'Нова' ? 'selected' : ''}>🟡 Нова</option>
-              <option value="В роботі" ${data.status === 'В роботі' ? 'selected' : ''}>🔵 В роботі</option>
-              <option value="Виконано" ${data.status === 'Виконано' ? 'selected' : ''}>🟢 Виконано</option>
-            </select>
+          <td class="p-3 text-slate-600 max-w-md break-words">
+            <div>${safeDesc}</div>
+            ${photoLinksHtml}
           </td>
-          <td class="p-3 text-center">
+          <td class="p-3 whitespace-nowrap">${statusSelectHtml}</td>
+          <td class="p-3 text-center whitespace-nowrap">
+            ${publishBtnHtml}
             <button onclick="deleteRequest('${safeId}')" class="p-1.5 text-rose-500 hover:bg-rose-50 rounded-lg transition-colors" title="Видалити">
               <i class="fa-solid fa-trash-can"></i>
             </button>
@@ -942,6 +1031,41 @@
         `;
         tbody.appendChild(tr);
       });
+    }
+
+    function loadRequestIntoEditor(requestId) {
+      const item = cachedRequests.find(r => r.id === requestId);
+      if (!item) return;
+
+      const preset = REQUEST_TYPE_PRESETS[item.requestType] || {};
+      const targetCol = item.targetCollection || preset.targetCollection || 'articles';
+      const defaultCat = preset.category || COLLECTION_DEFAULT_CATEGORY[targetCol] || 'local_biz';
+
+      document.getElementById('sourceRequestId').value = item.id;
+      document.getElementById('articleTargetCollection').value = targetCol;
+      document.getElementById('articleCategory').value = defaultCat;
+      document.getElementById('articleTitle').value = item.title || item.typeLabel;
+      document.getElementById('articleContact').value = item.clientPhone || item.userEmail || '';
+
+      const plainSummary = item.description.length > 155
+        ? item.description.slice(0, 152).trim() + '...'
+        : item.description;
+      document.getElementById('articleSummary').value = plainSummary;
+      document.getElementById('articleEditor').innerHTML = normalizeLineBreaksToHtml(item.description);
+
+      if (item.photos.length > 0) {
+        document.getElementById('articleImage').value = item.photos[0];
+        document.getElementById('articleImagesExtra').value = item.photos.slice(1).join('\n');
+      } else {
+        document.getElementById('articleImage').value = '';
+        document.getElementById('articleImagesExtra').value = '';
+      }
+
+      previewImages();
+      updateSeoPreview();
+      saveArticleDraft();
+      switchTab('articles');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
     async function loadClients() {
@@ -1080,7 +1204,7 @@
     }
 
     async function deleteRequest(id) {
-      if (confirm('Ви дійсно бажаєте видалити це замовлення?')) {
+      if (confirm('Ви дійсно бажаєте видалити це замовлення або запит?')) {
         try {
           await db.collection('requests').doc(id).delete();
         } catch (err) {
@@ -1208,6 +1332,7 @@
         return;
       }
 
+      const sourceRequestId = (document.getElementById('sourceRequestId')?.value || '').trim();
       const targetCollection = document.getElementById('articleTargetCollection').value || 'articles';
       const rawTitle = document.getElementById('articleTitle').value.trim();
       const rawSummary = document.getElementById('articleSummary').value.trim();
@@ -1270,9 +1395,17 @@
       try {
         await db.collection(targetCollection).add(payload);
 
+        if (sourceRequestId) {
+          await db.collection('requests').doc(sourceRequestId).update({
+            status: 'Опубліковано',
+            publishedAt: firebase.firestore.FieldValue.serverTimestamp()
+          });
+        }
+
         localStorage.removeItem(DRAFT_STORAGE_KEY);
         alert(`Успішно опубліковано у розділ «${COLLECTION_ROUTES[targetCollection]}»! Проіндексовано слів: ${searchKeywords.length}.`);
         event.target.reset();
+        if (document.getElementById('sourceRequestId')) document.getElementById('sourceRequestId').value = '';
         document.getElementById('articleEditor').innerHTML = '';
         previewImages();
         updateSeoPreview();

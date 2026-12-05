@@ -1,11 +1,15 @@
 <!DOCTYPE html>
 <html lang="uk">
 <head>
+  <link rel="manifest" href="./manifest.json">
+  <meta name="theme-color" content="#1e3a8a">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="robots" content="noindex, nofollow">
   <title>Особистий кабінет — NEOSERVICE.KS.UA</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <style>
+    * { box-sizing: border-box; }
     body {
       font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
       background-color: #f8fafc;
@@ -14,98 +18,169 @@
       color: #1e293b;
     }
     .container {
-      max-width: 1100px;
-      margin: 30px auto;
-      padding: 0 15px;
+      max-width: 1180px;
+      margin: 28px auto;
+      padding: 0 16px;
     }
     .grid {
-      display: flex;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
       gap: 20px;
-      flex-wrap: wrap;
     }
     .card {
-      background: white;
-      border-radius: 12px;
+      background: #ffffff;
+      border-radius: 14px;
       padding: 20px;
-      box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.05);
       border: 1px solid #e2e8f0;
-      flex: 1;
-      min-width: 300px;
     }
     .card-title {
-      font-size: 1.2rem;
+      font-size: 1.12rem;
       color: #1e3a8a;
-      margin-top: 0;
-      margin-bottom: 15px;
+      margin: 0 0 12px 0;
       display: flex;
       align-items: center;
       gap: 8px;
+      font-weight: 700;
     }
     .form-group {
       margin-bottom: 12px;
     }
     .form-group label {
       display: block;
-      font-size: 0.85rem;
-      color: #64748b;
-      margin-bottom: 4px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: #475569;
+      margin-bottom: 5px;
     }
-    .form-group input {
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
       width: 100%;
-      padding: 10px;
+      padding: 10px 12px;
       border: 1px solid #cbd5e1;
-      border-radius: 6px;
-      box-sizing: border-box;
-      font-size: 0.95rem;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-family: inherit;
+      background: #ffffff;
+      color: #0f172a;
+    }
+    .form-group input:focus,
+    .form-group select:focus,
+    .form-group textarea:focus {
+      outline: none;
+      border-color: #0284c7;
+      box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.14);
     }
     .btn {
-      display: inline-block;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
       background-color: #2563eb;
       color: white;
       border: none;
-      padding: 10px 20px;
-      border-radius: 6px;
+      padding: 10px 18px;
+      border-radius: 8px;
       cursor: pointer;
-      font-weight: bold;
-      font-size: 0.9rem;
+      font-weight: 700;
+      font-size: 0.88rem;
+      text-decoration: none;
+      transition: background-color 0.2s ease;
     }
-    .btn:hover {
-      background-color: #1d4ed8;
+    .btn:hover:not(:disabled) { background-color: #1d4ed8; }
+    .btn:disabled { opacity: 0.65; cursor: not-allowed; }
+    .btn-secondary {
+      background-color: #0284c7;
+    }
+    .btn-secondary:hover:not(:disabled) {
+      background-color: #0369a1;
     }
     .badge-completed {
       background-color: #22c55e;
       color: white;
-      padding: 3px 8px;
+      padding: 3px 9px;
       border-radius: 12px;
-      font-size: 0.8rem;
-      font-weight: bold;
+      font-size: 0.78rem;
+      font-weight: 700;
+      white-space: nowrap;
     }
     .badge-pending {
       background-color: #f59e0b;
       color: white;
-      padding: 3px 8px;
+      padding: 3px 9px;
       border-radius: 12px;
-      font-size: 0.8rem;
-      font-weight: bold;
+      font-size: 0.78rem;
+      font-weight: 700;
+      white-space: nowrap;
     }
-    .hidden {
-      display: none !important;
+    .role-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      background: #e0f2fe;
+      color: #0369a1;
     }
+    .role-pill.admin {
+      background: #fef3c7;
+      color: #92400e;
+    }
+    .alert-box {
+      display: none;
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 0.84rem;
+      margin-bottom: 12px;
+      font-weight: 600;
+    }
+    .alert-box.success {
+      display: block;
+      background: #f0fdf4;
+      color: #15803d;
+      border: 1px solid #bbf7d0;
+    }
+    .alert-box.error {
+      display: block;
+      background: #fef2f2;
+      color: #b91c1c;
+      border: 1px solid #fecaca;
+    }
+    .photo-link {
+      display: inline-block;
+      margin-top: 4px;
+      font-size: 0.78rem;
+      color: #0284c7;
+      text-decoration: none;
+    }
+    .photo-link:hover { text-decoration: underline; }
+    .hidden { display: none !important; }
     @keyframes marquee {
       0% { transform: translateX(100%); }
       100% { transform: translateX(-100%); }
     }
   </style>
 
-  <!-- Підключення утиліт безпеки DOM -->
-  <script type="module" src="./js/dom-security.js"></script>
-
   <!-- Підключення Firebase -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
     import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
-    import { getFirestore, doc, getDoc, setDoc, collection, query, where, getDocs } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
-    import { escapeHtml } from "./js/dom-security.js";
+    import {
+      getFirestore,
+      doc,
+      getDoc,
+      setDoc,
+      collection,
+      addDoc,
+      query,
+      where,
+      getDocs,
+      updateDoc,
+      serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyBlKoP6-M8tdrKq88bSdnWSnak5Gpddnpk",
@@ -117,20 +192,84 @@
       measurementId: "G-BYGHEHVYY3"
     };
 
+    function escapeHtml(value) {
+      return String(value ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
     const db = getFirestore(app);
 
+    const authLoadingBlock = document.getElementById('auth-loading');
     const authRequiredBlock = document.getElementById('auth-required');
     const accountContentBlock = document.getElementById('account-content');
+    const userSubmissionCard = document.getElementById('userSubmissionCard');
+    const adminModerationCard = document.getElementById('adminModerationCard');
+    const roleBadgeEl = document.getElementById('roleBadge');
+
+    let isAdminUser = false;
+    let authResolved = false;
+
+    const REQUEST_META = {
+      add_business: { label: 'Додавання підприємства в базу', targetCollection: 'articles' },
+      google_news_req: { label: 'Заявка на новини Google', targetCollection: 'google_news' },
+      city_news_req: { label: 'Заявка на новини міста', targetCollection: 'city_news' },
+      city_history_req: { label: 'Додавання історії міста', targetCollection: 'articles' },
+      session_doc_req: { label: 'Долучення сесії', targetCollection: 'articles' },
+      work_report_req: { label: 'Звіт про роботу', targetCollection: 'articles' },
+      civic_appeal_req: { label: 'Громадське звернення', targetCollection: 'requests' },
+      service_request: { label: 'Запит на сервіс / консультацію', targetCollection: 'requests' }
+    };
+
+    // Якщо Firebase Auth не відповів швидко (наприклад, на file:// або без мережі), показуємо блок входу
+    setTimeout(() => {
+      if (!authResolved) {
+        authLoadingBlock.classList.add('hidden');
+        authRequiredBlock.classList.remove('hidden');
+      }
+    }, 2000);
+
+    function showAlert(el, type, text) {
+      if (!el) return;
+      if (!text) {
+        el.className = 'alert-box';
+        el.textContent = '';
+        return;
+      }
+      el.className = `alert-box ${type}`;
+      el.textContent = text;
+    }
+
+    function safeHttpUrl(rawUrl) {
+      const trimmed = String(rawUrl || '').trim();
+      if (!trimmed) return '';
+      try {
+        const parsed = new URL(trimmed);
+        return (parsed.protocol === 'https:' || parsed.protocol === 'http:') ? parsed.href : '';
+      } catch {
+        return '';
+      }
+    }
 
     onAuthStateChanged(auth, async (user) => {
+      authResolved = true;
+      authLoadingBlock.classList.add('hidden');
+
       if (user) {
         authRequiredBlock.classList.add('hidden');
         accountContentBlock.classList.remove('hidden');
 
         await loadUserProfile(user.uid, user.email);
-        await loadUserRequests(user.email);
+        await loadUserRequests(user.email, user.uid);
+
+        if (isAdminUser) {
+          await loadAdminModerationQueue();
+        }
       } else {
         accountContentBlock.classList.add('hidden');
         authRequiredBlock.classList.remove('hidden');
@@ -141,6 +280,7 @@
       try {
         const userRef = doc(db, "users", uid);
         const docSnap = await getDoc(userRef);
+        let role = 'user';
 
         if (docSnap.exists()) {
           const data = docSnap.data();
@@ -150,9 +290,24 @@
 
           const points = Number.isFinite(Number(data.points)) ? Number(data.points) : 0;
           document.getElementById('userPoints').textContent = `${points} 🪙`;
+          role = data.role || 'user';
         } else {
           document.getElementById('profileName').value = email ? email.split('@')[0] : '';
           document.getElementById('userPoints').textContent = '0 🪙';
+        }
+
+        isAdminUser = role === 'admin';
+
+        if (isAdminUser) {
+          roleBadgeEl.className = 'role-pill admin';
+          roleBadgeEl.innerHTML = '<i class="fa-solid fa-shield-halved"></i> Адміністратор';
+          userSubmissionCard.classList.add('hidden');
+          adminModerationCard.classList.remove('hidden');
+        } else {
+          roleBadgeEl.className = 'role-pill';
+          roleBadgeEl.innerHTML = '<i class="fa-solid fa-user"></i> Користувач спільноти';
+          userSubmissionCard.classList.remove('hidden');
+          adminModerationCard.classList.add('hidden');
         }
       } catch (err) {
         console.error("Помилка завантаження профілю:", err);
@@ -165,9 +320,11 @@
       if (!user) return;
 
       const btn = document.getElementById('saveBtn');
+      const alertEl = document.getElementById('profileAlert');
       const originalText = btn.textContent;
       btn.textContent = 'Збереження...';
       btn.disabled = true;
+      showAlert(alertEl, '', '');
 
       try {
         await setDoc(doc(db, "users", user.uid), {
@@ -175,34 +332,93 @@
           phone: document.getElementById('profilePhone').value.trim(),
           address: document.getElementById('profileAddress').value.trim(),
           email: user.email || '',
-          updatedAt: new Date()
+          updatedAt: serverTimestamp()
         }, { merge: true });
 
-        alert('✅ Дані успішно збережено!');
+        showAlert(alertEl, 'success', 'Дані профілю успішно збережено.');
       } catch (err) {
         console.error("Помилка збереження:", err);
-        alert('❌ Помилка при збереженні даних');
+        showAlert(alertEl, 'error', 'Помилка при збереженні даних.');
       } finally {
         btn.textContent = originalText;
         btn.disabled = false;
       }
     });
 
-    async function loadUserRequests(userEmail) {
+    document.getElementById('portalRequestForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const user = auth.currentUser;
+      if (!user) return;
+
+      const requestType = document.getElementById('requestTypeSelect').value;
+      const title = document.getElementById('requestTitle').value.trim();
+      const description = document.getElementById('requestBody').value.trim();
+      const rawPhotos = document.getElementById('requestPhotos').value.trim();
+      const phone = document.getElementById('profilePhone').value.trim();
+      const meta = REQUEST_META[requestType] || REQUEST_META.service_request;
+      const alertEl = document.getElementById('requestFormAlert');
+      const submitBtn = document.getElementById('submitRequestBtn');
+
+      const photoUrls = rawPhotos
+        ? rawPhotos.split(/[\n,]+/).map((item) => safeHttpUrl(item)).filter(Boolean)
+        : [];
+
+      if (!title || !description) {
+        showAlert(alertEl, 'error', 'Заповніть заголовок та текст запиту.');
+        return;
+      }
+
+      submitBtn.disabled = true;
+      const originalHtml = submitBtn.innerHTML;
+      submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Надсилання...';
+      showAlert(alertEl, '', '');
+
+      try {
+        await addDoc(collection(db, "requests"), {
+          requestType,
+          service: meta.label,
+          targetCollection: meta.targetCollection,
+          title,
+          description,
+          comment: description,
+          photoUrl: photoUrls[0] || '',
+          photoUrls,
+          clientPhone: phone,
+          userId: user.uid,
+          userEmail: user.email || '',
+          status: "На модерації",
+          createdAt: serverTimestamp()
+        });
+
+        document.getElementById('portalRequestForm').reset();
+        showAlert(alertEl, 'success', 'Запит відправлено на модерацію. Статус з’явився у списку нижче.');
+        await loadUserRequests(user.email, user.uid);
+      } catch (err) {
+        console.error("Помилка надсилання запиту:", err);
+        showAlert(alertEl, 'error', 'Не вдалося відправити запит: ' + err.message);
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = originalHtml;
+      }
+    });
+
+    async function loadUserRequests(userEmail, uid) {
       const tableBody = document.getElementById('requestsTableBody');
-      if (!userEmail) {
-        tableBody.innerHTML = `<tr><td colspan="3" style="padding: 15px; text-align: center; color: #94a3b8;">Не вказано email акаунта</td></tr>`;
+      if (!userEmail && !uid) {
+        tableBody.innerHTML = `<tr><td colspan="3" style="padding: 15px; text-align: center; color: #94a3b8;">Не вказано дані акаунта</td></tr>`;
         return;
       }
 
       tableBody.innerHTML = `<tr><td colspan="3" style="padding: 15px; text-align: center; color: #64748b;">Завантаження звернень...</td></tr>`;
 
       try {
-        const q = query(collection(db, "requests"), where("userEmail", "==", userEmail));
+        const q = userEmail
+          ? query(collection(db, "requests"), where("userEmail", "==", userEmail))
+          : query(collection(db, "requests"), where("userId", "==", uid));
         const querySnapshot = await getDocs(q);
 
         if (querySnapshot.empty) {
-          tableBody.innerHTML = `<tr><td colspan="3" style="padding: 15px; text-align: center; color: #94a3b8;">У вас поки немає збережених звернень</td></tr>`;
+          tableBody.innerHTML = `<tr><td colspan="3" style="padding: 15px; text-align: center; color: #94a3b8;">У вас поки немає збережених звернень або заявок</td></tr>`;
           return;
         }
 
@@ -221,21 +437,37 @@
             }
           }
 
-          const isCompleted = data.status === 'completed' || data.status === 'Виконано';
+          const isCompleted = ['completed', 'Виконано', 'Опубліковано', 'Схвалено'].includes(data.status);
           const badgeClass = isCompleted ? 'badge-completed' : 'badge-pending';
-          const statusText = escapeHtml(data.status || 'В обробці');
+          const statusText = escapeHtml(data.status || 'На модерації');
           const badgeText = isCompleted ? `🟢 ${statusText}` : `🟡 ${statusText}`;
 
-          const rawTitle = data.category || data.description || 'Послуга спільноти';
-          const safeTitle = escapeHtml(rawTitle);
-          const safeId = escapeHtml(docSnap.id.substring(0, 5));
+          const heading = data.title || data.service || data.category || 'Запит спільноти';
+          const details = data.description || data.comment || '';
+          const safeId = escapeHtml(docSnap.id.substring(0, 6));
+          const safeHeading = escapeHtml(heading);
+          const safeDetails = escapeHtml(details);
           const safeDate = escapeHtml(dateStr);
 
+          const photosList = Array.isArray(data.photoUrls) && data.photoUrls.length > 0
+            ? data.photoUrls
+            : (data.photoUrl ? [data.photoUrl] : []);
+
+          const safePhotosHtml = photosList
+            .map((u) => safeHttpUrl(u))
+            .filter(Boolean)
+            .map((url, idx) => `<a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer" class="photo-link"><i class="fa-solid fa-image"></i> Фото ${idx + 1}</a>`)
+            .join(' • ');
+
           rowsHtml.push(`
-            <tr style="border-bottom: 1px solid #f1f5f9;">
-              <td style="padding: 10px 5px;"><b>#${safeId}</b> — ${safeTitle}</td>
-              <td style="padding: 10px 5px;">${safeDate}</td>
-              <td style="padding: 10px 5px;"><span class="${badgeClass}">${badgeText}</span></td>
+            <tr style="border-bottom: 1px solid #f1f5f9; vertical-align: top;">
+              <td style="padding: 12px 6px;">
+                <div><b>#${safeId}</b> — <b>${safeHeading}</b></div>
+                ${safeDetails ? `<div style="font-size: 0.82rem; color: #475569; margin-top: 3px;">${safeDetails}</div>` : ''}
+                ${safePhotosHtml ? `<div>${safePhotosHtml}</div>` : ''}
+              </td>
+              <td style="padding: 12px 6px; white-space: nowrap;">${safeDate}</td>
+              <td style="padding: 12px 6px;"><span class="${badgeClass}">${badgeText}</span></td>
             </tr>
           `);
         });
@@ -247,6 +479,64 @@
       }
     }
 
+    async function loadAdminModerationQueue() {
+      const tbody = document.getElementById('adminQueueBody');
+      if (!tbody) return;
+      tbody.innerHTML = `<tr><td colspan="4" style="padding: 14px; text-align: center; color: #64748b;">Завантаження черги модерації...</td></tr>`;
+
+      try {
+        const snap = await getDocs(collection(db, "requests"));
+        const pendingDocs = [];
+        snap.forEach((docSnap) => {
+          const d = docSnap.data();
+          if (!['completed', 'Виконано', 'Опубліковано', 'Відхилено'].includes(d.status)) {
+            pendingDocs.push({ id: docSnap.id, ...d });
+          }
+        });
+
+        if (pendingDocs.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="4" style="padding: 14px; text-align: center; color: #64748b;">Нових заявок на модерацію наразі немає.</td></tr>`;
+          return;
+        }
+
+        tbody.innerHTML = pendingDocs.map((item) => {
+          const typeLabel = escapeHtml(item.service || item.requestType || 'Запит');
+          const titleText = escapeHtml(item.title || item.description || item.comment || 'Без опису');
+          const authorText = escapeHtml(item.userEmail || item.clientName || 'Користувач');
+          const safeId = escapeHtml(item.id);
+          return `
+            <tr style="border-bottom: 1px solid #f1f5f9;">
+              <td style="padding: 10px 6px;"><b>${typeLabel}</b><div style="font-size: 0.78rem; color: #64748b;">${authorText}</div></td>
+              <td style="padding: 10px 6px; font-size: 0.84rem;">${titleText}</td>
+              <td style="padding: 10px 6px;"><span class="badge-pending">${escapeHtml(item.status || 'На модерації')}</span></td>
+              <td style="padding: 10px 6px; white-space: nowrap;">
+                <button type="button" class="btn" style="padding: 6px 10px; font-size: 0.78rem; background:#16a34a;" onclick="window.moderateRequest('${safeId}', 'Опубліковано')">Схвалити</button>
+                <button type="button" class="btn" style="padding: 6px 10px; font-size: 0.78rem; background:#dc2626;" onclick="window.moderateRequest('${safeId}', 'Відхилено')">Відхилити</button>
+              </td>
+            </tr>
+          `;
+        }).join('');
+      } catch (err) {
+        tbody.innerHTML = `<tr><td colspan="4" style="padding: 14px; text-align: center; color: #ef4444;">Помилка доступу до черги модерації: ${escapeHtml(err.message)}</td></tr>`;
+      }
+    }
+
+    window.moderateRequest = async function(requestId, nextStatus) {
+      if (!isAdminUser || !requestId) return;
+      try {
+        await updateDoc(doc(db, "requests", requestId), {
+          status: nextStatus,
+          moderatedAt: serverTimestamp()
+        });
+        await loadAdminModerationQueue();
+        if (auth.currentUser) {
+          await loadUserRequests(auth.currentUser.email, auth.currentUser.uid);
+        }
+      } catch (err) {
+        alert('Помилка оновлення статусу: ' + err.message);
+      }
+    };
+
     document.getElementById('logoutBtn').addEventListener('click', () => {
       signOut(auth).then(() => {
         window.location.href = 'index.html';
@@ -257,20 +547,21 @@
 <body>
 
   <!-- Шапка сайту -->
-  <header style="background: linear-gradient(135deg, #1e3a8a 0%, #0f172a 100%); color: white; padding: 25px 15px; text-align: center; border-bottom: 3px solid #3b82f6;">
+  <header style="background: linear-gradient(135deg, #1e3a8a 0%, #0f172a 100%); color: white; padding: 22px 16px; text-align: center; border-bottom: 3px solid #3b82f6;">
     <div style="display: flex; align-items: center; justify-content: center; gap: 12px; margin-bottom: 6px;">
-      <div style="background: rgba(255, 255, 255, 0.15); border-radius: 50%; padding: 8px 12px; display: inline-flex; align-items: center; justify-content: center; font-size: 1.8rem; box-shadow: 0 2px 8px rgba(0,0,0,0.2);">
+      <div style="background: rgba(255, 255, 255, 0.15); border-radius: 50%; padding: 8px 12px; display: inline-flex; align-items: center; justify-content: center; font-size: 1.7rem; box-shadow: 0 2px 8px rgba(0,0,0,0.2);">
         ⛪
       </div>
-      <h1 style="margin: 0; font-size: 2rem; letter-spacing: 1px; font-weight: 800; text-transform: uppercase;">NEOSERVICE.KS.UA</h1>
+      <h1 style="margin: 0; font-size: 1.9rem; letter-spacing: 1px; font-weight: 800; text-transform: uppercase;">NEOSERVICE.KS.UA</h1>
     </div>
-    <p style="margin: 0; font-style: italic; opacity: 0.9; font-size: 0.95rem; color: #e2e8f0;">
+    <p style="margin: 0; font-style: italic; opacity: 0.92; font-size: 0.92rem; color: #e2e8f0;">
       «Ісус — дорога, істина і життя» | Сервіс, Знання та Допомога
     </p>
 
-    <nav style="margin-top: 15px; display: flex; justify-content: center; gap: 20px; flex-wrap: wrap; font-size: 0.9rem;">
+    <nav style="margin-top: 14px; display: flex; justify-content: center; gap: 16px; flex-wrap: wrap; font-size: 0.88rem;">
+      <a href="index.html" style="color: #cbd5e1; text-decoration: none;">🏠 Головна</a>
       <a href="baza.html" style="color: #cbd5e1; text-decoration: none;">📖 База знань</a>
-      <a href="index.html#services-section" style="color: #cbd5e1; text-decoration: none;">🛠️ Сервіс Мої Дари</a>
+      <a href="service_3.html" style="color: #cbd5e1; text-decoration: none;">🛠️ Сервіс</a>
       <a href="chat.html" style="color: #cbd5e1; text-decoration: none;">💬 Чат спільноти</a>
       <a href="account.html" style="color: #ffffff; font-weight: bold; text-decoration: none;">🔒 Особистий кабінет</a>
     </nav>
@@ -278,28 +569,40 @@
 
   <div class="container">
 
+    <!-- Стан завантаження профілю -->
+    <div id="auth-loading" class="card" style="text-align: center; padding: 36px 20px; color: #64748b;">
+      <i class="fa-solid fa-spinner fa-spin" style="font-size: 1.5rem; color: #0284c7; margin-bottom: 10px;"></i>
+      <div>Перевірка сесії особистого кабінету...</div>
+    </div>
+
     <!-- Повідомлення для неавторизованих -->
     <div id="auth-required" class="card hidden" style="text-align: center; padding: 40px 20px;">
       <h2 style="color: #1e3a8a; margin-top: 0;">🔒 Доступ обмежено</h2>
-      <p style="color: #64748b; margin-bottom: 20px;">Будь ласка, увійдіть або зареєструйтесь на головній сторінці, щоб переглянути особистий кабінет та програму лояльності.</p>
-      <a href="index.html" class="btn">Перейти до входу на головну</a>
+      <p style="color: #64748b; margin-bottom: 20px;">Будь ласка, увійдіть або зареєструйтесь на головній сторінці, щоб керувати профілем, подавати матеріали та переглядати звернення.</p>
+      <a href="index.html#auth-section" class="btn">Перейти до входу на головну</a>
     </div>
 
     <!-- Контент для авторизованих -->
     <div id="account-content" class="hidden">
 
-      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
-        <h2 style="margin: 0; color: #1e3a8a;">Вітаємо в особистому кабінеті!</h2>
-        <button id="logoutBtn" style="background: #ef4444; color: white; border: none; padding: 8px 15px; border-radius: 6px; cursor: pointer; font-weight: bold;">Вийти з акаунта</button>
+      <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 20px;">
+        <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+          <h2 style="margin: 0; color: #1e3a8a;">Особистий кабінет</h2>
+          <span id="roleBadge" class="role-pill"><i class="fa-solid fa-user"></i> Користувач спільноти</span>
+        </div>
+        <button id="logoutBtn" style="background: #ef4444; color: white; border: none; padding: 8px 15px; border-radius: 8px; cursor: pointer; font-weight: 700; font-size: 0.85rem;">
+          Вийти з акаунта
+        </button>
       </div>
 
       <div class="grid">
         <!-- Блок 1: Профіль та доставка -->
         <div class="card">
-          <h2 class="card-title">👤 Мої дані та доставка</h2>
-          <p style="font-size: 0.85rem; color: #64748b; margin-bottom: 15px;">
-            Вкажіть дані для доставки різдвяних подарунків.
+          <h2 class="card-title"><i class="fa-solid fa-user-pen"></i> Мої дані та доставка</h2>
+          <p style="font-size: 0.84rem; color: #64748b; margin: 0 0 14px 0;">
+            Контактні дані та адреса для зворотного зв'язку і доставки.
           </p>
+          <div id="profileAlert" class="alert-box"></div>
           <form id="profileForm">
             <div class="form-group">
               <label for="profileName">ПІБ або ім'я в спільноті:</label>
@@ -311,40 +614,97 @@
             </div>
             <div class="form-group">
               <label for="profileAddress">Населений пункт / Відділення доставки:</label>
-              <input type="text" id="profileAddress" placeholder="Костопіль, Нова Пошта №...">
+              <input type="text" id="profileAddress" placeholder="Місто / село, Нова Пошта №...">
             </div>
-            <button type="submit" id="saveBtn" class="btn">Зберегти зміни</button>
+            <button type="submit" id="saveBtn" class="btn"><i class="fa-solid fa-floppy-disk"></i> Зберегти зміни</button>
           </form>
         </div>
 
-        <!-- Блок 2: Бали -->
+        <!-- Блок 2: Подача запиту / матеріалу на модерацію (тільки для звичайних користувачів; у адміна приховано) -->
+        <div id="userSubmissionCard" class="card">
+          <h2 class="card-title"><i class="fa-solid fa-paper-plane"></i> Подати запит або матеріал</h2>
+          <p style="font-size: 0.84rem; color: #64748b; margin: 0 0 14px 0;">
+            Оберіть напрямок, додайте текст і посилання на фотографії — запит піде на перевірку адміністратору.
+          </p>
+          <div id="requestFormAlert" class="alert-box"></div>
+          <form id="portalRequestForm">
+            <div class="form-group">
+              <label for="requestTypeSelect">Тип запиту / розділ:</label>
+              <select id="requestTypeSelect">
+                <option value="add_business">Додавання підприємства в базу</option>
+                <option value="google_news_req">Заявка на новини Google</option>
+                <option value="city_news_req">Заявка на новини міста</option>
+                <option value="city_history_req">Додавання історії міста</option>
+                <option value="session_doc_req">Долучення сесії</option>
+                <option value="work_report_req">Звіт про роботу</option>
+                <option value="civic_appeal_req">Громадське звернення</option>
+                <option value="service_request">Запит на сервіс / консультацію</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="requestTitle">Заголовок / назва об'єкта або теми:</label>
+              <input type="text" id="requestTitle" placeholder="Наприклад: Новина громади або назва підприємства" required>
+            </div>
+            <div class="form-group">
+              <label for="requestPhotos">Посилання на фотографії (по одному на рядок, опціонально):</label>
+              <textarea id="requestPhotos" rows="2" placeholder="https://example.com/photo1.jpg"></textarea>
+            </div>
+            <div class="form-group">
+              <label for="requestBody">Текст / опис:</label>
+              <textarea id="requestBody" rows="3" placeholder="Вкажіть деталі, контакти або текст матеріалу..." required></textarea>
+            </div>
+            <button type="submit" id="submitRequestBtn" class="btn btn-secondary">
+              <i class="fa-solid fa-upload"></i> Надіслати на модерацію
+            </button>
+          </form>
+        </div>
+
+        <!-- Блок 3: Бали лояльності -->
         <div class="card" style="background: linear-gradient(180deg, #ffffff 0%, #f0fdf4 100%); border-color: #bbf7d0;">
-          <h2 class="card-title" style="color: #166534;">🎁 Різдвяна програма лояльності</h2>
-          <div style="text-align: center; padding: 15px 0;">
-            <div id="userPoints" style="font-size: 2.5rem; font-weight: bold; color: #15803d;">0 🪙</div>
-            <div style="font-size: 0.9rem; color: #166534; margin-top: 5px;">Ваші різдвяні бали вдячності</div>
+          <h2 class="card-title" style="color: #166534;"><i class="fa-solid fa-gift"></i> Програма лояльності</h2>
+          <div style="text-align: center; padding: 14px 0;">
+            <div id="userPoints" style="font-size: 2.4rem; font-weight: 800; color: #15803d;">0 🪙</div>
+            <div style="font-size: 0.88rem; color: #166534; margin-top: 4px;">Ваші бали активності</div>
           </div>
-          <p style="font-size: 0.85rem; color: #475569; line-height: 1.4;">
-            Бали нараховуються адміном або автоматично за активність. На Різдво їх можна обміняти на подарунки!
+          <p style="font-size: 0.84rem; color: #475569; line-height: 1.45; margin: 0;">
+            Бали нараховуються за корисну активність та схвалені матеріали на порталі.
           </p>
         </div>
       </div>
 
-      <!-- Блок 3: Замовлення -->
+      <!-- Панель модерації (видна лише адміністратору замість самозаявок) -->
+      <div id="adminModerationCard" class="card hidden" style="margin-top: 20px;">
+        <h2 class="card-title"><i class="fa-solid fa-list-check"></i> Черга модерації запитів користувачів</h2>
+        <div style="overflow-x: auto;">
+          <table style="width: 100%; border-collapse: collapse; font-size: 0.88rem; text-align: left;">
+            <thead>
+              <tr style="border-bottom: 2px solid #e2e8f0; color: #64748b;">
+                <th style="padding: 10px 6px;">Тип / Автор</th>
+                <th style="padding: 10px 6px;">Зміст</th>
+                <th style="padding: 10px 6px;">Статус</th>
+                <th style="padding: 10px 6px;">Дія</th>
+              </tr>
+            </thead>
+            <tbody id="adminQueueBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Історія звернень та заявок користувача -->
       <div class="card" style="margin-top: 20px;">
-        <h2 class="card-title">📋 Мої звернення та замовлення</h2>
-        <table style="width: 100%; border-collapse: collapse; font-size: 0.9rem; text-align: left;">
-          <thead>
-            <tr style="border-bottom: 2px solid #e2e8f0; color: #64748b;">
-              <th style="padding: 10px 5px;">№ / Послуга</th>
-              <th style="padding: 10px 5px;">Дата</th>
-              <th style="padding: 10px 5px;">Статус</th>
-            </tr>
-          </thead>
-          <tbody id="requestsTableBody">
-            <!-- Завантажується автоматично -->
-          </tbody>
-        </table>
+        <h2 class="card-title"><i class="fa-solid fa-clipboard-list"></i> Мої звернення та замовлення</h2>
+        <div style="overflow-x: auto;">
+          <table style="width: 100%; border-collapse: collapse; font-size: 0.9rem; text-align: left;">
+            <thead>
+              <tr style="border-bottom: 2px solid #e2e8f0; color: #64748b;">
+                <th style="padding: 10px 6px;">№ / Запит та опис</th>
+                <th style="padding: 10px 6px;">Дата</th>
+                <th style="padding: 10px 6px;">Статус</th>
+              </tr>
+            </thead>
+            <tbody id="requestsTableBody"></tbody>
+          </table>
+        </div>
       </div>
 
     </div>

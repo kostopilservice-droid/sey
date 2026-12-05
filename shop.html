@@ -1,715 +1,663 @@
 <!DOCTYPE html>
 <html lang="uk">
 <head>
-    <link rel="manifest" href="./manifest.json">
-    <meta name="theme-color" content="#ffffff">
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Дошка оголошень — Neoservice</title>
-    
-    <!-- Font Awesome Icons -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
-    <!-- Синхронізація категорій порталу -->
-    <script src="categories-sync.js"></script>
-
+    <meta id="metaDescriptionTag" name="description" content="Дошка оголошень Neoservice.ks.ua — купівля та продаж товарів, електроніки, автозапчастин, інструментів та послуг." />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
     <style>
-        :root {
-            --primary: #1e3a8a;
-            --olx-color: #23527c;
-            --accent: #10b981;
-            --danger: #ef4444;
-            --bg: #f8fafc;
-            --card-bg: #ffffff;
-            --text: #1e293b;
-        }
-        body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            margin: 0;
-            padding: 0;
-            background-color: var(--bg);
-            color: var(--text);
-        }
-        
-        /* СИНЯ ПАНЕЛЬ НАВІГАЦІЇ САЙТУ */
-        nav {
-            display: flex;
-            justify-content: center;
-            background: var(--olx-color);
-            overflow-x: auto;
-            border-bottom: 2px solid #1e3a8a;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
-        }
-        nav a {
-            color: #ffffff;
-            padding: 12px 22px;
-            text-decoration: none;
-            white-space: nowrap;
-            font-size: 0.85rem;
-            font-weight: 600;
-            transition: all 0.2s ease;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-        nav a:hover { 
-            background-color: #1a3c5a; 
-        }
+      :root {
+        --bg-body: #f4f6f9;
+        --bg-card: #ffffff;
+        --olx-color: #23527c;
+        --olx-hover: #1a3d5c;
+        --text-dark: #1e293b;
+        --text-muted: #64748b;
+        --border-color: #e2e8f0;
+        --accent: #059669;
+        --danger: #dc2626;
+      }
 
-        .container {
-            max-width: 1280px;
-            margin: 20px auto;
-            padding: 0 15px;
-        }
+      body {
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        background-color: var(--bg-body);
+        color: var(--text-dark);
+        margin: 0;
+        padding: 0;
+        line-height: 1.5;
+      }
 
-        /* КАТАЛОГ КАТЕГОРІЙ */
-        .catalog-container {
-            background: white;
-            border-radius: 12px;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
-            border: 1px solid #e2e8f0;
-            margin-top: 10px;
-            overflow: hidden;
-        }
+      .page-container {
+        max-width: 1280px;
+        margin: 0 auto;
+        padding: 16px;
+      }
 
-        .catalog-top-bar {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 12px 20px;
-            background: #f8fafc;
-            border-bottom: 1px solid #e2e8f0;
-            flex-wrap: wrap;
-            gap: 10px;
-        }
+      .top-bar {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        background: var(--bg-card);
+        padding: 12px 18px;
+        border-radius: 12px;
+        border: 1px solid var(--border-color);
+        margin-bottom: 16px;
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.03);
+      }
 
-        .catalog-title {
-            font-size: 1rem;
-            font-weight: bold;
-            color: #1e3a8a;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            margin: 0;
-        }
+      .brand-links {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        flex-wrap: wrap;
+      }
 
+      .brand-title {
+        font-size: 1.15rem;
+        font-weight: 800;
+        color: #1e3a8a;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .search-box-wrap {
+        position: relative;
+        flex: 1;
+        min-width: 240px;
+        max-width: 480px;
+      }
+
+      .search-input {
+        width: 100%;
+        box-sizing: border-box;
+        padding: 8px 36px 8px 14px;
+        border-radius: 8px;
+        border: 1px solid #cbd5e1;
+        font-size: 0.85rem;
+        outline: none;
+      }
+
+      .search-input:focus {
+        border-color: var(--olx-color);
+      }
+
+      #clearSearchBtn {
+        display: none;
+        position: absolute;
+        right: 10px;
+        top: 50%;
+        transform: translateY(-50%);
+        background: none;
+        border: none;
+        color: #64748b;
+        cursor: pointer;
+        font-size: 1rem;
+      }
+
+      .btn-primary {
+        background: var(--olx-color);
+        color: #ffffff;
+        border: none;
+        padding: 8px 14px;
+        border-radius: 8px;
+        font-size: 0.8rem;
+        font-weight: 700;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        text-decoration: none;
+      }
+
+      .btn-primary:hover {
+        background: var(--olx-hover);
+      }
+
+      .toolbar-actions {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 14px;
+      }
+
+      .catalog-layout {
+        display: grid;
+        grid-template-columns: 280px 1fr;
+        gap: 16px;
+        align-items: start;
+      }
+
+      @media (max-width: 900px) {
         .catalog-layout {
-            display: grid;
-            grid-template-columns: 260px minmax(0, 1fr);
-            align-items: start;
+          grid-template-columns: 1fr;
         }
+      }
 
-        @media (max-width: 850px) {
-            .catalog-layout { grid-template-columns: 1fr; }
-        }
+      .categories-sidebar {
+        background: var(--bg-card);
+        border: 1px solid var(--border-color);
+        border-radius: 12px;
+        padding: 8px;
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+      }
 
-        .categories-sidebar {
-            background: #ffffff;
-            border-right: 1px solid #e2e8f0;
-            padding: 8px 0;
-            max-height: 620px;
-            overflow-y: auto;
-            scrollbar-width: thin;
-        }
-        .cat-item-btn {
-            width: 100%;
-            background: transparent;
-            border: none;
-            padding: 10px 16px;
-            padding-right: 22px;
-            text-align: left;
-            font-size: 0.82rem;
-            font-weight: 600;
-            color: #334155;
-            cursor: pointer;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            transition: all 0.2s;
-        }
-        .cat-item-btn:hover, .cat-item-btn.active {
-            background: #e0f2fe;
-            color: var(--olx-color);
-            padding-left: 20px;
-        }
-        .cat-item-btn.active {
-            border-left: 4px solid var(--olx-color);
-        }
+      .cat-item-btn {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        width: 100%;
+        text-align: left;
+        background: transparent;
+        border: none;
+        padding: 8px 10px;
+        border-radius: 8px;
+        font-size: 0.8rem;
+        font-weight: 600;
+        color: var(--text-dark);
+        cursor: pointer;
+      }
 
-        .subcategories-panel {
-            background: #ffffff;
-            padding: 18px 22px;
-            display: flex;
-            flex-direction: column;
-            gap: 18px;
-        }
+      .cat-item-btn:hover,
+      .cat-item-btn.active {
+        background: #eff6ff;
+        color: var(--olx-color);
+      }
 
-        .subcategories-header {
-            font-size: 1rem;
-            font-weight: bold;
-            color: #1e3a8a;
-            border-bottom: 2px solid #e2e8f0;
-            padding-bottom: 8px;
-            margin-bottom: 10px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 8px;
-        }
+      .subcategories-panel {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+      }
 
-        .sub-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
-            gap: 8px;
-            margin-bottom: 10px;
-        }
+      #subcategoriesContent {
+        background: var(--bg-card);
+        border: 1px solid var(--border-color);
+        border-radius: 12px;
+        padding: 14px;
+      }
 
-        .sub-chip {
-            background: #f8fafc;
-            border: 1px solid #e2e8f0;
-            border-radius: 8px;
-            padding: 8px 10px;
-            font-size: 0.78rem;
-            font-weight: 600;
-            color: #475569;
-            cursor: pointer;
-            text-align: left;
-            transition: all 0.2s;
-            display: flex;
-            align-items: center;
-            gap: 6px;
-        }
-        .sub-chip:hover, .sub-chip.active {
-            background: var(--olx-color);
-            color: white;
-            border-color: var(--olx-color);
-        }
+      .subcategories-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-weight: 800;
+        color: #1e3a8a;
+        font-size: 0.92rem;
+        margin-bottom: 10px;
+      }
 
-        /* БІГУЧА СТРІЧКА */
-        .ticker-wrapper {
-            overflow: hidden;
-            width: 100%;
-            position: relative;
-        }
-        @keyframes tickerMove {
-            0% { transform: translateX(0); }
-            100% { transform: translateX(-50%); }
-        }
-        .ticker-track {
-            display: flex;
-            flex-wrap: nowrap;
-            width: max-content;
-            animation: tickerMove 30s linear infinite;
-            gap: 14px;
-            padding: 4px 0;
-        }
-        .ticker-track:hover {
-            animation-play-state: paused;
-        }
-        .ticker-item {
-            display: flex;
-            align-items: center;
-            gap: 14px;
-            background: #ffffff;
-            border: 1px solid #e2e8f0;
-            border-radius: 12px;
-            padding: 12px 16px;
-            min-width: 280px;
-            text-decoration: none;
-            box-shadow: 0 2px 6px rgba(0,0,0,0.04);
-            transition: all 0.2s;
-        }
-        .ticker-item:hover {
-            border-color: var(--olx-color);
-            transform: translateY(-1px);
-        }
-        .ticker-item img {
-            width: 56px;
-            height: 56px;
-            object-fit: cover;
-            border-radius: 10px;
-            background: #f1f5f9;
-            flex-shrink: 0;
-        }
-        .ticker-item div { min-width: 0; }
+      .sub-grid {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
 
-        /* СЛАЙДЕР */
-        .custom-slider-box {
-            background: white;
-            border: 1px solid #e2e8f0;
-            border-radius: 12px;
-            overflow: hidden;
-            box-shadow: 0 2px 6px rgba(0,0,0,0.03);
-            position: relative;
-            width: 100%;
-            box-sizing: border-box;
-        }
-        .custom-slide-img-wrap {
-            width: 100%;
-            height: 210px;
-            background: #0f172a;
-            position: relative;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            overflow: hidden;
-        }
-        .custom-slide-img-wrap img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-        }
-        .slider-cta-btn {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 6px;
-            width: 100%;
-            box-sizing: border-box;
-            background: #db4437;
-            color: white;
-            padding: 9px 14px;
-            border-radius: 8px;
-            font-weight: bold;
-            font-size: 0.8rem;
-            text-align: center;
-            transition: background 0.2s;
-        }
-        .slider-cta-btn:hover { background: #b9372c; }
+      .sub-chip {
+        background: #f8fafc;
+        border: 1px solid #cbd5e1;
+        color: #334155;
+        padding: 6px 12px;
+        border-radius: 8px;
+        font-size: 0.78rem;
+        font-weight: 600;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+      }
 
-        /* ПАНЕЛЬ ФІЛЬТРІВ */
-        .filter-toolbar {
-            background: white;
-            border: 1px solid #e2e8f0;
-            border-radius: 12px;
-            padding: 12px 18px;
-            margin-top: 15px;
-            display: flex;
-            flex-wrap: wrap;
-            align-items: center;
-            justify-content: space-between;
-            gap: 12px;
-            box-shadow: 0 2px 6px rgba(0,0,0,0.03);
-        }
-        .filter-group {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            flex-wrap: wrap;
-        }
-        .filter-input {
-            width: 95px;
-            padding: 6px 10px;
-            border: 1px solid #cbd5e1;
-            border-radius: 6px;
-            font-size: 0.78rem;
-            outline: none;
-            background: #f8fafc;
-        }
+      .sub-chip.active,
+      .sub-chip:hover {
+        background: #eff6ff;
+        border-color: var(--olx-color);
+        color: var(--olx-color);
+      }
 
-        /* КАРТКИ ТОВАРУ */
-        .market-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(265px, 1fr));
-            gap: 16px;
-            margin-top: 18px;
-        }
+      .custom-slider-box {
+        background: #ffffff;
+        border: 1px solid var(--border-color);
+        border-radius: 12px;
+        overflow: hidden;
+        position: relative;
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.03);
+      }
 
-        .product-card {
-            background: var(--card-bg);
-            border-radius: 12px;
-            padding: 14px;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.04);
-            border: 1px solid #e2e8f0;
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-            box-sizing: border-box;
-            transition: transform 0.2s, box-shadow 0.2s;
-            position: relative;
-        }
-        .product-card:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 6px 16px rgba(35, 82, 124, 0.1);
-            border-color: #cbd5e1;
-        }
+      .custom-slide-img-wrap {
+        position: relative;
+        height: 210px;
+        background: #e2e8f0;
+      }
 
-        .fav-card-btn {
-            position: absolute;
-            top: 22px;
-            right: 22px;
-            width: 32px;
-            height: 32px;
-            border-radius: 50%;
-            background: rgba(255, 255, 255, 0.92);
-            border: 1px solid #e2e8f0;
-            color: #64748b;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            cursor: pointer;
-            z-index: 5;
-            transition: all 0.2s;
-        }
-        .fav-card-btn:hover { color: var(--danger); transform: scale(1.08); }
-        .fav-card-btn.active { color: var(--danger); background: #fef2f2; border-color: #fecaca; }
+      .custom-slide-img-wrap img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+      }
 
-        .card-collage-box {
-            display: grid;
-            gap: 4px;
-            height: 155px;
-            border-radius: 8px;
-            overflow: hidden;
-            background: #f1f5f9;
-            margin-bottom: 10px;
-            cursor: pointer;
-            border: 1px solid #e2e8f0;
-            position: relative;
-        }
-        .card-collage-box.single { grid-template-columns: 1fr; }
-        .card-collage-box.double { grid-template-columns: 2fr 1fr; }
-        .card-collage-box.triple {
-            grid-template-columns: 2fr 1fr;
-            grid-template-rows: 1fr 1fr;
-        }
-        .collage-img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            transition: transform 0.2s;
-        }
-        .collage-img:hover { transform: scale(1.03); }
-        .collage-main { grid-column: 1 / 2; grid-row: 1 / -1; height: 100%; }
-        .collage-sub-top { grid-column: 2 / 3; grid-row: 1 / 2; height: 100%; }
-        .collage-sub-bot { grid-column: 2 / 3; grid-row: 2 / 3; height: 100%; }
+      .slider-cta-btn {
+        display: inline-flex;
+        align-items: center;
+        background: var(--olx-color);
+        color: #ffffff;
+        padding: 6px 12px;
+        border-radius: 6px;
+        font-size: 0.78rem;
+        font-weight: 700;
+      }
 
-        .photo-count-badge {
-            position: absolute;
-            bottom: 6px;
-            left: 6px;
-            background: rgba(15, 23, 42, 0.75);
-            color: white;
-            font-size: 0.65rem;
-            font-weight: bold;
-            padding: 2px 7px;
-            border-radius: 4px;
-            display: flex;
-            align-items: center;
-            gap: 4px;
-        }
+      .ticker-wrapper {
+        overflow: hidden;
+        width: 100%;
+      }
 
-        .card-header-row {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 6px;
-            gap: 6px;
-        }
+      .ticker-track {
+        display: flex;
+        gap: 12px;
+        width: max-content;
+      }
 
-        .condition-badge {
-            font-size: 0.68rem;
-            background: #e0f2fe;
-            color: var(--olx-color);
-            padding: 2px 8px;
-            border-radius: 4px;
-            font-weight: 800;
-            text-transform: uppercase;
-            flex-shrink: 0;
-        }
+      .ticker-item {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        padding: 8px 12px;
+        border-radius: 8px;
+        text-decoration: none;
+        min-width: 200px;
+      }
 
-        .card-category-sub {
-            font-size: 0.7rem;
-            color: #64748b;
-            font-weight: 600;
-            overflow: hidden;
-            text-overflow: ellipsis;
-            white-space: nowrap;
-        }
+      .ticker-item img {
+        width: 40px;
+        height: 40px;
+        border-radius: 6px;
+        object-fit: cover;
+      }
 
-        .card-title {
-            font-size: 0.88rem;
-            margin: 4px 0 6px 0;
-            color: #1e293b;
-            font-weight: 700;
-            display: -webkit-box;
-            -webkit-line-clamp: 2;
-            -webkit-box-orient: vertical;
-            overflow: hidden;
-            cursor: pointer;
-            line-height: 1.3;
-        }
-        .card-title:hover { color: var(--olx-color); text-decoration: underline; }
+      .filter-toolbar {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+        background: var(--bg-card);
+        border: 1px solid var(--border-color);
+        border-radius: 12px;
+        padding: 10px 14px;
+        margin-top: 14px;
+      }
 
-        .card-desc-short {
-            font-size: 0.74rem;
-            color: #64748b;
-            margin: 0 0 10px 0;
-            display: -webkit-box;
-            -webkit-line-clamp: 2;
-            -webkit-box-orient: vertical;
-            overflow: hidden;
-            line-height: 1.3;
-            height: 2.5em;
-        }
+      .filter-group {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+      }
 
-        .card-resume-table {
-            width: 100%;
-            border-collapse: collapse;
-            font-size: 0.73rem;
-            margin-bottom: 12px;
-            background: #f8fafc;
-            border-radius: 6px;
-            overflow: hidden;
-            border: 1px solid #e2e8f0;
-        }
-        .card-resume-table td {
-            padding: 5px 8px;
-            border-bottom: 1px solid #e2e8f0;
-            color: #334155;
-        }
-        .card-resume-table tr:last-child td { border-bottom: none; }
-        .card-resume-table td.label {
-            color: #64748b;
-            font-weight: 600;
-            width: 42%;
-            background: #f1f5f9;
-            border-right: 1px solid #e2e8f0;
-        }
-        .card-resume-table td.val {
-            font-weight: 700;
-            color: #0f172a;
-        }
+      .filter-input {
+        width: 110px;
+        padding: 6px 8px;
+        border-radius: 6px;
+        border: 1px solid #cbd5e1;
+        font-size: 0.78rem;
+      }
 
-        .reveal-phone-inline {
-            background: #e0f2fe;
-            color: var(--olx-color);
-            border: none;
-            padding: 2px 7px;
-            border-radius: 4px;
-            font-size: 0.68rem;
-            font-weight: bold;
-            cursor: pointer;
-            white-space: nowrap;
-        }
-        .reveal-phone-inline:hover { background: #bae6fd; }
+      .market-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+        gap: 14px;
+        margin-top: 14px;
+      }
 
-        .card-price-box {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            background: #f8fafc;
-            padding: 8px 10px;
-            border-radius: 8px;
-            border: 1px solid #e2e8f0;
-            margin-bottom: 10px;
-        }
-        .card-price-val {
-            font-size: 1.1rem;
-            font-weight: 900;
-            color: #0f172a;
-        }
+      .product-card {
+        background: var(--bg-card);
+        border: 1px solid var(--border-color);
+        border-radius: 12px;
+        padding: 12px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        position: relative;
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.03);
+      }
 
-        .btn-view-ad {
-            background: var(--olx-color);
-            color: white;
-            border: none;
-            padding: 8px;
-            border-radius: 8px;
-            font-weight: bold;
-            cursor: pointer;
-            font-size: 0.78rem;
-            width: 100%;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 6px;
-            transition: background 0.2s;
-            text-decoration: none;
-        }
-        .btn-view-ad:hover { background: #1a3c5a; }
+      .fav-card-btn {
+        position: absolute;
+        top: 18px;
+        right: 18px;
+        z-index: 5;
+        background: rgba(255, 255, 255, 0.92);
+        border: 1px solid #cbd5e1;
+        width: 30px;
+        height: 30px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        color: #475569;
+      }
 
-        .admin-actions {
-            display: flex;
-            gap: 4px;
-            margin-top: 6px;
-        }
-        .btn-sm-action {
-            flex: 1;
-            padding: 4px;
-            font-size: 0.7rem;
-            border-radius: 6px;
-            border: 1px solid #cbd5e1;
-            cursor: pointer;
-            font-weight: bold;
-            background: #f8fafc;
-        }
+      .fav-card-btn.active {
+        color: var(--danger);
+        border-color: #fecaca;
+      }
 
-        /* ПОВНОЦІННА СТОРІНКА ДЕТАЛЕЙ ТА SERVICE MANUAL */
-        #productDetailView {
-            display: none;
-            background: white;
-            border-radius: 12px;
-            padding: 25px;
-            margin-top: 20px;
-            border: 1px solid #e2e8f0;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.04);
-        }
+      .card-collage-box {
+        position: relative;
+        border-radius: 8px;
+        overflow: hidden;
+        height: 165px;
+        background: #f1f5f9;
+        cursor: pointer;
+        margin-bottom: 10px;
+      }
 
-        /* Стилі для Service manual */
-        .pro-passport-card {
-            background: #ffffff;
-            border: 1px solid #cbd5e1;
-            border-radius: 10px;
-            overflow: hidden;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.03);
-            margin-bottom: 0;
-        }
-        .pro-passport-header {
-            background: linear-gradient(135deg, #1e3a8a, #23527c);
-            color: white;
-            padding: 12px 16px;
-            font-size: 0.9rem;
-            font-weight: 800;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            letter-spacing: 0.5px;
-            text-transform: uppercase;
-        }
-        .pro-passport-table {
-            width: 100%;
-            border-collapse: collapse;
-            font-size: 0.83rem;
-        }
-        .pro-passport-table tr {
-            border-bottom: 1px solid #e2e8f0;
-            transition: background 0.15s;
-        }
-        .pro-passport-table tr:hover {
-            background: #f8fafc;
-        }
-        .pro-passport-table tr:last-child {
-            border-bottom: none;
-        }
-        .pro-passport-table th, .pro-passport-table td {
-            padding: 10px 14px;
-            text-align: left;
-        }
-        .pro-passport-table th {
-            background: #f1f5f9;
-            color: #475569;
-            font-weight: 700;
-            width: 38%;
-            border-right: 1px solid #e2e8f0;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-        .pro-passport-table td {
-            color: #0f172a;
-            font-weight: 600;
-        }
+      .card-collage-box.double,
+      .card-collage-box.triple {
+        display: grid;
+        gap: 2px;
+      }
 
-        .btn-primary {
-            background: var(--olx-color);
-            color: white;
-            border: none;
-            padding: 7px 14px;
-            border-radius: 8px;
-            font-weight: bold;
-            cursor: pointer;
-            font-size: 0.78rem;
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            transition: background 0.2s;
-        }
-        .btn-primary:hover { background: #1a3c5a; }
+      .card-collage-box.double {
+        grid-template-columns: 1fr 1fr;
+        grid-template-rows: 1fr;
+      }
 
-        @keyframes pulse-green {
-            0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7); }
-            70% { box-shadow: 0 0 0 4px rgba(16, 185, 129, 0); }
-            100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
-        }
-        .status-online { display: inline-block; width: 8px; height: 8px; background-color: #10b981; border-radius: 50%; animation: pulse-green 2s infinite; margin-right: 4px; }
-        .status-offline { display: inline-block; width: 8px; height: 8px; background-color: #94a3b8; border-radius: 50%; margin-right: 4px; }
+      .card-collage-box.triple {
+        grid-template-columns: 1.4fr 1fr;
+        grid-template-rows: 1fr 1fr;
+      }
 
-        footer { text-align: center; padding: 20px; background: #0f172a; color: white; margin-top: 40px; }
+      .collage-img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+      }
+
+      .collage-main {
+        grid-row: 1 / -1;
+      }
+
+      .photo-count-badge {
+        position: absolute;
+        bottom: 6px;
+        right: 6px;
+        background: rgba(15, 23, 42, 0.78);
+        color: #ffffff;
+        font-size: 0.68rem;
+        font-weight: 700;
+        padding: 2px 7px;
+        border-radius: 6px;
+      }
+
+      .card-header-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 6px;
+        margin-bottom: 6px;
+      }
+
+      .condition-badge {
+        background: #f1f5f9;
+        color: #334155;
+        font-size: 0.68rem;
+        font-weight: 700;
+        padding: 2px 7px;
+        border-radius: 5px;
+      }
+
+      .card-category-sub {
+        font-size: 0.7rem;
+        color: var(--text-muted);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .card-title {
+        font-size: 0.92rem;
+        font-weight: 800;
+        color: #0f172a;
+        cursor: pointer;
+        margin-bottom: 4px;
+      }
+
+      .card-title:hover {
+        color: var(--olx-color);
+      }
+
+      .card-desc-short {
+        font-size: 0.76rem;
+        color: var(--text-muted);
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+        margin-bottom: 8px;
+      }
+
+      .card-tags-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px;
+        margin-bottom: 8px;
+      }
+
+      .card-tag-pill {
+        background: #eff6ff;
+        color: #1d4ed8;
+        border: 1px solid #bfdbfe;
+        padding: 1px 7px;
+        border-radius: 999px;
+        font-size: 0.68rem;
+        font-weight: 700;
+        cursor: pointer;
+      }
+
+      .card-resume-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.74rem;
+        margin-bottom: 10px;
+      }
+
+      .card-resume-table td {
+        padding: 3px 0;
+        border-top: 1px solid #f1f5f9;
+      }
+
+      .card-resume-table td.label {
+        color: var(--text-muted);
+      }
+
+      .card-resume-table td.val {
+        text-align: right;
+        font-weight: 700;
+      }
+
+      .reveal-phone-inline {
+        background: none;
+        border: none;
+        color: var(--olx-color);
+        font-weight: 700;
+        font-size: 0.74rem;
+        cursor: pointer;
+        padding: 0;
+        text-decoration: underline;
+      }
+
+      .card-price-box {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        border-top: 1px solid #e2e8f0;
+        padding-top: 8px;
+        margin-bottom: 8px;
+      }
+
+      .card-price-val {
+        font-size: 1.05rem;
+        font-weight: 900;
+        color: #059669;
+      }
+
+      .btn-view-ad {
+        width: 100%;
+        background: #f8fafc;
+        border: 1px solid #cbd5e1;
+        color: #1e293b;
+        padding: 7px 10px;
+        border-radius: 8px;
+        font-size: 0.78rem;
+        font-weight: 700;
+        cursor: pointer;
+      }
+
+      .btn-view-ad:hover {
+        background: #eff6ff;
+        border-color: var(--olx-color);
+        color: var(--olx-color);
+      }
+
+      .admin-actions {
+        display: flex;
+        gap: 6px;
+        margin-top: 8px;
+      }
+
+      .btn-sm-action {
+        flex: 1;
+        border: none;
+        padding: 5px 8px;
+        border-radius: 6px;
+        font-size: 0.72rem;
+        font-weight: 700;
+        cursor: pointer;
+      }
+
+      #productDetailView {
+        display: none;
+        background: var(--bg-card);
+        border: 1px solid var(--border-color);
+        border-radius: 12px;
+        padding: 20px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+      }
+
+      .pro-passport-card {
+        background: #ffffff;
+        border: 1px solid #cbd5e1;
+        border-radius: 10px;
+        overflow: hidden;
+      }
+
+      .pro-passport-header {
+        background: var(--olx-color);
+        color: #ffffff;
+        padding: 10px 14px;
+        font-size: 0.85rem;
+        font-weight: 800;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+
+      .pro-passport-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.8rem;
+      }
+
+      .pro-passport-table th,
+      .pro-passport-table td {
+        padding: 8px 12px;
+        border-bottom: 1px solid #e2e8f0;
+        text-align: left;
+      }
+
+      .pro-passport-table th {
+        width: 38%;
+        color: #475569;
+        background: #f8fafc;
+        font-weight: 700;
+      }
+
+      .status-online {
+        display: inline-block;
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: #059669;
+        margin-right: 4px;
+      }
+
+      .status-offline {
+        display: inline-block;
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: #94a3b8;
+        margin-right: 4px;
+      }
+
+      footer {
+        text-align: center;
+        color: var(--text-muted);
+        font-size: 0.78rem;
+        padding: 24px 16px;
+      }
     </style>
 </head>
 <body>
-
-    <!-- ШАПКА -->
-    <header style="background: rgba(241, 245, 249, 0.80); backdrop-filter: blur(6px); color: #1e293b; padding: 12px 20px; border-bottom: 2px solid #cbd5e1; box-shadow: 0 2px 6px rgba(0,0,0,0.04);">
-      <div style="max-width: 1280px; margin: 0 auto; display: flex; flex-wrap: nowrap; align-items: center; justify-content: space-between; gap: 15px;">
-        
-        <a href="index.html" style="display: flex; align-items: center; gap: 10px; text-decoration: none; color: #0f172a; flex-shrink: 0;">
-          <div style="background: #e0f2fe; border-radius: 10px; width: 38px; height: 38px; display: flex; align-items: center; justify-content: center; font-size: 1.3rem;">📋</div>
-          <div>
-            <div style="font-size: 1.2rem; font-weight: 900; letter-spacing: 0.8px; text-transform: uppercase; line-height: 1.1; color: #0f172a;">
-              NEO<span style="color: var(--olx-color);">SERVICE</span>
-            </div>
-            <div style="font-size: 0.7rem; color: #64748b; margin-top: 1px;">Дошка оголошень</div>
-          </div>
-        </a>
-
-        <!-- Пошук у шапці -->
-        <div style="flex: 1; max-width: 380px; min-width: 160px;">
-          <div style="position: relative; width: 100%;">
-            <span style="position: absolute; left: 10px; top: 50%; transform: translateY(-50%); color: #64748b; pointer-events: none; font-size: 0.80rem;">
-              <i class="fa-solid fa-magnifying-glass"></i>
-            </span>
-            <input type="text" id="shopSearch" placeholder="Пошук за назвою, описом або категорією..." style="width: 100%; box-sizing: border-box; padding: 7px 28px 7px 32px; font-size: 0.8rem; background: #ffffff; color: #1e293b; border: 1px solid #cbd5e1; border-radius: 6px; outline: none;" />
-            <button id="clearSearchBtn" style="display: none; position: absolute; right: 8px; top: 50%; transform: translateY(-50%); background: none; border: none; color: #94a3b8; cursor: pointer; font-size: 0.85rem;">&times;</button>
-          </div>
+    <div class="page-container">
+      <div class="top-bar">
+        <div class="brand-links">
+          <a href="index.html" class="brand-title">
+            <i class="fa-solid fa-store"></i> Neoservice Дошка
+          </a>
+          <a href="auto.html" style="font-size: 0.8rem; color: #475569; text-decoration: none; font-weight: 600;">Авто</a>
+          <a href="real_estate.html" style="font-size: 0.8rem; color: #475569; text-decoration: none; font-weight: 600;">Нерухомість</a>
+          <a href="service.html" style="font-size: 0.8rem; color: #475569; text-decoration: none; font-weight: 600;">Послуги</a>
         </div>
 
-        <!-- Кнопки входу -->
-        <div id="headerAuthArea" style="display: flex; align-items: center; gap: 8px; flex-shrink: 0;">
-          <button onclick="openAuthModal('login')" style="background: #ffffff; border: 1px solid #cbd5e1; color: #1e293b; padding: 6px 12px; border-radius: 6px; font-size: 0.78rem; font-weight: bold; cursor: pointer;">
-            <i class="fa-solid fa-right-to-bracket"></i> Увійти
-          </button>
-          <button onclick="openAuthModal('register')" style="background: var(--olx-color); border: none; color: white; padding: 6px 12px; border-radius: 6px; font-size: 0.78rem; font-weight: bold; cursor: pointer;">
-            Реєстрація
-          </button>
+        <div class="search-box-wrap">
+          <input type="text" id="shopSearch" class="search-input" placeholder="Пошук за назвою, описом, містом або тегом..." />
+          <button type="button" id="clearSearchBtn" title="Очистити пошук">&times;</button>
         </div>
 
+        <div id="headerAuthArea" style="display: flex; gap: 8px; align-items: center;"></div>
       </div>
-    </header>
 
-    <!-- ПАНЕЛЬ НАВІГАЦІЇ -->
-    <nav>
-        <a href="index.html"><i class="fa-solid fa-house"></i> Головна</a>
-        <a href="baza.html"><i class="fa-solid fa-book-open"></i> База знань</a>
-        <a href="auto.html"><i class="fa-solid fa-car"></i> Автомаркет</a>
-        <a href="shop.html" style="background-color: #1a3c5a;"><i class="fa-solid fa-rectangle-ad"></i> Дошка оголошень</a>
-        <a href="sport.html"><i class="fa-solid fa-football"></i> Спорт</a>
-        <a href="chat.html"><i class="fa-solid fa-comments"></i> Чат</a>
-    </nav>
-
-    <div class="container">
-      
-      <!-- ГОЛОВНИЙ КАТАЛОГ -->
       <div id="mainCatalogWrapper">
-        <div class="catalog-container">
-          <div class="catalog-top-bar">
-            <h3 class="catalog-title">
-              <i class="fa-solid fa-layer-group" style="color: var(--olx-color);"></i> Категорії оголошень
-            </h3>
-            
-            <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
-              <span id="adminStatusBadge" style="display: none; background: #fef3c7; color: #b45309; padding: 5px 10px; border-radius: 6px; font-size: 0.75rem; font-weight: bold;">
+        <div>
+          <div class="toolbar-actions">
+            <div style="font-size: 0.9rem; font-weight: 800; color: #1e293b;">
+              Каталог оголошень
+            </div>
+
+            <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center;">
+              <span id="adminStatusBadge" style="display: none; background: #fef3c7; color: #92400e; border: 1px solid #fde68a; padding: 6px 10px; border-radius: 6px; font-size: 0.75rem; font-weight: bold;">
                 <i class="fa-solid fa-shield-halved"></i> Модератор
               </span>
 
-              <!-- КНОПКА ОБРАНОГО -->
               <button id="toggleFavoritesBtn" style="background: #ffffff; color: #334155; border: 1px solid #cbd5e1; padding: 6px 12px; border-radius: 6px; font-size: 0.75rem; font-weight: bold; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;">
                 <i class="fa-solid fa-heart" style="color: var(--danger);"></i> Обране (<span id="favCountBadge">0</span>)
               </button>
 
-              <!-- СОРТУВАННЯ -->
               <select id="sortFilter" style="background: #ffffff; border: 1px solid #cbd5e1; padding: 6px 10px; border-radius: 6px; font-size: 0.75rem; font-weight: bold; color: #334155; cursor: pointer; outline: none;">
                 <option value="newest">Новіші спочатку</option>
                 <option value="price_asc">Від дешевших</option>
@@ -734,9 +682,8 @@
                 <div id="subcategoriesContent"></div>
               </div>
 
-              <!-- СЛАЙДЕР -->
               <div class="custom-slider-box" id="sidebarBannerContainer">
-                  <a id="sidebarBannerLink" href="commercial.html" target="_blank" class="block" style="text-decoration: none; color: inherit; display: block;">
+                  <a id="sidebarBannerLink" href="commercial.html" target="_blank" style="text-decoration: none; color: inherit; display: block;">
                       <div class="custom-slide-img-wrap">
                           <img id="sidebarBannerImg" src="https://images.unsplash.com/photo-1560518883-ce09059eeffa?w=800" alt="Рекламний банер">
                           
@@ -752,38 +699,35 @@
                           <h4 id="sidebarBannerTitle" style="font-weight: 800; font-size: 1rem; color: #1e293b; margin: 0 0 4px 0;">Оцінка Нерухомості</h4>
                           <p id="sidebarBannerSubtitle" style="font-size: 0.8rem; color: #64748b; margin: 0; font-weight: 500;">Твоє місто</p>
                           <div style="margin-top: 12px;">
-                              <span id="sidebarBannerBtnText" class="slider-cta-btn">Дізнатися більше <i class="fa-solid fa-arrow-right text-[11px] ml-1"></i></span>
+                              <span id="sidebarBannerBtnText" class="slider-cta-btn">Дізнатися більше <i class="fa-solid fa-arrow-right" style="font-size: 11px; margin-left: 4px;"></i></span>
                           </div>
                       </div>
                   </a>
 
-                  <button onClick="prevSidebarSlide(event)" style="position: absolute; left: 10px; top: 95px; background: rgba(255,255,255,0.9); border: 1px solid #cbd5e1; width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; z-index: 10;">
-                      <i class="fa-solid fa-chevron-left text-xs"></i>
+                  <button type="button" onclick="prevSidebarSlide(event)" style="position: absolute; left: 10px; top: 95px; background: rgba(255,255,255,0.9); border: 1px solid #cbd5e1; width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; z-index: 10;">
+                      <i class="fa-solid fa-chevron-left" style="font-size: 12px;"></i>
                   </button>
-                  <button onClick="nextSidebarSlide(event)" style="position: absolute; right: 14px; top: 95px; background: rgba(255,255,255,0.9); border: 1px solid #cbd5e1; width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; z-index: 10;">
-                      <i class="fa-solid fa-chevron-right text-xs"></i>
+                  <button type="button" onclick="nextSidebarSlide(event)" style="position: absolute; right: 14px; top: 95px; background: rgba(255,255,255,0.9); border: 1px solid #cbd5e1; width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; z-index: 10;">
+                      <i class="fa-solid fa-chevron-right" style="font-size: 12px;"></i>
                   </button>
 
-                  <button id="adminBannerSettingsBtn" style="display: none;" onClick="openBannerModal()" class="w-full py-2.5 bg-gray-50 hover:bg-gray-100 text-gray-700 font-bold text-xs flex items-center justify-center gap-1.5 border-t border-gray-200 transition-colors">
+                  <button type="button" id="adminBannerSettingsBtn" style="display: none; width: 100%; padding: 10px; background: #f9fafb; color: #374151; font-weight: 700; font-size: 0.75rem; align-items: center; justify-content: center; gap: 6px; border: none; border-top: 1px solid #e5e7eb; cursor: pointer;" onclick="openBannerModal()">
                       <i class="fa-solid fa-sliders"></i> Керувати слайдером
                   </button>
               </div>
 
-              <!-- БІГУЧА СТРІЧКА -->
               <div style="background: white; border: 1px solid #e2e8f0; border-radius: 12px; padding: 14px; box-shadow: 0 2px 6px rgba(0,0,0,0.03); position: relative;">
-                <button id="adminRunningBannerBtn" style="display: none; position: absolute; top: 8px; right: 8px; z-index: 10; font-size: 0.72rem; background: #f1f5f9; border: 1px solid #cbd5e1; padding: 4px 10px; border-radius: 6px; cursor: pointer; font-weight: bold; color: #1e3a8a;" onclick="openRunningBannerModal()">
+                <button type="button" id="adminRunningBannerBtn" style="display: none; position: absolute; top: 8px; right: 8px; z-index: 10; font-size: 0.72rem; background: #f1f5f9; border: 1px solid #cbd5e1; padding: 4px 10px; border-radius: 6px; cursor: pointer; font-weight: bold; color: #1e3a8a;" onclick="openRunningBannerModal()">
                   <i class="fa-solid fa-gear"></i> Налаштувати
                 </button>
                 <div class="ticker-wrapper" style="margin-top: 4px;">
                   <div id="runningBannersTrack" class="ticker-track"></div>
                 </div>
               </div>
-
             </div>
           </div>
         </div>
 
-        <!-- ПАНЕЛЬ ФІЛЬТРІВ -->
         <div class="filter-toolbar">
           <div class="filter-group">
             <span style="font-size: 0.78rem; font-weight: 700; color: #334155;"><i class="fa-solid fa-filter" style="color: var(--olx-color);"></i> Фільтри:</span>
@@ -804,12 +748,11 @@
           </div>
         </div>
 
-        <!-- МОДАЛЬНІ ВІКНА АДМІНІСТРУВАННЯ -->
         <div id="bannerModal" style="display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.7); z-index: 9999; justify-content: center; align-items: center; padding: 15px;">
           <div style="background: white; border-radius: 12px; max-width: 500px; width: 100%; padding: 24px;">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; border-bottom: 1px solid #e2e8f0; padding-bottom: 10px;">
               <h3 style="margin: 0; color: #1e3a8a; font-size: 1.1rem;"><i class="fa-solid fa-pen-to-square"></i> Керування слайдером</h3>
-              <button id="closeBannerModal" style="background: none; border: none; font-size: 1.2rem; cursor: pointer; color: #64748b;">&times;</button>
+              <button type="button" id="closeBannerModal" style="background: none; border: none; font-size: 1.2rem; cursor: pointer; color: #64748b;">&times;</button>
             </div>
             <div id="bannerAdminList" style="max-height: 300px; overflow-y: auto; margin-bottom: 15px; display: flex; flex-direction: column; gap: 8px;"></div>
             <div style="display: flex; justify-content: flex-end;"><button type="button" id="cancelBannerBtn" style="padding: 6px 12px; border-radius: 6px; border: 1px solid #cbd5e1; background: #f1f5f9; cursor: pointer; font-size: 0.8rem;">Закрити</button></div>
@@ -820,14 +763,13 @@
           <div style="background: white; border-radius: 12px; max-width: 500px; width: 100%; padding: 24px;">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; border-bottom: 1px solid #e2e8f0; padding-bottom: 10px;">
               <h3 style="margin: 0; color: #1e3a8a; font-size: 1.1rem;"><i class="fa-solid fa-bullhorn"></i> Керування бігучими банерами</h3>
-              <button onclick="document.getElementById('runningBannerModal').style.display='none'" style="background: none; border: none; font-size: 1.2rem; cursor: pointer; color: #64748b;">&times;</button>
+              <button type="button" onclick="document.getElementById('runningBannerModal').style.display='none'" style="background: none; border: none; font-size: 1.2rem; cursor: pointer; color: #64748b;">&times;</button>
             </div>
             <div id="runningBannerAdminList" style="max-height: 300px; overflow-y: auto; margin-bottom: 15px; display: flex; flex-direction: column; gap: 8px;"></div>
             <div style="display: flex; justify-content: flex-end;"><button type="button" onclick="document.getElementById('runningBannerModal').style.display='none'" style="padding: 6px 12px; border-radius: 6px; border: 1px solid #cbd5e1; background: #f1f5f9; cursor: pointer; font-size: 0.8rem;">Закрити</button></div>
           </div>
         </div>
 
-        <!-- ФОРМА ПОДАЧІ / РЕДАГУВАННЯ ОГОЛОШЕННЯ -->
         <div id="newAdFormCard" style="display: none; background: white; border-radius: 12px; padding: 18px; margin-top: 15px; border: 2px dashed var(--olx-color); box-shadow: 0 4px 10px rgba(0,0,0,0.05);">
           <h3 id="formHeading" style="margin-top: 0; color: #1e3a8a; font-size: 1rem;"><i class="fa-solid fa-rectangle-ad"></i> Створити нове оголошення</h3>
           
@@ -872,6 +814,21 @@
               <input type="text" id="adLocation" placeholder="Наприклад: Костопіль" style="width: 100%; box-sizing: border-box; padding: 7px; border-radius: 6px; border: 1px solid #cbd5e1; font-size: 0.8rem; margin-top: 3px;" />
             </div>
 
+            <div>
+              <label style="font-size: 0.75rem; font-weight: bold; color: #475569;">SEO Title (опціонально):</label>
+              <input type="text" id="adSeoTitle" maxlength="90" placeholder="Заголовок для пошуку" style="width: 100%; box-sizing: border-box; padding: 7px; border-radius: 6px; border: 1px solid #cbd5e1; font-size: 0.8rem; margin-top: 3px;" />
+            </div>
+
+            <div style="grid-column: 1 / -1;">
+              <label style="font-size: 0.75rem; font-weight: bold; color: #475569;">Теги через кому (для пошуку):</label>
+              <input type="text" id="adTags" placeholder="Наприклад: ноутбук, lenovo, костопіль, б/в" style="width: 100%; box-sizing: border-box; padding: 7px; border-radius: 6px; border: 1px solid #cbd5e1; font-size: 0.8rem; margin-top: 3px;" />
+            </div>
+
+            <div style="grid-column: 1 / -1;">
+              <label style="font-size: 0.75rem; font-weight: bold; color: #475569;">Meta Description (опціонально):</label>
+              <input type="text" id="adSeoDescription" maxlength="180" placeholder="Короткий опис для Google" style="width: 100%; box-sizing: border-box; padding: 7px; border-radius: 6px; border: 1px solid #cbd5e1; font-size: 0.8rem; margin-top: 3px;" />
+            </div>
+
             <div style="grid-column: 1 / -1; background: #f8fafc; padding: 10px; border-radius: 8px; border: 1px solid #e2e8f0;">
               <label style="font-size: 0.75rem; font-weight: bold; color: #1e3a8a; display: block; margin-bottom: 6px;">
                 <i class="fa-solid fa-images"></i> Фотографії товару (з пристрою або посилання):
@@ -884,7 +841,7 @@
             </div>
 
             <div style="grid-column: 1 / -1;">
-              <label style="font-size: 0.75rem; font-weight: bold; color: #475569;">Детальний опис:</label>
+              <label style="font-size: 0.75rem; font-weight: bold; color: #475569;">Детальний опис (індексується кожне слово):</label>
               <textarea id="adDescription" rows="3" maxlength="800" placeholder="Опишіть характеристики, стан..." required style="width: 100%; box-sizing: border-box; padding: 7px; border-radius: 6px; border: 1px solid #cbd5e1; font-size: 0.8rem; margin-top: 3px; font-family: inherit;"></textarea>
             </div>
 
@@ -895,44 +852,40 @@
           </form>
         </div>
 
-        <!-- ОСНОВНА СІТКА ОГОЛОШЕНЬ -->
         <div class="market-grid" id="shopProductsContainer">
           <p style="grid-column: 1 / -1; text-align: center; color: #64748b; padding: 30px;">Завантаження оголошень...</p>
         </div>
       </div>
 
-      <!-- ДЕТАЛЬНА СТОРІНКА -->
       <div id="productDetailView">
-        <button id="backToCatalogBtn" style="background: #f1f5f9; border: 1px solid #cbd5e1; padding: 6px 14px; border-radius: 6px; font-weight: bold; cursor: pointer; margin-bottom: 20px; font-size: 0.8rem;">
+        <button type="button" id="backToCatalogBtn" style="background: #f1f5f9; border: 1px solid #cbd5e1; padding: 6px 14px; border-radius: 6px; font-weight: bold; cursor: pointer; margin-bottom: 20px; font-size: 0.8rem;">
           <i class="fa-solid fa-arrow-left"></i> Назад до дошки
         </button>
         <div id="productDetailContent"></div>
       </div>
 
-      <!-- МОДАЛЬНЕ ВІКНО ПЕРЕГЛЯДУ ЗОБРАЖЕНЬ (LIGHTBOX) -->
       <div id="imageLightboxModal" style="display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.9); z-index: 99999; justify-content: center; align-items: center; padding: 20px;">
-        <button onclick="closeLightbox()" style="position: absolute; top: 20px; right: 25px; background: none; border: none; color: white; font-size: 2rem; cursor: pointer; z-index: 100000;">&times;</button>
+        <button type="button" onclick="closeLightbox()" style="position: absolute; top: 20px; right: 25px; background: none; border: none; color: white; font-size: 2rem; cursor: pointer; z-index: 100000;">&times;</button>
         
-        <button onclick="prevLightboxImage(event)" style="position: absolute; left: 20px; top: 50%; transform: translateY(-50%); background: rgba(255,255,255,0.2); border: none; color: white; width: 45px; height: 45px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 1.2rem; transition: background 0.2s;">
+        <button type="button" onclick="prevLightboxImage(event)" style="position: absolute; left: 20px; top: 50%; transform: translateY(-50%); background: rgba(255,255,255,0.2); border: none; color: white; width: 45px; height: 45px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 1.2rem;">
           <i class="fa-solid fa-chevron-left"></i>
         </button>
         
         <div style="max-width: 900px; max-height: 85vh; display: flex; flex-direction: column; align-items: center; justify-content: center;">
-          <img id="lightboxImage" src="" style="max-width: 100%; max-height: 75vh; object-fit: contain; border-radius: 8px; box-shadow: 0 10px 30px rgba(0,0,0,0.5);" />
+          <img id="lightboxImage" src="" alt="" style="max-width: 100%; max-height: 75vh; object-fit: contain; border-radius: 8px; box-shadow: 0 10px 30px rgba(0,0,0,0.5);" />
           <div id="lightboxCounter" style="color: white; font-size: 0.85rem; margin-top: 10px; font-weight: bold;"></div>
         </div>
 
-        <button onclick="nextLightboxImage(event)" style="position: absolute; right: 20px; top: 50%; transform: translateY(-50%); background: rgba(255,255,255,0.2); border: none; color: white; width: 45px; height: 45px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 1.2rem; transition: background 0.2s;">
+        <button type="button" onclick="nextLightboxImage(event)" style="position: absolute; right: 20px; top: 50%; transform: translateY(-50%); background: rgba(255,255,255,0.2); border: none; color: white; width: 45px; height: 45px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 1.2rem;">
           <i class="fa-solid fa-chevron-right"></i>
         </button>
       </div>
 
-      <!-- МОДАЛЬНІ ВІКНА АВТОРИЗАЦІЇ ТА КАБІНЕТУ -->
       <div id="authModal" style="display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.7); z-index: 9999; justify-content: center; align-items: center; padding: 15px;">
         <div style="background: white; border-radius: 12px; max-width: 400px; width: 100%; padding: 24px;">
           <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; border-bottom: 1px solid #e2e8f0; padding-bottom: 10px;">
             <h3 id="authModalTitle" style="margin: 0; color: #1e3a8a; font-size: 1.1rem;"><i class="fa-solid fa-user-lock"></i> Авторизація</h3>
-            <button onclick="document.getElementById('authModal').style.display='none'" style="background: none; border: none; font-size: 1.2rem; cursor: pointer; color: #64748b;">&times;</button>
+            <button type="button" onclick="document.getElementById('authModal').style.display='none'" style="background: none; border: none; font-size: 1.2rem; cursor: pointer; color: #64748b;">&times;</button>
           </div>
           <div style="display: flex; gap: 10px; margin-bottom: 15px;">
             <button type="button" id="tabLoginBtn" onclick="switchAuthTab('login')" style="flex: 1; padding: 8px; font-weight: bold; border-radius: 6px; border: 1px solid #cbd5e1; background: var(--olx-color); color: white; cursor: pointer; font-size: 0.8rem;">Вхід</button>
@@ -957,7 +910,7 @@
         <div style="background: white; border-radius: 12px; max-width: 550px; width: 100%; padding: 24px; max-height: 80vh; overflow-y: auto;">
           <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; border-bottom: 1px solid #e2e8f0; padding-bottom: 10px;">
             <h3 style="margin: 0; color: #1e3a8a; font-size: 1.1rem;"><i class="fa-solid fa-house" style="color: #23527c;"></i> Власний кабінет</h3>
-            <button onclick="document.getElementById('cabinetModal').style.display='none'" style="background: none; border: none; font-size: 1.2rem; cursor: pointer; color: #64748b;">&times;</button>
+            <button type="button" onclick="document.getElementById('cabinetModal').style.display='none'" style="background: none; border: none; font-size: 1.2rem; cursor: pointer; color: #64748b;">&times;</button>
           </div>
           <div style="margin-bottom: 15px; font-size: 0.85rem; color: #334155; background: #f8fafc; padding: 12px; border-radius: 8px; border: 1px solid #e2e8f0;">
             <div><strong>Акаунт:</strong> <span id="cabinetUserEmail" style="color: var(--olx-color); font-weight: bold;"></span></div>
@@ -971,14 +924,12 @@
           </div>
         </div>
       </div>
-
     </div>
 
     <footer>
         <p>&copy; 2026 Neoservice.ks.ua — Дошка оголошень.</p>
     </footer>
 
-    <!-- Firebase та Логіка -->
     <script type="module">
       import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
       import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
@@ -993,6 +944,8 @@
       
       const FREE_ADS_LIMIT = 5;
       const PAGE_SIZE = 20;
+      const DEFAULT_PAGE_TITLE = "Дошка оголошень — Neoservice";
+      const DEFAULT_META_DESCRIPTION = "Дошка оголошень Neoservice.ks.ua — купівля та продаж товарів, електроніки, автозапчастин, інструментів та послуг.";
 
       const firebaseConfig = {
         apiKey: "AIzaSyBlKoP6-M8tdrKq88bSdnWSnak5Gpddnpk",
@@ -1013,6 +966,79 @@
         if (!email) return false;
         return ALLOWED_ADMINS.some(admin => admin.toLowerCase() === email.trim().toLowerCase());
       }
+
+      function stripHtmlTags(raw) {
+        if (!raw) return '';
+        const tmp = document.createElement('div');
+        tmp.innerHTML = String(raw);
+        return (tmp.textContent || tmp.innerText || '').replace(/\s+/g, ' ').trim();
+      }
+
+      function parseTagsArray(rawTags) {
+        if (Array.isArray(rawTags)) {
+          return rawTags.map(t => String(t || '').trim().toLowerCase()).filter(Boolean);
+        }
+        if (!rawTags) return [];
+        const seen = new Set();
+        return String(rawTags)
+          .split(',')
+          .map(t => t.trim().toLowerCase())
+          .filter(t => {
+            if (!t || seen.has(t)) return false;
+            seen.add(t);
+            return true;
+          });
+      }
+
+      function buildWordKeywords(parts) {
+        const joined = parts.filter(Boolean).join(' ').toLowerCase();
+        const words = joined.match(/[a-zа-яіїєґ0-9'-]{2,}/gi) || [];
+        const seen = new Set();
+        const result = [];
+        for (const w of words) {
+          const clean = w.replace(/^['-]+|['-]+$/g, '');
+          if (clean.length >= 2 && !seen.has(clean)) {
+            seen.add(clean);
+            result.push(clean);
+          }
+        }
+        return result;
+      }
+
+      function applySeoMetadata(item) {
+        if (!item) {
+          document.title = DEFAULT_PAGE_TITLE;
+          const metaEl = document.getElementById('metaDescriptionTag');
+          if (metaEl) metaEl.setAttribute('content', DEFAULT_META_DESCRIPTION);
+          return;
+        }
+        const titleText = item.seoTitle || item.title || DEFAULT_PAGE_TITLE;
+        const rawDesc = item.seoDescription || item.summary || stripHtmlTags(item.description || item.text || '') || DEFAULT_META_DESCRIPTION;
+        const cleanDesc = rawDesc.slice(0, 170);
+
+        document.title = `${titleText} — Neoservice`;
+        let metaEl = document.getElementById('metaDescriptionTag');
+        if (!metaEl) {
+          metaEl = document.createElement('meta');
+          metaEl.id = 'metaDescriptionTag';
+          metaEl.name = 'description';
+          document.head.appendChild(metaEl);
+        }
+        metaEl.setAttribute('content', cleanDesc);
+      }
+
+      window.filterByTag = function(tagText) {
+        const input = document.getElementById('shopSearch');
+        if (input) {
+          input.value = String(tagText || '');
+          document.getElementById('clearSearchBtn').style.display = input.value ? 'block' : 'none';
+          document.getElementById('productDetailView').style.display = 'none';
+          document.getElementById('mainCatalogWrapper').style.display = 'block';
+          applySeoMetadata(null);
+          filterCards();
+          window.scrollTo({ top: document.querySelector('.filter-toolbar')?.offsetTop - 20 || 0, behavior: 'smooth' });
+        }
+      };
 
       let favoriteIds = JSON.parse(localStorage.getItem('neoservice_shop_favs') || '[]');
       let showOnlyFavorites = false;
@@ -1111,9 +1137,9 @@
         }
         document.getElementById('modalAuthError').style.display = 'none';
         document.getElementById('authModal').style.display = 'flex';
-      }
+      };
 
-      window.switchAuthTab = function(mode) { openAuthModal(mode); }
+      window.switchAuthTab = function(mode) { openAuthModal(mode); };
 
       document.getElementById('authModalForm').addEventListener('submit', async (e) => {
         e.preventDefault();
@@ -1163,11 +1189,11 @@
             div.innerHTML = `
               <div style="overflow: hidden;">
                 <div style="font-size: 0.8rem; font-weight: bold; color: #1e293b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 260px;">${data.title}</div>
-                <div style="font-size: 0.72rem; color: #059669; font-weight: bold;">${data.price} ₴ • <span style="color:#64748b; font-weight:normal;"><i class="fa-regular fa-eye"></i> ${data.views || 0}</span></div>
+                <div style="font-size: 0.72rem; color: #059669; font-weight: bold;">${Number(data.price || 0).toLocaleString('uk-UA')} ₴ • <span style="color:#64748b; font-weight:normal;"><i class="fa-regular fa-eye"></i> ${data.views || 0}</span></div>
               </div>
               <div style="display: flex; gap: 4px;">
-                <button onclick="document.getElementById('cabinetModal').style.display='none'; editProduct('${docSnap.id}')" style="background: #f59e0b; color: white; border: none; padding: 4px 8px; border-radius: 4px; font-size: 0.7rem; cursor: pointer; font-weight: bold;"><i class="fa-solid fa-pen"></i></button>
-                <button onclick="document.getElementById('cabinetModal').style.display='none'; deleteProduct('${docSnap.id}')" style="background: var(--danger); color: white; border: none; padding: 4px 8px; border-radius: 4px; font-size: 0.7rem; cursor: pointer;"><i class="fa-solid fa-trash"></i></button>
+                <button type="button" onclick="document.getElementById('cabinetModal').style.display='none'; editProduct('${docSnap.id}')" style="background: #f59e0b; color: white; border: none; padding: 4px 8px; border-radius: 4px; font-size: 0.7rem; cursor: pointer; font-weight: bold;"><i class="fa-solid fa-pen"></i></button>
+                <button type="button" onclick="document.getElementById('cabinetModal').style.display='none'; deleteProduct('${docSnap.id}')" style="background: var(--danger); color: white; border: none; padding: 4px 8px; border-radius: 4px; font-size: 0.7rem; cursor: pointer;"><i class="fa-solid fa-trash"></i></button>
               </div>
             `;
             listContainer.appendChild(div);
@@ -1175,7 +1201,7 @@
         } catch (e) {
           listContainer.innerHTML = '<p style="font-size: 0.8rem; color: var(--danger);">Помилка завантаження.</p>';
         }
-      }
+      };
 
       document.getElementById('cabinetLogoutBtn').addEventListener('click', async () => {
         if (confirm('Ви дійсно хочете вийти з акаунта?')) {
@@ -1200,10 +1226,10 @@
           if (adminRunningBannerBtn) adminRunningBannerBtn.style.display = 'none';
 
           headerAuthArea.innerHTML = `
-            <button onclick="openAuthModal('login')" style="background: #ffffff; border: 1px solid #cbd5e1; color: #1e293b; padding: 6px 12px; border-radius: 6px; font-size: 0.78rem; font-weight: bold; cursor: pointer;">
+            <button type="button" onclick="openAuthModal('login')" style="background: #ffffff; border: 1px solid #cbd5e1; color: #1e293b; padding: 6px 12px; border-radius: 6px; font-size: 0.78rem; font-weight: bold; cursor: pointer;">
               <i class="fa-solid fa-right-to-bracket"></i> Увійти
             </button>
-            <button onclick="openAuthModal('register')" style="background: var(--olx-color); border: none; color: white; padding: 6px 12px; border-radius: 6px; font-size: 0.78rem; font-weight: bold; cursor: pointer;">
+            <button type="button" onclick="openAuthModal('register')" style="background: var(--olx-color); border: none; color: white; padding: 6px 12px; border-radius: 6px; font-size: 0.78rem; font-weight: bold; cursor: pointer;">
               Реєстрація
             </button>
           `;
@@ -1223,7 +1249,7 @@
           }
 
           headerAuthArea.innerHTML = `
-            <button onclick="openCabinetModal()" style="background: var(--olx-color); border: 1px solid #cbd5e1; color: white; padding: 6px 14px; border-radius: 6px; font-size: 0.78rem; font-weight: bold; cursor: pointer; display: flex; align-items: center; gap: 6px;">
+            <button type="button" onclick="openCabinetModal()" style="background: var(--olx-color); border: 1px solid #cbd5e1; color: white; padding: 6px 14px; border-radius: 6px; font-size: 0.78rem; font-weight: bold; cursor: pointer; display: flex; align-items: center; gap: 6px;">
               <i class="fa-solid fa-house" style="color: white;"></i> Власний кабінет
             </button>
           `;
@@ -1259,7 +1285,7 @@
         document.getElementById('sidebarBannerTitle').textContent = slide.title;
         document.getElementById('sidebarBannerSubtitle').textContent = slide.subtitle;
         document.getElementById('sidebarBannerLink').href = slide.link || '#';
-        document.getElementById('sidebarBannerBtnText').innerHTML = `${slide.btnText || 'Дізнатися більше'} <i class="fa-solid fa-arrow-right text-[11px] ml-1"></i>`;
+        document.getElementById('sidebarBannerBtnText').innerHTML = `${slide.btnText || 'Дізнатися більше'} <i class="fa-solid fa-arrow-right" style="font-size: 11px; margin-left: 4px;"></i>`;
 
         const dotsContainer = document.getElementById('sidebarBannerDots');
         if (dotsContainer) {
@@ -1267,11 +1293,11 @@
             <span onclick="goToSlide(${i}, event)" style="width: ${i === currentSlideIdx ? '16px' : '6px'}; height: 6px; background: ${i === currentSlideIdx ? '#1e3a8a' : '#cbd5e1'}; border-radius: 3px; cursor: pointer;"></span>
           `).join('');
         }
-      }
+      };
 
-      window.nextSidebarSlide = function(e) { if(e) e.preventDefault(); currentSlideIdx = (currentSlideIdx + 1) % sidebarSlides.length; renderSidebarSlide(); resetTimer(); }
-      window.prevSidebarSlide = function(e) { if(e) e.preventDefault(); currentSlideIdx = (currentSlideIdx - 1 + sidebarSlides.length) % sidebarSlides.length; renderSidebarSlide(); resetTimer(); }
-      window.goToSlide = function(idx, e) { if(e) e.preventDefault(); currentSlideIdx = idx; renderSidebarSlide(); resetTimer(); }
+      window.nextSidebarSlide = function(e) { if(e) e.preventDefault(); currentSlideIdx = (currentSlideIdx + 1) % sidebarSlides.length; renderSidebarSlide(); resetTimer(); };
+      window.prevSidebarSlide = function(e) { if(e) e.preventDefault(); currentSlideIdx = (currentSlideIdx - 1 + sidebarSlides.length) % sidebarSlides.length; renderSidebarSlide(); resetTimer(); };
+      window.goToSlide = function(idx, e) { if(e) e.preventDefault(); currentSlideIdx = idx; renderSidebarSlide(); resetTimer(); };
 
       function resetTimer() {
         clearInterval(slideInterval);
@@ -1294,7 +1320,7 @@
         } catch (err) {}
         renderAdminSlideList();
         document.getElementById('bannerModal').style.display = 'flex';
-      }
+      };
 
       function renderAdminSlideList() {
         const listContainer = document.getElementById('bannerAdminList');
@@ -1323,16 +1349,16 @@
         sidebarSlides[idx].subtitle = document.getElementById(`slideSub_${idx}`).value;
         sidebarSlides[idx].link = document.getElementById(`slideLink_${idx}`).value;
         try { await setDoc(bannerDocRef, { slides: sidebarSlides }); alert('Збережено!'); renderAdminSlideList(); } catch (err) {}
-      }
+      };
       window.deleteSlideItem = async function(idx) {
         if (sidebarSlides.length <= 1) { alert('Мінімум 1 слайд!'); return; }
         sidebarSlides.splice(idx, 1);
         try { await setDoc(bannerDocRef, { slides: sidebarSlides }); renderAdminSlideList(); } catch (err) {}
-      }
+      };
       window.addNewSlide = async function() {
         sidebarSlides.push({ image: "https://images.unsplash.com/photo-1560518883-ce09059eeffa?w=800", title: "Новий слайд", subtitle: "Опис", link: "#", btnText: "Детальніше" });
         try { await setDoc(bannerDocRef, { slides: sidebarSlides }); renderAdminSlideList(); } catch (err) {}
-      }
+      };
       document.getElementById('closeBannerModal').addEventListener('click', () => document.getElementById('bannerModal').style.display = 'none');
       document.getElementById('cancelBannerBtn').addEventListener('click', () => document.getElementById('bannerModal').style.display = 'none');
 
@@ -1383,23 +1409,23 @@
           </button>
         `;
         document.getElementById('runningBannerModal').style.display = 'flex';
-      }
+      };
 
       window.saveRunningBannerItem = async function(idx) {
         runningBanners[idx].text = document.getElementById(`rbText_${idx}`).value;
         runningBanners[idx].image = document.getElementById(`rbImg_${idx}`).value;
         runningBanners[idx].link = document.getElementById(`rbLink_${idx}`).value;
         try { await setDoc(runningBannerDocRef, { items: runningBanners }); alert('Збережено!'); openRunningBannerModal(); } catch (e) {}
-      }
+      };
       window.deleteRunningBannerItem = async function(idx) {
         if (runningBanners.length <= 1) { alert('Мінімум 1 банер!'); return; }
         runningBanners.splice(idx, 1);
         try { await setDoc(runningBannerDocRef, { items: runningBanners }); openRunningBannerModal(); } catch (e) {}
-      }
+      };
       window.addRunningBannerItem = async function() {
         runningBanners.push({ text: "Новий банер", image: "https://images.unsplash.com/photo-1526170375885-4d8ecf77b99f?w=400", link: "#" });
         try { await setDoc(runningBannerDocRef, { items: runningBanners }); openRunningBannerModal(); } catch (e) {}
-      }
+      };
 
       const categoriesData = [
         { name: "Краса та здоров'я", icon: "fa-heart-pulse", sub: ["Догляд за волоссям", "Догляд за обличчям", "Парфумерія", "Манікюр"] },
@@ -1484,7 +1510,7 @@
         if (!catObj) return;
 
         const chipsHtml = catObj.sub.map(s => `
-          <button class="sub-chip ${activeFilter === s ? 'active' : ''}" data-sub="${s}">
+          <button type="button" class="sub-chip ${activeFilter === s ? 'active' : ''}" data-sub="${s}">
             <i class="fa-solid fa-angle-right" style="font-size: 0.7rem;"></i> ${s}
           </button>
         `).join('');
@@ -1492,7 +1518,7 @@
         subcategoriesContent.innerHTML = `
           <div class="subcategories-header">
             <span>${catObj.name}</span>
-            <button class="sub-chip" style="background: var(--olx-color); color: white; border: none; padding: 4px 10px; font-size: 0.72rem;" data-cat-filter="${catObj.name}">
+            <button type="button" class="sub-chip" style="background: var(--olx-color); color: white; border: none; padding: 4px 10px; font-size: 0.72rem;" data-cat-filter="${catObj.name}">
               Усі оголошення розділу
             </button>
           </div>
@@ -1590,6 +1616,7 @@
         document.getElementById('priceMaxFilter').value = '';
         document.getElementById('conditionFilter').value = 'all';
         document.getElementById('sortFilter').value = 'newest';
+        applySeoMetadata(null);
         filterCards();
       });
 
@@ -1653,16 +1680,30 @@
           const urlList = photosRaw.split(',').map(s => s.trim()).filter(s => s.startsWith('http'));
           const photosArray = [...uploadedUrls, ...urlList];
 
+          const rawTitle = document.getElementById('adTitle').value.trim();
+          const rawDesc = document.getElementById('adDescription').value.trim();
+          const categoryVal = document.getElementById('adCategory').value;
+          const subcatVal = document.getElementById('adSubcategory').value;
+          const locationVal = document.getElementById('adLocation').value.trim();
+          const seoTitleVal = (document.getElementById('adSeoTitle')?.value || '').trim() || rawTitle;
+          const seoDescVal = (document.getElementById('adSeoDescription')?.value || '').trim() || rawDesc.slice(0, 160);
+          const tagsList = parseTagsArray(document.getElementById('adTags')?.value || '');
+          const searchKeywords = buildWordKeywords([rawTitle, seoTitleVal, rawDesc, seoDescVal, categoryVal, subcatVal, locationVal, ...tagsList]);
+
           const adData = {
-            title: document.getElementById('adTitle').value,
-            category: document.getElementById('adCategory').value,
-            subcategory: document.getElementById('adSubcategory').value,
+            title: rawTitle,
+            seoTitle: seoTitleVal,
+            seoDescription: seoDescVal,
+            tags: tagsList,
+            searchKeywords: searchKeywords,
+            category: categoryVal,
+            subcategory: subcatVal,
             condition: document.getElementById('adCondition').value,
             price: Number(document.getElementById('adPrice').value),
             contact: document.getElementById('adContact').value,
-            location: document.getElementById('adLocation').value.trim(),
+            location: locationVal,
             photosArray: photosArray,
-            description: document.getElementById('adDescription').value,
+            description: rawDesc,
             userEmail: currentUser.email,
             userId: currentUser.uid
           };
@@ -1694,6 +1735,7 @@
             await deleteDoc(doc(db, "shop_listings", docId));
             document.getElementById('productDetailView').style.display = 'none';
             document.getElementById('mainCatalogWrapper').style.display = 'block';
+            applySeoMetadata(null);
             history.pushState({}, '', 'shop.html');
             alert('Видалено!');
             loadInitialListings();
@@ -1715,11 +1757,15 @@
         document.getElementById('adPrice').value = item.price;
         document.getElementById('adContact').value = item.contact;
         document.getElementById('adLocation').value = item.location || '';
+        if (document.getElementById('adSeoTitle')) document.getElementById('adSeoTitle').value = item.seoTitle || '';
+        if (document.getElementById('adSeoDescription')) document.getElementById('adSeoDescription').value = item.seoDescription || '';
+        if (document.getElementById('adTags')) document.getElementById('adTags').value = Array.isArray(item.tags) ? item.tags.join(', ') : (item.tags || '');
         document.getElementById('adPhotos').value = (item.photosArray || []).join(', ');
-        document.getElementById('adDescription').value = item.description;
+        document.getElementById('adDescription').value = item.description || '';
 
         document.getElementById('productDetailView').style.display = 'none';
         document.getElementById('mainCatalogWrapper').style.display = 'block';
+        applySeoMetadata(null);
         newAdFormCard.style.display = 'block';
         window.scrollTo(0, newAdFormCard.offsetTop - 50);
       };
@@ -1813,7 +1859,6 @@
         }
       }
 
-      // ГАРМОНІЙНА 2-КОЛОНОЧНА СТРУКТУРА ІЗ SERVICE MANUAL ТА СКРОЛІНГОМ КОМЕНТАРІВ ЗЛІВА
       window.openProductDetail = async function(id, pushHistory = true) {
         let item = allProducts.find(p => p.id === id);
 
@@ -1830,6 +1875,8 @@
             return;
           }
         }
+
+        applySeoMetadata(item);
 
         const viewedKey = `viewed_ad_${id}`;
         if (!sessionStorage.getItem(viewedKey)) {
@@ -1855,16 +1902,23 @@
         const isOwnerOrAdmin = currentUser && (isAdminUser(currentUser.email) || currentUser.email === item.userEmail);
         const pubDateFormatted = formatTimeAgo(item.createdAt);
         const isFav = favoriteIds.includes(item.id);
+        const tagsList = parseTagsArray(item.tags);
+        const priceNum = Number(item.price || 0);
 
         let galleryHtml = `<div style="border-radius: 8px; overflow: hidden; background: #f8fafc; border: 1px solid #e2e8f0; height: 320px; margin-bottom: 10px; cursor: pointer;" onclick="openLightbox(0)"><img id="detailMainImg" src="${mainPhoto}" style="width: 100%; height: 100%; object-fit: cover;" alt="${item.title}" title="Натисніть для збільшення"></div>`;
         if (photos.length > 1) {
           galleryHtml += `<div style="display: flex; gap: 8px; overflow-x: auto; padding-bottom: 5px;">` + photos.map((p, idx) => `<img src="${p}" style="width: 70px; height: 70px; object-fit: cover; border-radius: 6px; border: 1px solid #cbd5e1; cursor: pointer;" onclick="openLightbox(${idx})">`).join('') + `</div>`;
         }
 
+        const tagsHtml = tagsList.length > 0
+          ? `<div style="display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px;">` +
+            tagsList.map(tag => `<button type="button" onclick="filterByTag('${tag.replace(/'/g, "\\'")}')" style="background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; padding: 3px 9px; border-radius: 999px; font-size: 0.72rem; font-weight: 700; cursor: pointer;">#${tag}</button>`).join('') +
+            `</div>`
+          : '';
+
         let reviewsHtml = '<p style="font-size: 0.8rem; color: #64748b;">Завантаження відгуків...</p>';
         
         document.getElementById('productDetailContent').innerHTML = `
-          <!-- Верхній заголовок на всю ширину -->
           <div style="border-bottom: 2px solid #e2e8f0; padding-bottom: 15px; margin-bottom: 20px; display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 15px;">
             <div>
               <div style="font-size: 0.75rem; color: #64748b; font-weight: 700; text-transform: uppercase; margin-bottom: 4px;">Категорія: ${item.category} / ${item.subcategory || ''}</div>
@@ -1875,107 +1929,99 @@
                 ${item.location ? `<span><i class="fa-solid fa-location-dot" style="color: var(--olx-color);"></i> ${item.location}</span>` : ''}
                 <span id="sellerOnlineStatus"><i class="status-offline"></i> Перевірка статусу...</span>
               </div>
+              ${tagsHtml}
             </div>
           </div>
 
-          <!-- Головна сітка: рівні ліва та права колонки -->
-          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 30px; align-items: start;">
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 30px; align-items: start;">
             
-            <!-- ЛІВА КОЛОНКА: Галерея, Service manual, а під ним — скролінг коментарів -->
             <div style="display: flex; flex-direction: column; gap: 20px;">
               <div>
                 ${galleryHtml}
               </div>
 
-              <!-- Service manual (колишній Професійний паспорт позиції) -->
               <div class="pro-passport-card" style="margin-bottom: 0;">
                 <div class="pro-passport-header">
-                  <span><i class="fa-solid fa-id-card-clip mr-1.5"></i> Service manual</span>
+                  <span><i class="fa-solid fa-id-card-clip"></i> Service manual</span>
                   <span style="font-size: 0.7rem; background: rgba(255,255,255,0.2); padding: 2px 8px; border-radius: 4px;">ID: ${item.id.substring(0, 8)}...</span>
                 </div>
                 <table class="pro-passport-table">
                   <tr>
-                    <th><i class="fa-solid fa-tag text-blue-800"></i> Найменування</th>
+                    <th><i class="fa-solid fa-tag"></i> Найменування</th>
                     <td>${item.title}</td>
                   </tr>
                   <tr>
-                    <th><i class="fa-solid fa-folder-tree text-blue-800"></i> Категорія</th>
+                    <th><i class="fa-solid fa-folder-tree"></i> Категорія</th>
                     <td>${item.category}</td>
                   </tr>
                   <tr>
-                    <th><i class="fa-solid fa-diagram-sub-entry text-blue-800"></i> Підкатегорія</th>
+                    <th><i class="fa-solid fa-diagram-sub-entry"></i> Підкатегорія</th>
                     <td>${item.subcategory || '—'}</td>
                   </tr>
                   <tr>
-                    <th><i class="fa-solid fa-circle-check text-blue-800"></i> Стан товару</th>
+                    <th><i class="fa-solid fa-circle-check"></i> Стан товару</th>
                     <td><span style="background: #e0f2fe; color: var(--olx-color); padding: 2px 8px; border-radius: 4px; font-weight: 800; font-size: 0.75rem;">${item.condition || 'Б/В'}</span></td>
                   </tr>
                   ${item.location ? `
                   <tr>
-                    <th><i class="fa-solid fa-location-dot text-blue-800"></i> Локація</th>
+                    <th><i class="fa-solid fa-location-dot"></i> Локація</th>
                     <td>${item.location}</td>
                   </tr>` : ''}
                   <tr>
-                    <th><i class="fa-solid fa-coins text-blue-800"></i> Вартість</th>
-                    <td><strong style="color: #059669; font-size: 1rem;">${item.price.toLocaleString('uk-UA')} UAH</strong></td>
+                    <th><i class="fa-solid fa-coins"></i> Вартість</th>
+                    <td><strong style="color: #059669; font-size: 1rem;">${priceNum.toLocaleString('uk-UA')} UAH</strong></td>
                   </tr>
                   <tr>
-                    <th><i class="fa-solid fa-user-shield text-blue-800"></i> Продавець</th>
+                    <th><i class="fa-solid fa-user-shield"></i> Продавець</th>
                     <td>${item.userEmail || 'Приховано'}</td>
                   </tr>
                 </table>
               </div>
 
-              <!-- Блок коментарів/відгуків із вертикальним скролінгом під Service manual -->
               <div style="background: white; border: 1px solid #e2e8f0; border-radius: 10px; padding: 15px; box-shadow: 0 2px 6px rgba(0,0,0,0.03);">
                 <h4 style="margin: 0 0 10px 0; color: #1e3a8a; font-size: 0.9rem; text-transform: uppercase; letter-spacing: 0.5px; display: flex; align-items: center; gap: 6px;">
                   <i class="fa-solid fa-comments"></i> Відгуки та історія угоди
                 </h4>
-                <div id="reviewsListContainer" style="display: flex; flex-direction: column; gap: 8px; max-height: 350px; overflow-y: auto; padding-right: 4px; scrollbar-width: thin;">
+                <div id="reviewsListContainer" style="display: flex; flex-direction: column; gap: 8px; max-height: 350px; overflow-y: auto; padding-right: 4px;">
                   ${reviewsHtml}
                 </div>
               </div>
             </div>
 
-            <!-- ПРАВА КОЛОНКА: Ціна, Кнопки зв'язку, Поділитися, Опис, Стандарти безпеки, Форма оцінки -->
             <div style="display: flex; flex-direction: column; gap: 20px;">
               
-              <!-- Ціна та бейджі вгорі правої колонки -->
-              <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 15px; display: flex; justify-content: space-between; align-items: center;">
+              <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 15px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
                 <div>
                   <span style="font-size: 0.72rem; color: #64748b; font-weight: bold; text-transform: uppercase; display: block; margin-bottom: 2px;">Ціна позиції</span>
-                  <div style="font-size: 1.6rem; font-weight: 900; color: #0f172a;">${item.price.toLocaleString('uk-UA')} ₴</div>
+                  <div style="font-size: 1.6rem; font-weight: 900; color: #0f172a;">${priceNum.toLocaleString('uk-UA')} ₴</div>
                 </div>
                 <div style="display: flex; gap: 8px; align-items: center;">
                   <span class="condition-badge">Стан: ${item.condition || 'Б/В'}</span>
-                  <button onclick="toggleFavorite('${item.id}'); openProductDetail('${item.id}', false);" style="background: ${isFav ? '#fef2f2' : '#f8fafc'}; border: 1px solid ${isFav ? '#fecaca' : '#cbd5e1'}; color: ${isFav ? 'var(--danger)' : '#475569'}; padding: 6px 12px; border-radius: 6px; font-size: 0.78rem; font-weight: bold; cursor: pointer;">
+                  <button type="button" onclick="toggleFavorite('${item.id}'); openProductDetail('${item.id}', false);" style="background: ${isFav ? '#fef2f2' : '#f8fafc'}; border: 1px solid ${isFav ? '#fecaca' : '#cbd5e1'}; color: ${isFav ? 'var(--danger)' : '#475569'}; padding: 6px 12px; border-radius: 6px; font-size: 0.78rem; font-weight: bold; cursor: pointer;">
                     <i class="fa-${isFav ? 'solid' : 'regular'} fa-heart"></i> ${isFav ? 'В обраному' : 'В обране'}
                   </button>
                 </div>
               </div>
 
-              <!-- Кнопки зв'язку та Поділитися -->
               <div id="detailContactBox" style="display: flex; gap: 10px; flex-wrap: wrap;">
-                <button onclick="document.getElementById('detailContactBox').innerHTML = '<a href=\'tel:${item.contact}\' style=\'white-space: nowrap; display: inline-block; flex: 1; text-align: center; text-decoration: none; padding: 10px; background: #059669; color: white; border-radius: 8px; font-weight: bold;\'>${item.contact}</a><button onclick=\'navigator.clipboard.writeText(\'${item.contact}\'); alert(\'Номер скопійовано!\');\' style=\'background: #f1f5f9; border: 1px solid #cbd5e1; padding: 0 14px; border-radius: 8px; cursor: pointer; font-weight: bold; font-size: 0.78rem;\'><i class=\'fa-regular fa-copy\'></i></button>'" class="btn-primary" style="flex: 1; justify-content: center; padding: 10px;">
+                <button type="button" onclick="document.getElementById('detailContactBox').innerHTML = '<a href=\'tel:${item.contact}\' style=\'white-space: nowrap; display: inline-block; flex: 1; text-align: center; text-decoration: none; padding: 10px; background: #059669; color: white; border-radius: 8px; font-weight: bold;\'>${item.contact}</a><button type=\'button\' onclick=\'navigator.clipboard.writeText(\'${item.contact}\'); alert(\'Номер скопійовано!\');\' style=\'background: #f1f5f9; border: 1px solid #cbd5e1; padding: 0 14px; border-radius: 8px; cursor: pointer; font-weight: bold; font-size: 0.78rem;\'><i class=\'fa-regular fa-copy\'></i></button>'" class="btn-primary" style="flex: 1; justify-content: center; padding: 10px;">
                   <i class="fa-solid fa-phone"></i> <b>Показати телефон продавця</b>
                 </button>
               </div>
 
               <div>
-                <button onclick="shareProductPage()" class="btn-primary" style="background: #475569; width: 100%; justify-content: center; padding: 9px;">
+                <button type="button" onclick="shareProductPage()" class="btn-primary" style="background: #475569; width: 100%; justify-content: center; padding: 9px;">
                   <i class="fa-solid fa-share-nodes"></i> Поділитися сторінкою товару
                 </button>
               </div>
 
-              <!-- Опис -->
               <div style="background: #ffffff; border: 1px solid #cbd5e1; border-radius: 10px; padding: 18px; box-shadow: 0 2px 8px rgba(0,0,0,0.03);">
                 <h4 style="margin: 0 0 10px 0; color: #1e3a8a; font-size: 0.95rem; text-transform: uppercase; letter-spacing: 0.5px; display: flex; align-items: center; gap: 8px;">
                   <i class="fa-solid fa-align-left"></i> Опис та технічні характеристики
                 </h4>
-                <p style="font-size: 0.85rem; color: #334155; line-height: 1.6; margin: 0; white-space: pre-line; background: #f8fafc; padding: 15px; border-radius: 8px; border: 1px solid #e2e8f0;">${item.description}</p>
+                <p style="font-size: 0.85rem; color: #334155; line-height: 1.6; margin: 0; white-space: pre-line; background: #f8fafc; padding: 15px; border-radius: 8px; border: 1px solid #e2e8f0;">${item.description || item.summary || ''}</p>
               </div>
 
-              <!-- Стандарти безпеки -->
               <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 14px;">
                 <div style="font-size: 0.78rem; font-weight: 800; color: #1e3a8a; text-transform: uppercase; margin-bottom: 8px; display: flex; align-items: center; gap: 6px;">
                   <i class="fa-solid fa-shield-halved"></i> Стандарти безпеки сервісу
@@ -1986,7 +2032,6 @@
                 </div>
               </div>
 
-              <!-- Блок залишення відгуку / оцінки угоди -->
               <div style="background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 10px; padding: 15px;">
                 <h4 style="margin: 0 0 10px 0; color: #1e3a8a; font-size: 0.9rem;"><i class="fa-solid fa-handshake"></i> Угода пройшла успішно? Оцініть продавця:</h4>
                 <div style="display: flex; gap: 15px; margin-bottom: 10px; flex-wrap: wrap; font-size: 0.8rem; font-weight: bold;">
@@ -1995,15 +2040,15 @@
                   <label style="color: #64748b; cursor: pointer;"><input type="radio" name="dealRating" value="abstained"> Утримався</label>
                 </div>
                 <textarea id="dealCommentText" rows="2" placeholder="Напишіть коментар до угоди..." style="width: 100%; box-sizing: border-box; padding: 7px; border-radius: 6px; border: 1px solid #cbd5e1; font-size: 0.8rem; background: white; margin-bottom: 8px; font-family: inherit;"></textarea>
-                <button onclick="submitSellerReview('${item.id}', '${item.userEmail}')" class="btn-primary" style="font-size: 0.78rem; padding: 6px 14px; width: 100%; justify-content: center;">
+                <button type="button" onclick="submitSellerReview('${item.id}', '${item.userEmail}')" class="btn-primary" style="font-size: 0.78rem; padding: 6px 14px; width: 100%; justify-content: center;">
                   <i class="fa-solid fa-paper-plane"></i> Надіслати відгук та завершити угоду
                 </button>
               </div>
               
               ${isOwnerOrAdmin ? `
                 <div style="display: flex; gap: 10px;">
-                  <button class="btn-primary" onclick="editProduct('${item.id}')" style="background: #f59e0b; flex: 1; justify-content: center;"><i class="fa-solid fa-pen"></i> Редагувати позицію</button>
-                  <button class="btn-primary" onclick="deleteProduct('${item.id}')" style="background: var(--danger); flex: 1; justify-content: center;"><i class="fa-solid fa-trash"></i> Видалити позицію</button>
+                  <button type="button" class="btn-primary" onclick="editProduct('${item.id}')" style="background: #f59e0b; flex: 1; justify-content: center;"><i class="fa-solid fa-pen"></i> Редагувати позицію</button>
+                  <button type="button" class="btn-primary" onclick="deleteProduct('${item.id}')" style="background: var(--danger); flex: 1; justify-content: center;"><i class="fa-solid fa-trash"></i> Видалити позицію</button>
                 </div>
               ` : ''}
 
@@ -2013,7 +2058,6 @@
         `;
         window.scrollTo(0, 0);
 
-        // Завантаження та сіро-біле чергування фону коментарів у прокручуваному вікні зліва
         try {
           const revQuery = query(collection(db, "shop_reviews"), where("listingId", "==", id));
           const revSnap = await getDocs(revQuery);
@@ -2047,10 +2091,10 @@
               div.style.cssText = `background: ${reviewBg}; border: 1px solid #e2e8f0; padding: 10px 12px; border-radius: 8px; font-size: 0.78rem;`;
               div.innerHTML = `
                 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
-                  <strong style="color: #1e293b;"><i class="fa-regular fa-user mr-1 text-blue-800"></i> ${r.reviewerEmail || 'Користувач'}</strong>
+                  <strong style="color: #1e293b;"><i class="fa-regular fa-user"></i> ${r.reviewerEmail || 'Користувач'}</strong>
                   <div style="display: flex; gap: 10px; align-items: center;">
                     <span style="color: ${badgeColor}; font-weight: bold; background: #ffffff; padding: 2px 6px; border-radius: 4px; border: 1px solid #e2e8f0;">${badgeText}</span>
-                    ${canDeleteReview ? `<button onclick="deleteReview('${r.id}', '${id}')" style="background: none; border: none; color: var(--danger); cursor: pointer; font-size: 0.85rem;" title="Видалити відгук"><i class="fa-solid fa-trash"></i></button>` : ''}
+                    ${canDeleteReview ? `<button type="button" onclick="deleteReview('${r.id}', '${id}')" style="background: none; border: none; color: var(--danger); cursor: pointer; font-size: 0.85rem;" title="Видалити відгук"><i class="fa-solid fa-trash"></i></button>` : ''}
                   </div>
                 </div>
                 ${r.comment ? `<div style="color: #475569; margin-bottom: 6px; padding-left: 2px;">${r.comment}</div>` : ''}
@@ -2101,6 +2145,7 @@
         history.pushState({}, '', 'shop.html');
         document.getElementById('productDetailView').style.display = 'none';
         document.getElementById('mainCatalogWrapper').style.display = 'block';
+        applySeoMetadata(null);
         filterCards();
       });
 
@@ -2112,6 +2157,7 @@
         } else {
           document.getElementById('productDetailView').style.display = 'none';
           document.getElementById('mainCatalogWrapper').style.display = 'block';
+          applySeoMetadata(null);
         }
       });
 
@@ -2169,7 +2215,7 @@
           shopProductsContainer.after(loadMoreContainer);
         }
         loadMoreContainer.innerHTML = `
-          <button id="loadMoreBtn" onclick="loadMoreListings()" class="btn-primary" style="padding: 10px 25px; font-size: 0.9rem; cursor: pointer;">
+          <button type="button" id="loadMoreBtn" onclick="loadMoreListings()" class="btn-primary" style="padding: 10px 25px; font-size: 0.9rem; cursor: pointer;">
             <i class="fa-solid fa-rotate"></i> Завантажити ще 20 оголошень
           </button>
         `;
@@ -2206,9 +2252,17 @@
           const collageMarkup = renderCollageHtml(item.photosArray, item.id);
           const pubDateFormatted = formatTimeAgo(item.createdAt);
           const isFav = favoriteIds.includes(item.id);
+          const tagsList = parseTagsArray(item.tags);
+          const priceNum = Number(item.price || 0);
+
+          const cardTagsHtml = tagsList.length > 0
+            ? `<div class="card-tags-row">` +
+              tagsList.slice(0, 3).map(t => `<span class="card-tag-pill" onclick="filterByTag('${t.replace(/'/g, "\\'")}')">#${t}</span>`).join('') +
+              `</div>`
+            : '';
 
           card.innerHTML = `
-            <button class="fav-card-btn ${isFav ? 'active' : ''}" onclick="toggleFavorite('${item.id}', event)" title="${isFav ? 'Прибрати з обраного' : 'Додати в обране'}">
+            <button type="button" class="fav-card-btn ${isFav ? 'active' : ''}" onclick="toggleFavorite('${item.id}', event)" title="${isFav ? 'Прибрати з обраного' : 'Додати в обране'}">
               <i class="fa-${isFav ? 'solid' : 'regular'} fa-heart"></i>
             </button>
 
@@ -2221,7 +2275,8 @@
               </div>
 
               <div class="card-title" onclick="openProductDetail('${item.id}')" title="${item.title}">${item.title}</div>
-              <div class="card-desc-short" title="${item.description || ''}">${item.description || 'Без додаткового опису...'}</div>
+              <div class="card-desc-short" title="${item.description || ''}">${item.description || item.summary || 'Без додаткового опису...'}</div>
+              ${cardTagsHtml}
 
               <table class="card-resume-table">
                 <tr>
@@ -2231,7 +2286,7 @@
                 <tr>
                   <td class="label">Зв'язок</td>
                   <td class="val" id="phoneCell_${item.id}">
-                    ${item.contact ? `<button class="reveal-phone-inline" onclick="document.getElementById('phoneCell_${item.id}').innerHTML='<a href=\'tel:${item.contact}\' style=\'color: var(--olx-color); text-decoration: none; white-space: nowrap;\'>${item.contact}</a>'">Показати номер</button>` : 'В описі'}
+                    ${item.contact ? `<button type="button" class="reveal-phone-inline" onclick="document.getElementById('phoneCell_${item.id}').innerHTML='<a href=\'tel:${item.contact}\' style=\'color: var(--olx-color); text-decoration: none; white-space: nowrap;\'>${item.contact}</a>'">Показати номер</button>` : 'В описі'}
                   </td>
                 </tr>
               </table>
@@ -2240,10 +2295,10 @@
             <div>
               <div class="card-price-box">
                 <span style="font-size: 0.72rem; color: #64748b; font-weight: bold; text-transform: uppercase;">Вартість</span>
-                <span class="card-price-val">${item.price.toLocaleString('uk-UA')} ₴</span>
+                <span class="card-price-val">${priceNum.toLocaleString('uk-UA')} ₴</span>
               </div>
 
-              <button class="btn-view-ad" onclick="openProductDetail('${item.id}')">
+              <button type="button" class="btn-view-ad" onclick="openProductDetail('${item.id}')">
                 <i class="fa-solid fa-eye"></i> Переглянути повністю
               </button>
 
@@ -2254,8 +2309,8 @@
               
               ${isOwnerOrAdmin ? `
                 <div class="admin-actions">
-                  <button class="btn-sm-action" onclick="editProduct('${item.id}')" style="background: #f59e0b; color: white;"><i class="fa-solid fa-pen"></i> Ред.</button>
-                  <button class="btn-sm-action" onclick="deleteProduct('${item.id}')" style="background: var(--danger); color: white;"><i class="fa-solid fa-trash"></i> Вид.</button>
+                  <button type="button" class="btn-sm-action" onclick="editProduct('${item.id}')" style="background: #f59e0b; color: white;"><i class="fa-solid fa-pen"></i> Ред.</button>
+                  <button type="button" class="btn-sm-action" onclick="deleteProduct('${item.id}')" style="background: var(--danger); color: white;"><i class="fa-solid fa-trash"></i> Вид.</button>
                 </div>
               ` : ''}
             </div>
@@ -2266,33 +2321,37 @@
 
       function filterCards() {
         const searchInput = document.getElementById('shopSearch');
-        const searchQuery = searchInput.value.toLowerCase();
+        const searchQuery = searchInput.value.trim().toLowerCase();
         document.getElementById('clearSearchBtn').style.display = searchQuery ? 'block' : 'none';
 
         const sortMethod = document.getElementById('sortFilter')?.value || 'newest';
         const minPrice = Number(document.getElementById('priceMinFilter')?.value) || 0;
         const maxPrice = Number(document.getElementById('priceMaxFilter')?.value) || Infinity;
         const condFilter = document.getElementById('conditionFilter')?.value || 'all';
+        const searchTokens = searchQuery.split(/\s+/).filter(Boolean);
 
         let filtered = allProducts.filter(item => {
           if (showOnlyFavorites && !favoriteIds.includes(item.id)) return false;
 
           const cat = item.category || '';
           const sub = item.subcategory || '';
-          const text = `${item.title} ${item.description} ${cat} ${sub} ${item.location || ''}`.toLowerCase();
+          const tagsStr = Array.isArray(item.tags) ? item.tags.join(' ') : (item.tags || '');
+          const kwStr = Array.isArray(item.searchKeywords) ? item.searchKeywords.join(' ') : '';
+          const text = `${item.title || ''} ${item.seoTitle || ''} ${item.description || ''} ${item.summary || ''} ${item.seoDescription || ''} ${cat} ${sub} ${item.location || ''} ${tagsStr} ${kwStr}`.toLowerCase();
           
           const matchesFilter = (activeFilter === 'all' || cat === activeFilter || sub === activeFilter);
-          const matchesSearch = text.includes(searchQuery);
-          const matchesPrice = item.price >= minPrice && item.price <= maxPrice;
+          const matchesSearch = searchTokens.length === 0 || searchTokens.every(token => text.includes(token));
+          const priceVal = Number(item.price || 0);
+          const matchesPrice = priceVal >= minPrice && priceVal <= maxPrice;
           const matchesCondition = (condFilter === 'all' || (item.condition || 'Б/В') === condFilter);
 
           return matchesFilter && matchesSearch && matchesPrice && matchesCondition;
         });
 
         if (sortMethod === 'price_asc') {
-          filtered.sort((a, b) => a.price - b.price);
+          filtered.sort((a, b) => Number(a.price || 0) - Number(b.price || 0));
         } else if (sortMethod === 'price_desc') {
-          filtered.sort((a, b) => b.price - a.price);
+          filtered.sort((a, b) => Number(b.price || 0) - Number(a.price || 0));
         } else if (sortMethod === 'popular') {
           filtered.sort((a, b) => (b.views || 0) - (a.views || 0));
         } else {

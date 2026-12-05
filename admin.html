@@ -66,12 +66,15 @@
           </div>
         </a>
 
-        <div class="flex items-center gap-3">
+        <div class="flex items-center gap-2 sm:gap-3">
           <a href="service.html" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold rounded-lg transition-colors flex items-center gap-1.5">
-            <i class="fa-solid fa-wrench"></i> До Сервісу
+            <i class="fa-solid fa-wrench"></i> <span class="hidden sm:inline">Сервіс</span>
           </a>
           <a href="baza.html" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold rounded-lg transition-colors flex items-center gap-1.5">
-            <i class="fa-solid fa-book-open"></i> База знань
+            <i class="fa-solid fa-book-open"></i> <span class="hidden sm:inline">База знань</span>
+          </a>
+          <a href="duhovne.html" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold rounded-lg transition-colors flex items-center gap-1.5">
+            <i class="fa-solid fa-book-bible"></i> <span class="hidden sm:inline">Боже Слово</span>
           </a>
           <button id="logoutBtn" onclick="logout()" class="px-3 py-1.5 bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold rounded-lg transition-colors hidden">
             Вийти
@@ -87,7 +90,7 @@
   <!-- ========================================== -->
   <main class="max-w-5xl mx-auto px-4 py-8 flex-grow w-full space-y-8">
     
-    <!-- БЛОК АВТОРИЗАЦІЇ (якщо не увійшли або вхід заборонено) -->
+    <!-- БЛОК АВТОРИЗАЦІЇ -->
     <div id="loginCard" class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm hidden">
       <h2 class="text-sm font-black text-slate-900 mb-3 flex items-center gap-2">
         <i class="fa-solid fa-lock text-blue-600"></i> Авторизація адміністратора
@@ -112,7 +115,7 @@
         <i class="fa-solid fa-users"></i> Клієнтська база & CRM (<span id="clientsCount">0</span>)
       </button>
       <button id="tabArticlesBtn" onclick="switchTab('articles')" class="px-4 py-2 text-xs font-bold rounded-t-xl bg-slate-200 text-slate-600 flex items-center gap-2 whitespace-nowrap">
-        <i class="fa-solid fa-pen-to-square"></i> Додати оголошення / статтю / YouTube
+        <i class="fa-solid fa-pen-to-square"></i> Публікація контенту & SEO (Весь портал)
       </button>
     </div>
 
@@ -223,12 +226,12 @@
     </section>
 
     <!-- ========================================== -->
-    <!-- РОЗДІЛ 3: СТВОРЕННЯ СТАТТІ ТА YOUTUBE     -->
+    <!-- РОЗДІЛ 3: СТВОРЕННЯ СТАТТІ, ОГОЛОШЕНЬ, SEO -->
     <!-- ========================================== -->
     <section id="articlesSection" class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm hidden">
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-6 pb-4 border-b border-slate-100">
         <h1 class="text-xl font-black text-slate-900 flex items-center gap-2">
-          <i class="fa-solid fa-pen-to-square text-blue-600"></i> Створити оголошення / статтю / YouTube (з галереєю фото)
+          <i class="fa-solid fa-pen-to-square text-blue-600"></i> Публікація матеріалів, товарів, авто, нерухомості та Божого Слова
         </h1>
         <div class="flex items-center gap-2">
           <span id="draftStatusBadge" class="text-[10px] font-semibold text-slate-400">Чернетка автозберігається</span>
@@ -239,37 +242,80 @@
       </div>
 
       <form onsubmit="publishArticle(event)" oninput="saveArticleDraft()" class="space-y-4">
-        <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">Заголовок оголошення / статті / відео *</label>
-          <input type="text" id="articleTitle" required placeholder="Наприклад: Продаж обладнання або діагностика..." class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-600">
-        </div>
-
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">Категорія *</label>
-            <select id="articleCategory" required class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-600 bg-white">
-              <option value="auto">🚗 Автодіагностика & ECU</option>
-              <option value="computers">💻 Комп'ютери</option>
-              <option value="printers">🖨️ Оргтехніка</option>
-              <option value="engineering">⚙️ Інженерія & Схеми</option>
-              <option value="radio">📻 Радіозв'язок</option>
-              <option value="ev_battery">🔋 Електротранспорт & АКБ</option>
-              <option value="law">⚖️ Законодавство & Юриспруденція</option>
-              <option value="paperwork">📑 Діловодство & Документи</option>
-              <option value="local_biz">🏪 Місцевий бізнес & Послуги</option>
-              <option value="construction">🏗️ Будівництво & Ремонт</option>
-              <option value="cybersecurity">🛡️ Цифрова безпека & IT</option>
-              <option value="education">🎓 Навчання & Освіта</option>
-              <option value="energy">💡 Енергонезалежність & ДБЖ</option>
-              <option value="youtube">▶️ YouTube Відео</option>
-              <option value="sponsored">📢 Спонсоровано</option>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Розділ порталу (куди публікуємо) *</label>
+            <select id="articleTargetCollection" required onchange="onTargetCollectionChange(); saveArticleDraft();" class="w-full px-3 py-2 text-xs font-bold border border-blue-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-600 bg-blue-50/40 text-slate-900">
+              <option value="articles">📚 База знань / Статті / Оголошення (baza.html)</option>
+              <option value="city_news">📰 Міські новини та оголошення (city.html / news.html)</option>
+              <option value="auto_listings">🚘 Автокомерція: Авто, запчастини, СТО (auto.html)</option>
+              <option value="real_estate_listings">🏠 Житлова нерухомість: Квартири, будинки, земля (real_estate.html)</option>
+              <option value="commercial_listings">🏢 Комерційна нерухомість, офіси, склади (commercial.html)</option>
+              <option value="shop_listings">🛒 Магазин / Товари / Обладнання (shop.html)</option>
+              <option value="duhovne_posts">✝️ Духовне / Боже Слово / Роздуми (duhovne.html)</option>
+              <option value="sport_posts">⚽ Спорт / Події / Аналітика (sport.html)</option>
             </select>
           </div>
 
           <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">Основне зображення (головне фото)</label>
-            <input type="url" id="articleImage" oninput="previewImages(); saveArticleDraft();" placeholder="https://..." class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-600">
+            <label class="block text-xs font-bold text-slate-700 mb-1">Тематична категорія *</label>
+            <select id="articleCategory" required class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-600 bg-white">
+              <optgroup label="Техніка, авто та інженерія">
+                <option value="auto">🚗 Автодіагностика & ECU</option>
+                <option value="auto_sale">🚘 Автокомерція / Продаж авто та запчастин</option>
+                <option value="ev_battery">🔋 Електротранспорт & АКБ</option>
+                <option value="computers">💻 Комп'ютери та комплектуючі</option>
+                <option value="printers">🖨️ Оргтехніка та заправка</option>
+                <option value="engineering">⚙️ Інженерія & Схеми</option>
+                <option value="radio">📻 Радіозв'язок & SDR</option>
+                <option value="energy">💡 Енергонезалежність & ДБЖ</option>
+              </optgroup>
+              <optgroup label="Нерухомість та комерція">
+                <option value="real_estate">🏠 Житлова нерухомість (продаж / оренда)</option>
+                <option value="commercial">🏢 Комерційна нерухомість & Бізнес-площі</option>
+                <option value="shop">🛒 Магазин / Товари</option>
+                <option value="local_biz">🏪 Місцевий бізнес & Послуги</option>
+                <option value="construction">🏗️ Будівництво & Ремонт</option>
+              </optgroup>
+              <optgroup label="Суспільство, духовне та медіа">
+                <option value="duhovne">✝️ Боже Слово / Духовні роздуми / Біблія</option>
+                <option value="city_news">📰 Новини міста та регіону</option>
+                <option value="sport">⚽ Спорт та події</option>
+                <option value="law">⚖️ Законодавство & Юриспруденція</option>
+                <option value="paperwork">📑 Діловодство & Документи</option>
+                <option value="cybersecurity">🛡️ Цифрова безпека & IT</option>
+                <option value="education">🎓 Навчання & Освіта</option>
+                <option value="youtube">▶️ YouTube Відео</option>
+                <option value="sponsored">📢 Спонсоровано / Реклама</option>
+              </optgroup>
+            </select>
           </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Заголовок матеріалу / оголошення / проповіді *</label>
+          <input type="text" id="articleTitle" required oninput="updateSeoPreview(); saveArticleDraft();" placeholder="Наприклад: Діагностика ЕБУ Dodge, оренда комерційного приміщення або Слово Боже на щодень..." class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-600">
+        </div>
+
+        <!-- ДОДАТКОВІ ПАРАМЕТРИ ДЛЯ КОМЕРЦІЇ / АВТО / НЕРУХОМОСТІ (ОПЦІОНАЛЬНО) -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-emerald-50/50 p-3.5 rounded-xl border border-emerald-200">
+          <div>
+            <label class="block text-[11px] font-bold text-slate-700 mb-1">Ціна / Вартість (якщо оголошення)</label>
+            <input type="text" id="articlePrice" placeholder="Напр.: 4 500 $ або 1 200 грн" class="w-full px-3 py-1.5 text-xs border border-slate-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-emerald-600">
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-700 mb-1">Місто / Локація</label>
+            <input type="text" id="articleLocation" placeholder="Напр.: Костопіль, Рівненська обл." class="w-full px-3 py-1.5 text-xs border border-slate-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-emerald-600">
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-700 mb-1">Контактний телефон / Телеграм</label>
+            <input type="text" id="articleContact" placeholder="+380..." class="w-full px-3 py-1.5 text-xs border border-slate-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-emerald-600">
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Основне зображення (головне фото)</label>
+          <input type="url" id="articleImage" oninput="previewImages(); saveArticleDraft();" placeholder="https://..." class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-600">
         </div>
 
         <!-- РОЗШИРЕНИЙ БЛОК ДЛЯ КІЛЬКОХ ЗОБРАЖЕНЬ (ГАЛЕРЕЯ) -->
@@ -306,14 +352,14 @@
         </div>
 
         <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">Короткий анонс (для картки у стрічці) *</label>
-          <textarea id="articleSummary" rows="2" required placeholder="Короткий опис, який зацікавить читача..." class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-600"></textarea>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Короткий анонс (для картки у стрічці та пошуку) *</label>
+          <textarea id="articleSummary" rows="2" required oninput="updateSeoPreview(); saveArticleDraft();" placeholder="Короткий змістовний опис, який зацікавить читача..." class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-600"></textarea>
         </div>
 
         <!-- РЕДАКТОР ОРФОГРАФІЧНОГО ФОРМАТУВАННЯ ТЕКСТУ -->
         <div>
           <label class="block text-xs font-bold text-slate-700 mb-1 flex items-center justify-between">
-            <span>Опис та повний текст (з орфографічним форматуванням) *</span>
+            <span>Повний текст (з орфографічним форматуванням — індексується кожне слово) *</span>
             <span class="text-[10px] text-blue-600 font-normal">Зберігає форматування та охайно структурує абзаци</span>
           </label>
           
@@ -354,11 +400,54 @@
           </div>
 
           <!-- Поле редагування з збереженням структури -->
-          <div id="articleEditor" contenteditable="true" oninput="saveArticleDraft()" class="editor-content w-full p-3 text-xs border border-slate-300 rounded-b-xl bg-white focus:outline-none focus:ring-2 focus:ring-blue-600"></div>
+          <div id="articleEditor" contenteditable="true" oninput="updateSeoPreview(); saveArticleDraft();" class="editor-content w-full p-3 text-xs border border-slate-300 rounded-b-xl bg-white focus:outline-none focus:ring-2 focus:ring-blue-600"></div>
+        </div>
+
+        <!-- SEO-МЕТАДАНІ, ТЕГИ ТА ПОПЕРЕДНІЙ ПЕРЕГЛЯД У GOOGLE -->
+        <div class="bg-indigo-50/60 p-4 rounded-xl border border-indigo-200 space-y-3">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
+            <div class="text-xs font-black text-indigo-950 flex items-center gap-1.5">
+              <i class="fa-solid fa-magnifying-glass-chart text-indigo-600"></i> SEO-оптимізація, теги та повна індексація слів
+            </div>
+            <span id="indexedWordsCounter" class="text-[10px] font-bold text-indigo-700 bg-white px-2 py-0.5 rounded-full border border-indigo-200">
+              Проіндексовано слів: 0
+            </span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">
+                SEO Title (заголовок у Google, до ~60 символів)
+              </label>
+              <input type="text" id="articleSeoTitle" maxlength="90" oninput="updateSeoPreview(); saveArticleDraft();" placeholder="Автоматично береться із заголовка, якщо порожньо" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-indigo-600">
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">
+                Теги (через кому — для пошуку і перелінковки)
+              </label>
+              <input type="text" id="articleTags" oninput="updateSeoPreview(); saveArticleDraft();" placeholder="Напр.: костопіль, авто, нерухомість, слово боже, ремонт" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-indigo-600">
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">
+              Meta Description (опис у сніпеті Google, до ~160 символів)
+            </label>
+            <textarea id="articleSeoDescription" rows="2" maxlength="200" oninput="updateSeoPreview(); saveArticleDraft();" placeholder="Автоматично береться з короткого анонсу, якщо порожньо" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-indigo-600"></textarea>
+          </div>
+
+          <!-- Живий вигляд у пошуковій видачі Google -->
+          <div class="bg-white p-3 rounded-xl border border-slate-200 space-y-1">
+            <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Попередній перегляд у пошуку Google:</div>
+            <div class="text-[11px] text-emerald-700 truncate">https://neoservice.ks.ua › <span id="googlePreviewPath">baza.html</span></div>
+            <div id="googlePreviewTitle" class="text-sm font-bold text-blue-700 leading-snug">Заголовок сторінки — Neoservice.ks.ua</div>
+            <div id="googlePreviewDesc" class="text-xs text-slate-600 line-clamp-2">Короткий опис матеріалу, який побачать користувачі в пошуковій видачі Google...</div>
+          </div>
         </div>
 
         <button type="submit" id="submitBtn" class="w-full py-3 bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs rounded-xl shadow transition-colors flex items-center justify-center gap-2">
-          <i class="fa-solid fa-cloud-arrow-up"></i> Опублікувати оголошення / статтю у Базу знань
+          <i class="fa-solid fa-cloud-arrow-up"></i> Опублікувати та проіндексувати матеріал
         </button>
 
       </form>
@@ -367,11 +456,11 @@
     <!-- ЕКСПОРТ ДАНИХ -->
     <div id="backupSection" class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm hidden">
       <h3 class="font-bold text-slate-900 text-sm mb-1 flex items-center gap-2">
-        <i class="fa-solid fa-file-export text-slate-600"></i> Експорт даних бази (Backup)
+        <i class="fa-solid fa-file-export text-slate-600"></i> Експорт даних бази (Backup усього порталу)
       </h3>
-      <p class="text-xs text-slate-500 mb-4">Збережіть резервну копію всіх опублікованих статей та матеріалів на свій комп'ютер у форматі JSON.</p>
+      <p class="text-xs text-slate-500 mb-4">Збережіть резервну копію всіх опублікованих матеріалів (База знань, Новини, Авто, Нерухомість, Комерція, Магазин, Боже Слово, Спорт) у форматі JSON.</p>
       <button onclick="exportData()" class="px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs rounded-xl transition-colors">
-        <i class="fa-solid fa-download mr-1"></i> Завантажити статті (JSON)
+        <i class="fa-solid fa-download mr-1"></i> Завантажити повну копію (JSON)
       </button>
     </div>
 
@@ -392,7 +481,29 @@
       "kostopilservice@gmail.com",
       "olegdriganec@gmail.com"
     ];
-    const DRAFT_STORAGE_KEY = 'neoservice_admin_article_draft_v1';
+    const DRAFT_STORAGE_KEY = 'neoservice_admin_article_draft_v2';
+
+    const COLLECTION_ROUTES = {
+      articles: 'baza.html',
+      city_news: 'news.html',
+      auto_listings: 'auto.html',
+      real_estate_listings: 'real_estate.html',
+      commercial_listings: 'commercial.html',
+      shop_listings: 'shop.html',
+      duhovne_posts: 'duhovne.html',
+      sport_posts: 'sport.html'
+    };
+
+    const COLLECTION_DEFAULT_CATEGORY = {
+      articles: 'auto',
+      city_news: 'city_news',
+      auto_listings: 'auto_sale',
+      real_estate_listings: 'real_estate',
+      commercial_listings: 'commercial',
+      shop_listings: 'shop',
+      duhovne_posts: 'duhovne',
+      sport_posts: 'sport'
+    };
 
     function isAdminEmail(email) {
       if (!email) return false;
@@ -457,19 +568,95 @@
       return normalizeLineBreaksToHtml(clone.innerHTML);
     }
 
+    function stripHtmlToPlainText(html) {
+      if (!html) return '';
+      const tmp = document.createElement('div');
+      tmp.innerHTML = html;
+      return (tmp.textContent || tmp.innerText || '').replace(/\s+/g, ' ').trim();
+    }
+
+    // Парсинг тегів через кому
+    function parseTagsInput(rawTags) {
+      if (!rawTags) return [];
+      const seen = new Set();
+      return String(rawTags)
+        .split(',')
+        .map(tag => tag.trim().toLowerCase())
+        .filter(tag => {
+          if (!tag || seen.has(tag)) return false;
+          seen.add(tag);
+          return true;
+        });
+    }
+
+    // Повна індексація кожного слова з заголовка, опису, повного тексту, тегів та локації
+    function buildFullWordIndex(parts) {
+      const joined = parts.filter(Boolean).join(' ').toLowerCase();
+      const words = joined.match(/[a-zа-яіїєґ0-9'-]{2,}/gi) || [];
+      const uniqueWords = [];
+      const seen = new Set();
+      for (const w of words) {
+        const clean = w.replace(/^['-]+|['-]+$/g, '');
+        if (clean.length >= 2 && !seen.has(clean)) {
+          seen.add(clean);
+          uniqueWords.push(clean);
+        }
+      }
+      return uniqueWords;
+    }
+
+    function onTargetCollectionChange() {
+      const col = document.getElementById('articleTargetCollection')?.value || 'articles';
+      const catEl = document.getElementById('articleCategory');
+      if (catEl && COLLECTION_DEFAULT_CATEGORY[col]) {
+        catEl.value = COLLECTION_DEFAULT_CATEGORY[col];
+      }
+      updateSeoPreview();
+    }
+
+    function updateSeoPreview() {
+      const col = document.getElementById('articleTargetCollection')?.value || 'articles';
+      const title = (document.getElementById('articleTitle')?.value || '').trim();
+      const seoTitle = (document.getElementById('articleSeoTitle')?.value || '').trim() || title || 'Заголовок сторінки';
+      const summary = (document.getElementById('articleSummary')?.value || '').trim();
+      const seoDesc = (document.getElementById('articleSeoDescription')?.value || '').trim() || summary || 'Короткий опис матеріалу, який побачать користувачі в пошуковій видачі Google...';
+      const tagsRaw = document.getElementById('articleTags')?.value || '';
+      const locationVal = document.getElementById('articleLocation')?.value || '';
+      const plainBody = stripHtmlToPlainText(document.getElementById('articleEditor')?.innerHTML || '');
+
+      const pathEl = document.getElementById('googlePreviewPath');
+      const titleEl = document.getElementById('googlePreviewTitle');
+      const descEl = document.getElementById('googlePreviewDesc');
+      const counterEl = document.getElementById('indexedWordsCounter');
+
+      if (pathEl) pathEl.textContent = COLLECTION_ROUTES[col] || 'baza.html';
+      if (titleEl) titleEl.textContent = `${seoTitle} — Neoservice.ks.ua`;
+      if (descEl) descEl.textContent = seoDesc;
+
+      const words = buildFullWordIndex([title, seoTitle, summary, seoDesc, plainBody, tagsRaw, locationVal]);
+      if (counterEl) counterEl.textContent = `Проіндексовано слів: ${words.length}`;
+    }
+
     // Чернетка статті в localStorage
     function saveArticleDraft() {
       const titleEl = document.getElementById('articleTitle');
       if (!titleEl) return;
 
       const draft = {
+        targetCollection: document.getElementById('articleTargetCollection')?.value || 'articles',
         title: titleEl.value || '',
         category: document.getElementById('articleCategory').value || 'auto',
+        price: document.getElementById('articlePrice')?.value || '',
+        location: document.getElementById('articleLocation')?.value || '',
+        contact: document.getElementById('articleContact')?.value || '',
         image: document.getElementById('articleImage').value || '',
         imagesExtra: document.getElementById('articleImagesExtra').value || '',
         youtubeUrl: document.getElementById('youtubeUrl').value || '',
         summary: document.getElementById('articleSummary').value || '',
-        editorHtml: document.getElementById('articleEditor').innerHTML || ''
+        editorHtml: document.getElementById('articleEditor').innerHTML || '',
+        seoTitle: document.getElementById('articleSeoTitle')?.value || '',
+        seoDescription: document.getElementById('articleSeoDescription')?.value || '',
+        tags: document.getElementById('articleTags')?.value || ''
       };
 
       try {
@@ -482,12 +669,21 @@
     function restoreArticleDraft() {
       try {
         const raw = localStorage.getItem(DRAFT_STORAGE_KEY);
-        if (!raw) return;
+        if (!raw) {
+          updateSeoPreview();
+          return;
+        }
         const draft = JSON.parse(raw);
         if (!draft) return;
 
+        if (draft.targetCollection && document.getElementById('articleTargetCollection')) {
+          document.getElementById('articleTargetCollection').value = draft.targetCollection;
+        }
         if (draft.title) document.getElementById('articleTitle').value = draft.title;
         if (draft.category) document.getElementById('articleCategory').value = draft.category;
+        if (draft.price && document.getElementById('articlePrice')) document.getElementById('articlePrice').value = draft.price;
+        if (draft.location && document.getElementById('articleLocation')) document.getElementById('articleLocation').value = draft.location;
+        if (draft.contact && document.getElementById('articleContact')) document.getElementById('articleContact').value = draft.contact;
         if (draft.image) document.getElementById('articleImage').value = draft.image;
         if (draft.imagesExtra) document.getElementById('articleImagesExtra').value = draft.imagesExtra;
         if (draft.youtubeUrl) {
@@ -496,21 +692,32 @@
         }
         if (draft.summary) document.getElementById('articleSummary').value = draft.summary;
         if (draft.editorHtml) document.getElementById('articleEditor').innerHTML = draft.editorHtml;
+        if (draft.seoTitle && document.getElementById('articleSeoTitle')) document.getElementById('articleSeoTitle').value = draft.seoTitle;
+        if (draft.seoDescription && document.getElementById('articleSeoDescription')) document.getElementById('articleSeoDescription').value = draft.seoDescription;
+        if (draft.tags && document.getElementById('articleTags')) document.getElementById('articleTags').value = draft.tags;
 
         previewImages();
+        updateSeoPreview();
       } catch (e) {}
     }
 
     function clearArticleDraft() {
       localStorage.removeItem(DRAFT_STORAGE_KEY);
       document.getElementById('articleTitle').value = '';
+      if (document.getElementById('articlePrice')) document.getElementById('articlePrice').value = '';
+      if (document.getElementById('articleLocation')) document.getElementById('articleLocation').value = '';
+      if (document.getElementById('articleContact')) document.getElementById('articleContact').value = '';
       document.getElementById('articleImage').value = '';
       document.getElementById('articleImagesExtra').value = '';
       document.getElementById('youtubeUrl').value = '';
       document.getElementById('articleSummary').value = '';
       document.getElementById('articleEditor').innerHTML = '';
+      if (document.getElementById('articleSeoTitle')) document.getElementById('articleSeoTitle').value = '';
+      if (document.getElementById('articleSeoDescription')) document.getElementById('articleSeoDescription').value = '';
+      if (document.getElementById('articleTags')) document.getElementById('articleTags').value = '';
       previewImages();
       previewYouTube('');
+      updateSeoPreview();
       const badge = document.getElementById('draftStatusBadge');
       if (badge) badge.textContent = 'Форму очищено';
     }
@@ -936,57 +1143,99 @@
 
       const formattedText = serializeEditorContent(document.getElementById('articleEditor'));
       if (!formattedText) {
-        alert('Будь ласка, введіть текст оголошення / статті!');
+        alert('Будь ласка, введіть повний текст матеріалу!');
         return;
       }
+
+      const targetCollection = document.getElementById('articleTargetCollection').value || 'articles';
+      const rawTitle = document.getElementById('articleTitle').value.trim();
+      const rawSummary = document.getElementById('articleSummary').value.trim();
+      const category = document.getElementById('articleCategory').value;
+      const price = (document.getElementById('articlePrice')?.value || '').trim();
+      const location = (document.getElementById('articleLocation')?.value || '').trim();
+      const contact = (document.getElementById('articleContact')?.value || '').trim();
+
+      const seoTitle = (document.getElementById('articleSeoTitle')?.value || '').trim() || rawTitle;
+      const seoDescription = (document.getElementById('articleSeoDescription')?.value || '').trim() || rawSummary;
+      const tagsList = parseTagsInput(document.getElementById('articleTags')?.value || '');
+      const plainText = stripHtmlToPlainText(formattedText);
+      const searchKeywords = buildFullWordIndex([
+        rawTitle,
+        seoTitle,
+        rawSummary,
+        seoDescription,
+        plainText,
+        category,
+        location,
+        price,
+        ...tagsList
+      ]);
 
       const imagesList = getAllImageUrls();
       const mainImageUrl = imagesList.length > 0 ? imagesList[0] : '';
 
       const btn = document.getElementById('submitBtn');
       btn.disabled = true;
-      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Збереження...';
+      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Збереження та індексація...';
 
       const youtubeUrl = document.getElementById('youtubeUrl').value.trim();
       const youtubeId = extractYouTubeID(youtubeUrl);
 
+      const payload = {
+        title: rawTitle,
+        seoTitle: seoTitle,
+        seoDescription: seoDescription,
+        tags: tagsList,
+        searchKeywords: searchKeywords,
+        plainText: plainText,
+        section: targetCollection,
+        routePage: COLLECTION_ROUTES[targetCollection] || 'baza.html',
+        category: category,
+        price: price,
+        location: location,
+        contact: contact,
+        imageUrl: mainImageUrl,
+        images: imagesList,
+        youtubeUrl: youtubeUrl,
+        youtubeId: youtubeId || '',
+        summary: rawSummary,
+        text: formattedText,
+        author: user.email || 'Admin',
+        createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+        updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
+        date: new Date().toLocaleDateString('uk-UA', { day: 'numeric', month: 'long', year: 'numeric' })
+      };
+
       try {
-        await db.collection('articles').add({
-          title: document.getElementById('articleTitle').value.trim(),
-          category: document.getElementById('articleCategory').value,
-          imageUrl: mainImageUrl,
-          images: imagesList,
-          youtubeUrl: youtubeUrl,
-          youtubeId: youtubeId || '',
-          summary: document.getElementById('articleSummary').value.trim(),
-          text: formattedText,
-          author: user.email || 'Admin',
-          createdAt: firebase.firestore.FieldValue.serverTimestamp(),
-          date: new Date().toLocaleDateString('uk-UA', { day: 'numeric', month: 'long', year: 'numeric' })
-        });
+        await db.collection(targetCollection).add(payload);
 
         localStorage.removeItem(DRAFT_STORAGE_KEY);
-        alert('Оголошення / матеріал успішно опубліковано з галереєю фото!');
+        alert(`Успішно опубліковано у розділ «${COLLECTION_ROUTES[targetCollection]}»! Проіндексовано слів: ${searchKeywords.length}.`);
         event.target.reset();
         document.getElementById('articleEditor').innerHTML = '';
         previewImages();
+        updateSeoPreview();
         document.getElementById('youtubePreviewContainer').classList.add('hidden');
       } catch (err) {
         alert('Помилка збереження: ' + err.message);
       } finally {
         btn.disabled = false;
-        btn.innerHTML = '<i class="fa-solid fa-cloud-arrow-up"></i> Опублікувати оголошення / статтю у Базу знань';
+        btn.innerHTML = '<i class="fa-solid fa-cloud-arrow-up"></i> Опублікувати та проіндексувати матеріал';
       }
     }
 
     async function exportData() {
+      const collections = Object.keys(COLLECTION_ROUTES);
       try {
-        const snapshot = await db.collection('articles').get();
-        const data = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
-        const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+        const allData = {};
+        for (const col of collections) {
+          const snapshot = await db.collection(col).get();
+          allData[col] = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+        }
+        const blob = new Blob([JSON.stringify(allData, null, 2)], { type: 'application/json' });
         const a = document.createElement('a');
         a.href = URL.createObjectURL(blob);
-        a.download = 'neoservice_articles_backup.json';
+        a.download = `neoservice_full_backup_${new Date().toISOString().slice(0,10)}.json`;
         a.click();
       } catch (err) {
         alert('Помилка завантаження даних: ' + err.message);

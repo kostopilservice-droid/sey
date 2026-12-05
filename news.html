@@ -16,8 +16,38 @@
     <meta id="ogType" property="og:type" content="article">
     <meta id="ogImage" property="og:image" content="https://images.unsplash.com/photo-1585829365295-ab7cd400c167?w=1200">
 
-    <!-- JSON-LD Structured Data -->
-    <script id="jsonLdNews" type="application/ld+json">{}</script>
+    <!-- JSON-LD Structured Data (базовий шаблон для ботів та валідаторів) -->
+    <script id="jsonLdNews" type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "NewsArticle",
+      "mainEntityOfPage": {
+        "@type": "WebPage",
+        "@id": "https://neoservice.ks.ua/news.html"
+      },
+      "headline": "Публікація на порталі Neoservice.ks.ua",
+      "description": "Публікація на порталі Neoservice.ks.ua: текст матеріалу, фото, відео та корисна інформація.",
+      "image": [
+        "https://images.unsplash.com/photo-1585829365295-ab7cd400c167?w=1200"
+      ],
+      "datePublished": "2026-12-05T00:00:00.000Z",
+      "dateModified": "2026-12-05T00:00:00.000Z",
+      "author": {
+        "@type": "Organization",
+        "name": "Редакція Neoservice.ks.ua",
+        "url": "https://neoservice.ks.ua"
+      },
+      "publisher": {
+        "@type": "Organization",
+        "name": "NEOSERVICE.KS.UA",
+        "url": "https://neoservice.ks.ua",
+        "logo": {
+          "@type": "ImageObject",
+          "url": "https://images.unsplash.com/photo-1585829365295-ab7cd400c167?w=1200"
+        }
+      }
+    }
+    </script>
 
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -432,6 +462,7 @@
             "olegdriganec@gmail.com"
         ];
         const DEFAULT_OG_IMAGE = "https://images.unsplash.com/photo-1585829365295-ab7cd400c167?w=1200";
+        const DEFAULT_AUTHOR_NAME = "Редакція Neoservice.ks.ua";
         const SITE_ORIGIN = "https://neoservice.ks.ua";
 
         const firebaseConfig = {
@@ -469,6 +500,14 @@
                 .replace(/Не нравится(?=[А-ЯІЇЄҐA-Z])/g, '')
                 .replace(/,\s*$/g, '')
                 .trim();
+        }
+
+        function resolveAuthorName(article) {
+            const candidate = cleanDisplayText(article?.authorName || article?.author || "");
+            if (!candidate || candidate.includes("@")) {
+                return DEFAULT_AUTHOR_NAME;
+            }
+            return candidate;
         }
 
         function stripHtmlTags(htmlStr) {
@@ -612,7 +651,7 @@
             const canonicalUrl = buildCanonicalUrl(col, docId, legacyIdx);
             const datePublished = toIsoDateString(article.createdAt || article.date || article.publishedAt);
             const dateModified = toIsoDateString(article.updatedAt || article.createdAt || article.date);
-            const authorName = cleanDisplayText(article.authorName || article.author || article.userEmail || "Neoservice.ks.ua");
+            const authorName = resolveAuthorName(article);
 
             document.title = fullTitle;
             const pageTitleEl = document.getElementById("pageTitle");
@@ -760,7 +799,7 @@
 
             document.getElementById("articleTitle").textContent = title;
             document.getElementById("breadcrumbArticleTitle").textContent = title;
-            document.getElementById("articleAuthor").textContent = cleanDisplayText(article.authorName || article.author || article.userEmail || "Редакція");
+            document.getElementById("articleAuthor").textContent = resolveAuthorName(article);
             document.getElementById("articleDate").textContent = formatHumanDate(article.createdAt || article.date);
 
             document.getElementById("articleChannelBadge").textContent =

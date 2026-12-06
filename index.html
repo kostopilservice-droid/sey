@@ -505,8 +505,6 @@
             </button>
             <span class="text-[11px] text-slate-500">Реєстр відомств події веб-ресурсу, аналітичні дані, статистика.</span>
           </div>
-
-
         </div>
 
       </div>
@@ -1306,6 +1304,53 @@
         });
       }
 
+      function resolveStreamEventDisplay(ev) {
+        const meta = STREAM_BADGES[ev.type] || STREAM_BADGES.listing;
+        const rawSource = String(ev.source || ev.module || ev.collection || '').toLowerCase().trim();
+        const rawBadge = String(ev.badge || '').toLowerCase().trim();
+        const rawAction = String(ev.actionText || '').toLowerCase().trim();
+        const rawUrl = String(ev.targetUrl || '').trim();
+        const targetId = String(ev.targetId || ev.listingId || ev.itemId || '').trim();
+
+        const isShopEvent =
+          rawSource === 'shop' ||
+          rawSource === 'shop_listings' ||
+          rawBadge.includes('shop') ||
+          rawBadge.includes('магазин') ||
+          rawBadge.includes('дошка оголошень') ||
+          rawUrl.toLowerCase().startsWith('shop.html') ||
+          Boolean(ev.isShop);
+
+        const isDeletedEvent =
+          ev.isDeleted === true ||
+          ev.status === 'deleted' ||
+          ev.action === 'delete' ||
+          rawAction.includes('видалив') ||
+          rawAction.includes('видалено');
+
+        let resolvedUrl = rawUrl || meta.url;
+
+        if (isShopEvent) {
+          if (isDeletedEvent) {
+            resolvedUrl = 'shop.html';
+          } else if (rawUrl && rawUrl.toLowerCase().startsWith('shop.html')) {
+            resolvedUrl = rawUrl;
+          } else if (targetId) {
+            resolvedUrl = `shop.html?id=${encodeURIComponent(targetId)}`;
+          } else {
+            resolvedUrl = 'shop.html';
+          }
+        }
+
+        return {
+          meta,
+          isShopEvent,
+          isDeletedEvent,
+          targetId,
+          resolvedUrl
+        };
+      }
+
       function renderPortalStream() {
         const listEl = document.getElementById('portalStreamList');
         if (!listEl) return;
@@ -1339,6 +1384,15 @@
           (a, b) => getEventMillis(b.createdAt) - getEventMillis(a.createdAt)
         );
 
+        // Збираємо всі targetId, для яких у потоці є подія видалення
+        const deletedTargetIds = new Set();
+        sorted.forEach((ev) => {
+          const info = resolveStreamEventDisplay(ev);
+          if (info.isDeletedEvent && info.targetId) {
+            deletedTargetIds.add(info.targetId);
+          }
+        });
+
         const nowMs = Date.now();
         const dayMs = 24 * 60 * 60 * 1000;
         const startOfDayMs = (() => {
@@ -1348,6 +1402,14 @@
         })();
 
         const filtered = sorted.filter((ev) => {
+          if (ev.hidden === true) return false;
+
+          const info = resolveStreamEventDisplay(ev);
+          // Приховуємо попередні активні події по видаленому targetId, залишаючи лише подію видалення
+          if (!info.isDeletedEvent && info.targetId && deletedTargetIds.has(info.targetId)) {
+            return false;
+          }
+
           const typeOk = typeVal === 'all' || ev.type === typeVal;
           const evMs = getEventMillis(ev.createdAt);
 
@@ -1368,29 +1430,39 @@
         }
 
         listEl.innerHTML = filtered.map((ev, idx) => {
-          const meta = STREAM_BADGES[ev.type] || STREAM_BADGES.listing;
-          const isFresh = idx === 0 || (nowMs - getEventMillis(ev.createdAt)) < 120000;
-          const safeIcon = escapeHtmlSafe(ev.icon || meta.icon);
-          const safeBadge = escapeHtmlSafe(ev.badge || meta.label);
+          const info = resolveStreamEventDisplay(ev);
+          const meta = info.meta;
+          const isDeleted = info.isDeletedEvent;
+          const isFresh = !isDeleted && (idx === 0 || (nowMs - getEventMillis(ev.createdAt)) < 120000);
+
+          const safeIcon = escapeHtmlSafe(isDeleted ? '🗑️' : (ev.icon || meta.icon));
+          const safeBadge = escapeHtmlSafe(ev.badge || (info.isShopEvent ? 'Магазин / Оголошення' : meta.label));
           const safeActor = escapeHtmlSafe(ev.actor || 'Учасник спільноти');
-          const safeAction = escapeHtmlSafe(ev.actionText || 'додав подію');
+          const safeAction = escapeHtmlSafe(ev.actionText || (isDeleted ? 'видалив оголошення' : 'додав подію'));
           const safeTitle = escapeHtmlSafe(ev.title || '');
           const safeTime = escapeHtmlSafe(formatStreamDateTime(ev.createdAt));
-          const safeUrl = safeRelativeUrl(ev.targetUrl || meta.url, meta.url);
+          const safeUrl = safeRelativeUrl(info.resolvedUrl, info.isShopEvent ? 'shop.html' : meta.url);
+
+          const borderColor = isDeleted ? '#dc2626' : meta.border;
+          const badgeBg = isDeleted ? 'bg-red-50' : meta.bg;
+          const badgeText = isDeleted ? 'text-red-700' : meta.text;
+          const cardOpacityClass = isDeleted ? 'bg-red-50/30 border-red-200' : 'bg-white border-slate-200 hover:border-blue-300';
+          const titleClass = isDeleted ? 'line-through text-slate-500' : 'text-slate-800';
 
           return `
-            <div style="border-left: 4px solid ${meta.border};" class="bg-white border border-slate-200 rounded-lg px-4 py-3 shadow-[0_1px_3px_rgba(0,0,0,0.04)] flex flex-col gap-1.5 transition-colors hover:border-blue-300">
+            <div style="border-left: 4px solid ${borderColor};" class="${cardOpacityClass} border rounded-lg px-4 py-3 shadow-[0_1px_3px_rgba(0,0,0,0.04)] flex flex-col gap-1.5 transition-colors">
               <div class="flex items-center justify-between gap-2 flex-wrap text-[11px] text-slate-500">
                 <div class="flex items-center gap-1.5 flex-wrap">
-                  <span class="${meta.bg} ${meta.text} font-bold px-2 py-0.5 rounded-full text-[10px]">${safeIcon} ${safeBadge}</span>
+                  <span class="${badgeBg} ${badgeText} font-bold px-2 py-0.5 rounded-full text-[10px]">${safeIcon} ${safeBadge}</span>
                   <strong class="text-slate-900 text-xs font-bold">${safeActor}</strong>
                   <span>${safeAction}</span>
+                  ${isDeleted ? `<span class="bg-red-100 text-red-700 border border-red-200 text-[10px] font-extrabold px-1.5 py-0.2 rounded-full">ВИДАЛЕНО</span>` : ''}
                   ${isFresh ? `<span class="bg-emerald-100 text-emerald-700 text-[10px] font-extrabold px-1.5 py-0.2 rounded-full">СВІЖЕ</span>` : ''}
                 </div>
                 <span class="text-slate-400 font-medium whitespace-nowrap"><i class="fa-regular fa-clock mr-1"></i>${safeTime}</span>
               </div>
               <div class="flex items-center justify-between gap-3 flex-wrap">
-                <div class="text-xs sm:text-sm font-semibold text-slate-800">${safeTitle || 'Оновлення на порталі'}</div>
+                <div class="text-xs sm:text-sm font-semibold ${titleClass}">${safeTitle || 'Оновлення на порталі'}</div>
                 <a href="${safeUrl}" class="text-xs font-bold text-[#1e3a8a] hover:underline no-underline whitespace-nowrap">Перейти &rarr;</a>
               </div>
             </div>
@@ -1867,15 +1939,20 @@
               const items = [];
               snapshot.forEach((docSnap) => {
                   const d = docSnap.data() || {};
+                  if (d.hidden === true) return;
                   items.push({
                       id: docSnap.id,
                       type: d.type || 'listing',
+                      source: d.source || d.module || '',
+                      targetId: d.targetId || d.listingId || '',
+                      isDeleted: d.isDeleted === true || d.status === 'deleted',
+                      hidden: d.hidden === true,
                       icon: d.icon || '',
                       badge: d.badge || 'NEOSERVICE',
                       actor: d.actor || 'Учасник спільноти',
                       actionText: d.actionText || 'додав подію',
                       title: d.title || '',
-                      targetUrl: d.targetUrl || 'baza.html',
+                      targetUrl: d.targetUrl || '',
                       createdAt: d.createdAt || Date.now()
                   });
               });
@@ -1916,15 +1993,20 @@
               const older = [];
               snap.forEach((docSnap) => {
                   const d = docSnap.data() || {};
+                  if (d.hidden === true) return;
                   older.push({
                       id: docSnap.id,
                       type: d.type || 'listing',
+                      source: d.source || d.module || '',
+                      targetId: d.targetId || d.listingId || '',
+                      isDeleted: d.isDeleted === true || d.status === 'deleted',
+                      hidden: d.hidden === true,
                       icon: d.icon || '',
                       badge: d.badge || 'NEOSERVICE',
                       actor: d.actor || 'Учасник спільноти',
                       actionText: d.actionText || 'додав подію',
                       title: d.title || '',
-                      targetUrl: d.targetUrl || 'baza.html',
+                      targetUrl: d.targetUrl || '',
                       createdAt: d.createdAt || 0
                   });
               });

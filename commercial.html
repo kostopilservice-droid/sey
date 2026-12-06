@@ -64,6 +64,10 @@
             box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
             border-color: #b0bec5;
         }
+        .product-card.target-highlight {
+            border: 2px solid #1976d2;
+            box-shadow: 0 0 0 4px rgba(25, 118, 210, 0.18);
+        }
 
         .lightbox-modal {
             display: none;
@@ -137,35 +141,41 @@
     <!-- ТОП-БАР НАВІГАЦІЇ -->
     <header class="w-full">
         <div class="ria-header-top py-1.5">
-            <div class="max-w-6xl mx-auto px-4 flex items-center justify-between text-[11px] text-gray-600">
-                <div class="flex items-center gap-5">
-                    <a href="index.html" class="hover:text-red-600 font-semibold"><i class="fa-solid fa-house mr-1"></i>Головна</a>
-                    <a href="real_estate.html" class="hover:text-red-600 font-semibold">Нерухомість</a>
-                    <a href="auto.html" class="hover:text-red-600 font-semibold">Автобазар</a>
-                    <a href="baza.html" class="hover:text-red-600 font-semibold">База знань</a>
-                    <a href="chat.html" class="hover:text-red-600 font-semibold">Чат</a>
-                    <span class="text-blue-600 font-bold"><i class="fa-solid fa-flag"></i> Підтримка ЗСУ</span>
+            <div class="max-w-6xl mx-auto px-4 flex flex-wrap items-center justify-between text-[11px] text-gray-600 gap-2">
+                <div class="flex items-center gap-3 sm:gap-5 overflow-x-auto py-1">
+                    <a href="index.html" class="hover:text-red-600 font-semibold whitespace-nowrap"><i class="fa-solid fa-house mr-1"></i>Головна</a>
+                    <a href="real_estate.html" class="hover:text-red-600 font-semibold whitespace-nowrap">Нерухомість</a>
+                    <a href="auto.html" class="hover:text-red-600 font-semibold whitespace-nowrap">Автобазар</a>
+                    <a href="baza.html" class="hover:text-red-600 font-semibold whitespace-nowrap">База знань</a>
+                    <a href="chat.html" class="hover:text-red-600 font-semibold whitespace-nowrap">Чат</a>
+                    <span class="text-blue-600 font-bold whitespace-nowrap"><i class="fa-solid fa-flag"></i> Підтримка ЗСУ</span>
                 </div>
                 
                 <div class="flex items-center gap-4">
-                    <a href="#favoritesSection" class="hover:text-red-600"><i class="fa-regular fa-heart"></i> Обране</a>
-                    <span id="authStatusBadge" class="font-bold text-gray-700 cursor-pointer hover:text-red-600" onclick="handleAuthClick()">👤 Особистий кабінет (Гість)</span>
+                    <a href="#favoritesSection" class="hover:text-red-600 whitespace-nowrap"><i class="fa-regular fa-heart"></i> Обране</a>
+                    <span id="authStatusBadge" class="font-bold text-gray-700 cursor-pointer hover:text-red-600 whitespace-nowrap" onclick="handleAuthClick()">👤 Особистий кабінет (Гість)</span>
                 </div>
             </div>
         </div>
 
         <!-- ОСНОВНА ШАПКА NEOSERVICE -->
         <div class="ria-header-main py-3">
-            <div class="max-w-6xl mx-auto px-4 flex items-center justify-between">
+            <div class="max-w-6xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-3">
                 
-                <a href="index.html" class="flex items-center gap-2 no-underline">
-                    <div class="bg-[#db4437] text-white font-black text-xl px-3 py-1 rounded tracking-tight shadow-sm flex items-center gap-1">
-                        <i class="fa-solid fa-store"></i> NEO<span class="text-yellow-300">SERVICE</span>
-                    </div>
-                    <div class="text-[11px] text-gray-500 font-bold uppercase tracking-wider hidden sm:block">
-                        Комерція & Земельні ділянки
-                    </div>
-                </a>
+                <div class="flex items-center justify-between w-full sm:w-auto">
+                    <a href="index.html" class="flex items-center gap-2 no-underline">
+                        <div class="bg-[#db4437] text-white font-black text-xl px-3 py-1 rounded tracking-tight shadow-sm flex items-center gap-1">
+                            <i class="fa-solid fa-store"></i> NEO<span class="text-yellow-300">SERVICE</span>
+                        </div>
+                        <div class="text-[11px] text-gray-500 font-bold uppercase tracking-wider hidden sm:block">
+                            Комерція & Земельні ділянки
+                        </div>
+                    </a>
+
+                    <button id="toggleFormBtnMobile" onclick="toggleAddForm()" class="sm:hidden btn-green-add text-white font-bold px-3 py-1.5 rounded text-[11px] flex items-center gap-1 shadow-md">
+                        <i class="fa-solid fa-plus-circle"></i> Додати
+                    </button>
+                </div>
 
                 <nav class="hidden md:flex items-center gap-6 text-sm font-bold text-gray-800">
                     <a href="#office" onclick="setMainCategory('office')" class="hover:text-red-600 pb-1">Офіси та приміщення</a>
@@ -173,7 +183,7 @@
                     <a href="#warehouse" onclick="setMainCategory('warehouse')" class="hover:text-red-600 pb-1">Склади / Виробництво</a>
                 </nav>
 
-                <button id="toggleFormBtn" onclick="toggleAddForm()" class="btn-green-add text-white font-bold px-4 py-2 rounded text-xs flex items-center gap-1.5 shadow-md">
+                <button id="toggleFormBtn" onclick="toggleAddForm()" class="hidden sm:flex btn-green-add text-white font-bold px-4 py-2 rounded text-xs items-center gap-1.5 shadow-md">
                     <i class="fa-solid fa-plus-circle"></i> Додати комерційний об'єкт
                 </button>
             </div>
@@ -411,7 +421,7 @@
 
                 <div class="flex justify-end gap-3 pt-2">
                     <button type="button" onclick="toggleAddForm()" class="px-5 py-2 bg-gray-200 text-gray-700 font-bold rounded">Скасувати</button>
-                    <button type="submit" class="btn-green-add text-white font-bold px-6 py-2 rounded shadow">
+                    <button type="submit" id="submitFormBtn" class="btn-green-add text-white font-bold px-6 py-2 rounded shadow">
                         <i class="fa-solid fa-check"></i> Опублікувати об'єкт
                     </button>
                 </div>
@@ -597,7 +607,7 @@
 
                 <div class="flex justify-end gap-3 pt-2 border-t">
                     <button type="button" onclick="closeEditModal()" class="px-5 py-2 bg-gray-200 text-gray-700 font-bold rounded">Скасувати</button>
-                    <button type="submit" class="btn-blue-search text-white font-bold px-6 py-2 rounded shadow">
+                    <button type="submit" id="submitEditBtn" class="btn-blue-search text-white font-bold px-6 py-2 rounded shadow">
                         <i class="fa-solid fa-floppy-disk"></i> Зберегти зміни
                     </button>
                 </div>
@@ -637,8 +647,7 @@
     <script type="module">
         import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
         import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
-        import { getFirestore, collection, addDoc, query, orderBy, onSnapshot, doc, deleteDoc, updateDoc, setDoc, getDoc, serverTimestamp, arrayUnion, arrayRemove } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
-        import { mirrorActivityEvent, removeMirroredActivityEvent, getPortalActorName } from "./js/activity-mirror.js";
+        import { getFirestore, collection, addDoc, query, where, getDocs, orderBy, onSnapshot, doc, deleteDoc, updateDoc, setDoc, getDoc, serverTimestamp, arrayUnion, arrayRemove } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
 
         const ADMIN_EMAIL = "kostopilservice@gmail.com";
         const USD_TO_UAH_RATE = 45.41;
@@ -646,6 +655,7 @@
 
         const ITEMS_PER_PAGE = 12;
         let currentPage = 1;
+        let initialTargetHandled = false;
 
         function escapeHtml(value) {
             return String(value ?? '')
@@ -704,14 +714,6 @@
                 });
             }
             return media;
-        }
-
-        function formatCommercialActivityTitle(payload) {
-            const locationPart = [payload.city, payload.region].filter(Boolean).join(', ');
-            const pricePart = payload.priceUSD ? `${Number(payload.priceUSD).toLocaleString()} $` : '';
-            const areaPart = payload.area ? `${payload.area}` : '';
-            const details = [payload.dealType, payload.subtype, areaPart, locationPart, pricePart].filter(Boolean).join(' • ');
-            return details ? `${payload.title} (${details})` : payload.title;
         }
 
         function formatTimeAgo(timestamp) {
@@ -887,6 +889,96 @@
         let activeCategoryFilter = 'all';
         let favoritesUnsubscribe = null;
 
+        /* =====================================================================
+           СИНХРОНІЗАЦІЯ З БЛОКОМ LIVE НА ГОЛОВНІЙ (ідентична до auto.html)
+        ===================================================================== */
+        function getActorDisplayName(user) {
+            if (!user) return 'Учасник порталу';
+            return (user.displayName || (user.email ? user.email.split('@')[0] : '') || 'Учасник порталу').trim();
+        }
+
+        function getCategoryLabel(cat) {
+            if (cat === 'land') return 'Земельні ділянки';
+            if (cat === 'warehouse') return 'Склади / Виробництво';
+            return 'Офіси та приміщення';
+        }
+
+        async function publishCommercialActivity({ actionType, title, category, subcategory, price, targetId, targetUrl }) {
+            if (!currentUser || !title) return;
+            try {
+                const resolvedUrl = targetUrl || (targetId ? `commercial.html?id=${encodeURIComponent(targetId)}` : "commercial.html");
+
+                const payload = {
+                    source: "commercial",
+                    page: "commercial.html",
+                    actionType: actionType || "created",
+                    title: String(title).trim(),
+                    category: String(category || "Комерція").trim(),
+                    subcategory: String(subcategory || "").trim(),
+                    price: String(price || "").trim(),
+                    targetId: targetId || "",
+                    sourceId: targetId || "",
+                    targetUrl: resolvedUrl,
+                    userId: currentUser.uid,
+                    actorEmail: currentUser.email || "",
+                    userName: getActorDisplayName(currentUser),
+                    createdAt: serverTimestamp()
+                };
+
+                if (actionType === "updated" && targetId) {
+                    const existingSnap = await getDocs(
+                        query(
+                            collection(db, "activity_feed"),
+                            where("source", "==", "commercial"),
+                            where("targetId", "==", targetId)
+                        )
+                    );
+                    if (!existingSnap.empty) {
+                        const firstDoc = existingSnap.docs[0];
+                        await updateDoc(doc(db, "activity_feed", firstDoc.id), {
+                            title: payload.title,
+                            category: payload.category,
+                            subcategory: payload.subcategory,
+                            price: payload.price,
+                            targetUrl: resolvedUrl,
+                            actionType: "updated",
+                            createdAt: serverTimestamp()
+                        });
+                        return;
+                    }
+                }
+
+                await addDoc(collection(db, "activity_feed"), payload);
+            } catch (err) {
+                console.warn("Не вдалося оновити стрічку подій Live:", err);
+            }
+        }
+
+        async function removeCommercialActivityByTargetId(targetId) {
+            if (!targetId) return;
+            try {
+                const snapByTarget = await getDocs(
+                    query(collection(db, "activity_feed"), where("targetId", "==", targetId))
+                );
+                const snapBySource = await getDocs(
+                    query(collection(db, "activity_feed"), where("sourceId", "==", targetId))
+                );
+
+                const idsToDelete = new Set();
+                snapByTarget.forEach(d => idsToDelete.add(d.id));
+                snapBySource.forEach(d => idsToDelete.add(d.id));
+
+                const legacyDocId = `commercial_listings_${targetId}`.replace(/[^a-zA-Z0-9_-]/g, '_');
+                idsToDelete.add(legacyDocId);
+
+                await Promise.all(
+                    Array.from(idsToDelete).map(id => deleteDoc(doc(db, "activity_feed", id)).catch(() => {}))
+                );
+            } catch (err) {
+                console.warn("Не вдалося прибрати запис зі стрічки подій Live:", err);
+            }
+        }
+
         function canManageListing(item) {
             if (!currentUser) return false;
             const userEmail = (currentUser.email || '').toLowerCase();
@@ -897,6 +989,7 @@
             currentUser = user;
             const badge = document.getElementById('authStatusBadge');
             const toggleFormBtn = document.getElementById('toggleFormBtn');
+            const toggleFormBtnMobile = document.getElementById('toggleFormBtnMobile');
 
             if (favoritesUnsubscribe) {
                 favoritesUnsubscribe();
@@ -908,6 +1001,7 @@
                 const isAdmin = (user.email || '').toLowerCase() === ADMIN_EMAIL.toLowerCase();
                 if (badge) badge.textContent = `👤 ${loginName}${isAdmin ? ' (Адмін)' : ''}`;
                 if (toggleFormBtn) toggleFormBtn.innerHTML = `<i class="fa-solid fa-plus-circle"></i> Додати об'єкт`;
+                if (toggleFormBtnMobile) toggleFormBtnMobile.innerHTML = `<i class="fa-solid fa-plus-circle"></i> Додати`;
                 
                 favoritesUnsubscribe = onSnapshot(doc(db, "commercial_favorites", user.uid), (docSnap) => {
                     userFavoritesList = docSnap.exists() ? (docSnap.data().favorites || []) : [];
@@ -919,6 +1013,7 @@
             } else {
                 if (badge) badge.textContent = "👤 Особистий кабінет (Гість)";
                 if (toggleFormBtn) toggleFormBtn.innerHTML = `<i class="fa-solid fa-lock"></i> Увійдіть для публікації`;
+                if (toggleFormBtnMobile) toggleFormBtnMobile.innerHTML = `<i class="fa-solid fa-lock"></i> Вхід`;
                 userFavoritesList = [];
                 renderListings(allListingsData);
                 renderFavoritesSection();
@@ -1049,25 +1144,27 @@
                 createdAt: serverTimestamp()
             };
 
+            const submitBtn = document.getElementById('submitFormBtn');
+            const originalBtnHtml = submitBtn ? submitBtn.innerHTML : '';
+            if (submitBtn) {
+                submitBtn.disabled = true;
+                submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Збереження...';
+            }
+
             try {
                 const createdRef = await addDoc(collection(db, "commercial_listings"), payload);
+                const priceFormatted = `${priceVal.toLocaleString()} $`;
+                const subLabel = [subtype || getCategoryLabel(category), city].filter(Boolean).join(' • ');
 
-                try {
-                    await mirrorActivityEvent(db, currentUser, {
-                        type: "listing",
-                        icon: "🏢",
-                        badge: "КОМЕРЦІЯ",
-                        actor: getPortalActorName(currentUser),
-                        actionText: "опублікував комерційний об'єкт",
-                        title: formatCommercialActivityTitle(payload),
-                        targetUrl: `commercial.html?id=${encodeURIComponent(createdRef.id)}`,
-                        sourceCollection: "commercial_listings",
-                        sourceId: createdRef.id,
-                        sourcePage: "commercial.html"
-                    });
-                } catch (feedErr) {
-                    console.warn("Об'єкт збережено, але не вдалося продублювати в activity_feed:", feedErr.message);
-                }
+                await publishCommercialActivity({
+                    actionType: "created",
+                    title: `${dealType}: ${title}`,
+                    category: "Комерція",
+                    subcategory: subLabel,
+                    price: priceFormatted,
+                    targetId: createdRef.id,
+                    targetUrl: `commercial.html?id=${encodeURIComponent(createdRef.id)}`
+                });
 
                 document.getElementById('addListingForm').reset();
                 resetAddPhotoFields();
@@ -1075,6 +1172,11 @@
                 alert("Комерційний об'єкт успішно додано до бази!");
             } catch (err) {
                 alert("Помилка при збереженні: " + err.message);
+            } finally {
+                if (submitBtn) {
+                    submitBtn.disabled = false;
+                    submitBtn.innerHTML = originalBtnHtml;
+                }
             }
         });
 
@@ -1165,32 +1267,58 @@
                 updatedAt: serverTimestamp()
             };
 
+            const submitBtn = document.getElementById('submitEditBtn');
+            const originalBtnHtml = submitBtn ? submitBtn.innerHTML : '';
+            if (submitBtn) {
+                submitBtn.disabled = true;
+                submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Збереження...';
+            }
+
             try {
                 await updateDoc(doc(db, "commercial_listings", docId), updatedPayload);
+                const priceFormatted = `${priceVal.toLocaleString()} $`;
+                const subLabel = [subtype || getCategoryLabel(category), city].filter(Boolean).join(' • ');
 
-                try {
-                    await mirrorActivityEvent(db, currentUser, {
-                        type: "listing",
-                        icon: "🏢",
-                        badge: "КОМЕРЦІЯ",
-                        actor: getPortalActorName(currentUser),
-                        actionText: "оновив комерційний об'єкт",
-                        title: formatCommercialActivityTitle(updatedPayload),
-                        targetUrl: `commercial.html?id=${encodeURIComponent(docId)}`,
-                        sourceCollection: "commercial_listings",
-                        sourceId: docId,
-                        sourcePage: "commercial.html"
-                    });
-                } catch (feedErr) {
-                    console.warn("Зміни збережено, але не вдалося оновити activity_feed:", feedErr.message);
-                }
+                await publishCommercialActivity({
+                    actionType: "updated",
+                    title: `${dealType}: ${title}`,
+                    category: "Комерція",
+                    subcategory: subLabel,
+                    price: priceFormatted,
+                    targetId: docId,
+                    targetUrl: `commercial.html?id=${encodeURIComponent(docId)}`
+                });
 
                 window.closeEditModal();
                 alert("Зміни успішно збережено!");
             } catch (err) {
                 alert("Помилка при оновленні: " + err.message);
+            } finally {
+                if (submitBtn) {
+                    submitBtn.disabled = false;
+                    submitBtn.innerHTML = originalBtnHtml;
+                }
             }
         });
+
+        function focusTargetListingById(targetId) {
+            if (!targetId) return;
+            const targetIdx = allListingsData.findIndex(item => item.id === targetId);
+            if (targetIdx === -1) return;
+
+            activeCategoryFilter = 'all';
+            currentPage = Math.floor(targetIdx / ITEMS_PER_PAGE) + 1;
+            window.filterCards();
+
+            requestAnimationFrame(() => {
+                const cardEl = document.querySelector(`.product-card[data-id="${CSS.escape(targetId)}"]`);
+                if (cardEl) {
+                    cardEl.classList.add('target-highlight');
+                    cardEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    setTimeout(() => cardEl.classList.remove('target-highlight'), 5000);
+                }
+            });
+        }
 
         const q = query(collection(db, "commercial_listings"), orderBy("createdAt", "desc"));
         onSnapshot(q, (snapshot) => {
@@ -1206,6 +1334,15 @@
             renderListings(allListingsData);
             renderFavoritesSection();
             window.filterCards();
+
+            if (!initialTargetHandled) {
+                initialTargetHandled = true;
+                const urlParams = new URLSearchParams(window.location.search);
+                const targetId = urlParams.get('id');
+                if (targetId) {
+                    focusTargetListingById(targetId);
+                }
+            }
         });
 
         function createListingCardHTML(item, docId) {
@@ -1241,6 +1378,7 @@
 
             return `
                 <div class="product-card p-4 bg-white rounded flex flex-col sm:flex-row gap-4 items-start w-full"
+                     data-id="${safeId}"
                      data-category="${escapeHtml(item.category || 'office')}"
                      data-deal="${safeDealType}"
                      data-subtype="${safeSubtype.toLowerCase()}"
@@ -1385,8 +1523,8 @@
             if (!id) return;
             if (confirm("Видалити цей об'єкт з бази?")) {
                 try {
-                    await removeMirroredActivityEvent(db, "commercial_listings", id);
                     await deleteDoc(doc(db, "commercial_listings", id));
+                    await removeCommercialActivityByTargetId(id);
                     alert("Об'єкт видалено!");
                 } catch (err) {
                     alert("Помилка: " + err.message);

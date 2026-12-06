@@ -638,6 +638,7 @@
         import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
         import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
         import { getFirestore, collection, addDoc, query, orderBy, onSnapshot, doc, deleteDoc, updateDoc, setDoc, getDoc, serverTimestamp, arrayUnion, arrayRemove } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+        import { mirrorActivityEvent, removeMirroredActivityEvent, getPortalActorName } from "./js/activity-mirror.js";
 
         const ADMIN_EMAIL = "kostopilservice@gmail.com";
         const USD_TO_UAH_RATE = 45.41;
@@ -703,6 +704,14 @@
                 });
             }
             return media;
+        }
+
+        function formatCommercialActivityTitle(payload) {
+            const locationPart = [payload.city, payload.region].filter(Boolean).join(', ');
+            const pricePart = payload.priceUSD ? `${Number(payload.priceUSD).toLocaleString()} $` : '';
+            const areaPart = payload.area ? `${payload.area}` : '';
+            const details = [payload.dealType, payload.subtype, areaPart, locationPart, pricePart].filter(Boolean).join(' • ');
+            return details ? `${payload.title} (${details})` : payload.title;
         }
 
         function formatTimeAgo(timestamp) {
@@ -1035,12 +1044,31 @@
                 description,
                 photosArray,
                 userEmail: currentUser.email,
+                userId: currentUser.uid,
                 dateStr: new Date().toLocaleDateString('uk-UA'),
                 createdAt: serverTimestamp()
             };
 
             try {
-                await addDoc(collection(db, "commercial_listings"), payload);
+                const createdRef = await addDoc(collection(db, "commercial_listings"), payload);
+
+                try {
+                    await mirrorActivityEvent(db, currentUser, {
+                        type: "listing",
+                        icon: "🏢",
+                        badge: "КОМЕРЦІЯ",
+                        actor: getPortalActorName(currentUser),
+                        actionText: "опублікував комерційний об'єкт",
+                        title: formatCommercialActivityTitle(payload),
+                        targetUrl: `commercial.html?id=${encodeURIComponent(createdRef.id)}`,
+                        sourceCollection: "commercial_listings",
+                        sourceId: createdRef.id,
+                        sourcePage: "commercial.html"
+                    });
+                } catch (feedErr) {
+                    console.warn("Об'єкт збережено, але не вдалося продублювати в activity_feed:", feedErr.message);
+                }
+
                 document.getElementById('addListingForm').reset();
                 resetAddPhotoFields();
                 document.getElementById('newAdFormCard').classList.add('hidden');
@@ -1120,23 +1148,43 @@
             const description = document.getElementById('editDescription').value.trim();
             const photosArray = collectPhotosFromContainer('editPhotoFieldsList');
 
+            const updatedPayload = {
+                category,
+                dealType,
+                title,
+                subtype,
+                area,
+                priceUSD: priceVal,
+                priceUAH: priceUahVal,
+                region,
+                city,
+                contact,
+                youtubeUrl,
+                description,
+                photosArray,
+                updatedAt: serverTimestamp()
+            };
+
             try {
-                await updateDoc(doc(db, "commercial_listings", docId), {
-                    category,
-                    dealType,
-                    title,
-                    subtype,
-                    area,
-                    priceUSD: priceVal,
-                    priceUAH: priceUahVal,
-                    region,
-                    city,
-                    contact,
-                    youtubeUrl,
-                    description,
-                    photosArray,
-                    updatedAt: serverTimestamp()
-                });
+                await updateDoc(doc(db, "commercial_listings", docId), updatedPayload);
+
+                try {
+                    await mirrorActivityEvent(db, currentUser, {
+                        type: "listing",
+                        icon: "🏢",
+                        badge: "КОМЕРЦІЯ",
+                        actor: getPortalActorName(currentUser),
+                        actionText: "оновив комерційний об'єкт",
+                        title: formatCommercialActivityTitle(updatedPayload),
+                        targetUrl: `commercial.html?id=${encodeURIComponent(docId)}`,
+                        sourceCollection: "commercial_listings",
+                        sourceId: docId,
+                        sourcePage: "commercial.html"
+                    });
+                } catch (feedErr) {
+                    console.warn("Зміни збережено, але не вдалося оновити activity_feed:", feedErr.message);
+                }
+
                 window.closeEditModal();
                 alert("Зміни успішно збережено!");
             } catch (err) {
@@ -1337,6 +1385,7 @@
             if (!id) return;
             if (confirm("Видалити цей об'єкт з бази?")) {
                 try {
+                    await removeMirroredActivityEvent(db, "commercial_listings", id);
                     await deleteDoc(doc(db, "commercial_listings", id));
                     alert("Об'єкт видалено!");
                 } catch (err) {

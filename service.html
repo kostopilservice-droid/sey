@@ -601,7 +601,6 @@
           filterCardsBySearch('');
         });
 
-        // Закриваємо модальне вікно лише якщо mousedown і click відбулися по фону (не при виділенні тексту всередині картки)
         let backdropMouseDown = false;
         const modalEl = document.getElementById('orderModal');
         modalEl?.addEventListener('mousedown', (e) => {
@@ -637,11 +636,11 @@
       })();
     </script>
 
-    <!-- Firebase модуль -->
+    <!-- Firebase модуль з дублюванням кожної події в activity_feed -->
     <script type="module">
       import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
       import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
-      import { getFirestore, collection, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+      import { getFirestore, collection, addDoc, doc, setDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
 
       const firebaseConfig = {
         apiKey: "AIzaSyBlKoP6-M8tdrKq88bSdnWSnak5Gpddnpk",
@@ -687,6 +686,47 @@
         alertBox.className = `form-alert ${type}`;
         alertBox.textContent = message;
       }
+
+      // Універсальний дублікатор подій у колекцію activity_feed для усіх сторінок порталу
+      window.publishPortalActivity = async function({
+        type = 'listing',
+        icon = '📢',
+        badge = 'NEOSERVICE',
+        actor = 'Учасник спільноти',
+        actionText = 'додав подію',
+        title = '',
+        targetUrl = 'service.html',
+        sourceCollection = '',
+        sourceId = ''
+      } = {}) {
+        const cleanTitle = String(title || '').trim();
+        const shortTitle = cleanTitle.length > 100
+          ? cleanTitle.slice(0, 97).trim() + '...'
+          : cleanTitle;
+
+        const payload = {
+          type,
+          icon,
+          badge,
+          actor: String(actor || 'Учасник спільноти').trim(),
+          actionText: String(actionText || 'додав подію').trim(),
+          title: shortTitle,
+          targetUrl,
+          sourceCollection,
+          sourceId,
+          sourcePage: 'service.html',
+          createdAt: serverTimestamp()
+        };
+
+        if (sourceCollection && sourceId) {
+          const eventDocId = `${sourceCollection}_${sourceId}`.replace(/[^a-zA-Z0-9_-]/g, '_');
+          await setDoc(doc(db, 'activity_feed', eventDocId), payload, { merge: true });
+          return eventDocId;
+        }
+
+        const created = await addDoc(collection(db, 'activity_feed'), payload);
+        return created.id;
+      };
 
       onAuthStateChanged(auth, (user) => {
         currentUser = user;
@@ -756,7 +796,7 @@
         submitBtn.textContent = 'Надсилання...';
 
         try {
-          await addDoc(collection(db, "requests"), {
+          const requestRef = await addDoc(collection(db, "requests"), {
             service,
             category: service,
             clientName,
@@ -769,7 +809,23 @@
             createdAt: serverTimestamp()
           });
 
-          setFormAlert('success', 'Дякуємо! Заявку успішно прийнято. Ми зв’яжемося з Вами найближчим часом.');
+          try {
+            await window.publishPortalActivity({
+              type: 'feedback',
+              icon: '✉️',
+              badge: 'NEOSERVICE',
+              actor: clientName,
+              actionText: `надіслав звернення (${service})`,
+              title: comment,
+              targetUrl: 'account.html',
+              sourceCollection: 'requests',
+              sourceId: requestRef.id
+            });
+          } catch (feedErr) {
+            console.warn('Заявку створено, але дублювання в activity_feed не вдалося:', feedErr.message);
+          }
+
+          setFormAlert('success', 'Дякуємо! Заявку успішно прийнято та додано до потоку подій.');
           isNameManuallyEdited = false;
           document.getElementById('serviceOrderForm').reset();
           setTimeout(() => {

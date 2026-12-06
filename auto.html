@@ -847,9 +847,11 @@
         /* =====================================================================
            СИНХРОНІЗАЦІЯ З БЛОКОМ LIVE НА ГОЛОВНІЙ (ідентична до shop_3.html)
         ===================================================================== */
-        async function publishAutoActivity({ actionType, title, category, subcategory, price, targetId }) {
+        async function publishAutoActivity({ actionType, title, category, subcategory, price, targetId, targetUrl }) {
             if (!currentUser || !title) return;
             try {
+                const resolvedUrl = targetUrl || (targetId ? `auto.html?id=${encodeURIComponent(targetId)}` : "auto.html");
+
                 const payload = {
                     source: "auto",
                     page: "auto.html",
@@ -860,6 +862,7 @@
                     price: String(price || "").trim(),
                     targetId: targetId || "",
                     sourceId: targetId || "",
+                    targetUrl: resolvedUrl,
                     userId: currentUser.uid,
                     actorEmail: currentUser.email || "",
                     userName: getActorDisplayName(currentUser),
@@ -881,6 +884,7 @@
                             category: payload.category,
                             subcategory: payload.subcategory,
                             price: payload.price,
+                            targetUrl: resolvedUrl,
                             actionType: "updated",
                             createdAt: serverTimestamp()
                         });
@@ -1451,7 +1455,8 @@
                         category: isPart ? "Автозапчастини" : "Автобазар",
                         subcategory: `${brand} ${model}`,
                         price: priceFormatted,
-                        targetId: editingId
+                        targetId: editingId,
+                        targetUrl: `auto.html?id=${encodeURIComponent(editingId)}`
                     });
                     alert("Оголошення успішно оновлено!");
                 } else {
@@ -1467,7 +1472,8 @@
                         category: isPart ? "Автозапчастини" : "Автобазар",
                         subcategory: `${brand} ${model}`,
                         price: priceFormatted,
-                        targetId: createdRef.id
+                        targetId: createdRef.id,
+                        targetUrl: `auto.html?id=${encodeURIComponent(createdRef.id)}`
                     });
                     alert("Оголошення успішно збережено та додано у базу!");
                 }
@@ -1755,7 +1761,8 @@
                     category: "Автобазар",
                     subcategory: "Коментар",
                     price: "",
-                    targetId: commentRef.id
+                    targetId: commentRef.id,
+                    targetUrl: `auto.html?id=${encodeURIComponent(docId)}`
                 });
 
                 input.value = '';

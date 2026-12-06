@@ -699,7 +699,7 @@
     <script type="module">
         import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
         import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
-        import { getFirestore, collection, addDoc, query, orderBy, onSnapshot, doc, deleteDoc, updateDoc, setDoc, getDoc, serverTimestamp, arrayUnion, arrayRemove } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+        import { getFirestore, collection, addDoc, query, orderBy, where, getDocs, onSnapshot, doc, deleteDoc, updateDoc, setDoc, getDoc, serverTimestamp, arrayUnion, arrayRemove } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
         import { escapeHtml, safeUrl } from "./js/dom-security.js";
 
         const ADMIN_EMAILS = [
@@ -790,7 +790,7 @@
             "Кіровоградська область": ["Кропивницький", "Олександрія", "Світловодськ", "Знам'янка"],
             "Миколаївська область": ["Миколаїв", "Первомайськ", "Южноукраїнськ", "Вознесенськ"],
             "Херсонська область": ["Херсон", "Нова Каховка", "Каховка", "Генічеськ"],
-            "Запорізька область": ["Запоріжжя", "Мелітополь", "Бердянськ", "Енергодар", "Токмак"],
+            "Запорізька область": ["Запорізька область", "Запоріжжя", "Мелітополь", "Бердянськ", "Енергодар", "Токмак"],
             "Донецька область": ["Маріуполь", "Краматорськ", "Слов'янськ", "Бахмут", "Покровськ"],
             "Луганська область": ["Сєвєродонецьк", "Лисичанськ", "Луганськ", "Алчевськ", "Рубіжне"],
             "Крим": ["Сімферополь", "Севастополь", "Ялта", "Керч", "Євпаторія"]
@@ -844,92 +844,86 @@
         let currentGalleryPhotos = [];
         let currentPhotoIndex = 0;
 
-        // Уніфікована функція публікації події у колекцію activity_feed для синхронізації з index.html
-        window.publishPortalActivity = async function({
-            action = 'created',
-            type = 'listing',
-            icon = '🚘',
-            badge = 'АВТОБАЗАР',
-            category = 'Автобазар',
-            actor = 'Учасник спільноти',
-            actionText = 'додав автооголошення',
-            title = '',
-            targetUrl = 'auto.html',
-            sourceCollection = 'auto_listings',
-            sourceId = ''
-        } = {}) {
-            const cleanTitle = String(title || '').trim();
-            const shortTitle = cleanTitle.length > 100
-                ? cleanTitle.slice(0, 97).trim() + '...'
-                : cleanTitle;
-            const actorName = String(actor || 'Учасник спільноти').trim();
-            const resolvedUrl = safeLink(targetUrl, 'auto.html');
-            const isDeleted = action === 'deleted';
+        /* =====================================================================
+           СИНХРОНІЗАЦІЯ З БЛОКОМ LIVE НА ГОЛОВНІЙ (ідентична до shop_3.html)
+        ===================================================================== */
+        async function publishAutoActivity({ actionType, title, category, subcategory, price, targetId }) {
+            if (!currentUser || !title) return;
+            try {
+                const payload = {
+                    source: "auto",
+                    page: "auto.html",
+                    actionType: actionType || "created",
+                    title: String(title).trim(),
+                    category: String(category || "Автобазар").trim(),
+                    subcategory: String(subcategory || "").trim(),
+                    price: String(price || "").trim(),
+                    targetId: targetId || "",
+                    sourceId: targetId || "",
+                    userId: currentUser.uid,
+                    actorEmail: currentUser.email || "",
+                    userName: getActorDisplayName(currentUser),
+                    createdAt: serverTimestamp()
+                };
 
-            const payload = {
-                // Поля для головного блоку "Події наживо" (index.html)
-                action,
-                source: 'auto',
-                itemTitle: shortTitle,
-                category,
-                itemId: sourceId,
-                targetUrl: resolvedUrl,
-                isDeleted,
-                userId: currentUser?.uid || '',
-                userName: actorName,
-                userEmail: currentUser?.email || '',
-                timestamp: serverTimestamp(),
+                if (actionType === "updated" && targetId) {
+                    const existingSnap = await getDocs(
+                        query(
+                            collection(db, "activity_feed"),
+                            where("source", "==", "auto"),
+                            where("targetId", "==", targetId)
+                        )
+                    );
+                    if (!existingSnap.empty) {
+                        const firstDoc = existingSnap.docs[0];
+                        await updateDoc(doc(db, "activity_feed", firstDoc.id), {
+                            title: payload.title,
+                            category: payload.category,
+                            subcategory: payload.subcategory,
+                            price: payload.price,
+                            actionType: "updated",
+                            createdAt: serverTimestamp()
+                        });
+                        return;
+                    }
+                }
 
-                // Додаткові поля для зворотної сумісності
-                type,
-                icon,
-                badge,
-                actor: actorName,
-                actionText: String(actionText || 'додав автооголошення').trim(),
-                title: shortTitle,
-                sourceCollection,
-                sourceId,
-                sourcePage: 'auto.html',
-                actorEmail: currentUser?.email || '',
-                hidden: false,
-                createdAt: serverTimestamp()
-            };
-
-            if (sourceCollection && sourceId) {
-                const eventDocId = `${sourceCollection}_${sourceId}`.replace(/[^a-zA-Z0-9_-]/g, '_');
-                await setDoc(doc(db, 'activity_feed', eventDocId), payload, { merge: true });
-                return eventDocId;
+                await addDoc(collection(db, "activity_feed"), payload);
+            } catch (err) {
+                console.warn("Не вдалося оновити стрічку подій Live:", err);
             }
+        }
 
-            const created = await addDoc(collection(db, 'activity_feed'), payload);
-            return created.id;
-        };
+        async function removeAutoActivityByTargetId(targetId) {
+            if (!targetId) return;
+            try {
+                const snapByTarget = await getDocs(
+                    query(collection(db, "activity_feed"), where("targetId", "==", targetId))
+                );
+                const snapBySource = await getDocs(
+                    query(collection(db, "activity_feed"), where("sourceId", "==", targetId))
+                );
+
+                const idsToDelete = new Set();
+                snapByTarget.forEach(d => idsToDelete.add(d.id));
+                snapBySource.forEach(d => idsToDelete.add(d.id));
+
+                // Додаткова перевірка за старим форматом ID документа
+                const legacyDocId = `auto_listings_${targetId}`.replace(/[^a-zA-Z0-9_-]/g, '_');
+                idsToDelete.add(legacyDocId);
+
+                await Promise.all(
+                    Array.from(idsToDelete).map(id => deleteDoc(doc(db, "activity_feed", id)).catch(() => {}))
+                );
+            } catch (err) {
+                console.warn("Не вдалося прибрати запис зі стрічки подій Live:", err);
+            }
+        }
 
         async function deleteListingWithFeed(listingId) {
             if (!listingId) return;
-            const item = allListingsData.find(p => p.id === listingId);
-            const isPart = item && (item.type === 'parts' || item.type === 'part' || item.category === 'Автозапчастини');
-            const actorName = getActorDisplayName(currentUser);
-
-            try {
-                await window.publishPortalActivity({
-                    action: 'deleted',
-                    type: 'listing',
-                    icon: '🗑️',
-                    badge: isPart ? 'ЗАПЧАСТИНИ' : 'АВТОБАЗАР',
-                    category: isPart ? 'Автозапчастини' : 'Автобазар',
-                    actor: actorName,
-                    actionText: 'видалив оголошення',
-                    title: item?.title || 'Оголошення автобазару',
-                    targetUrl: 'auto.html',
-                    sourceCollection: 'auto_listings',
-                    sourceId: listingId
-                });
-            } catch (feedErr) {
-                console.warn('Не вдалося оновити статус видалення в activity_feed:', feedErr.message);
-            }
-
             await deleteDoc(doc(db, 'auto_listings', listingId));
+            await removeAutoActivityByTargetId(listingId);
         }
 
         function getActorDisplayName(user) {
@@ -1447,28 +1441,18 @@
 
             try {
                 const isPart = listingType === 'part';
-                const actorName = getActorDisplayName(currentUser);
-                const summaryTitle = `${payload.title} • ${priceVal.toLocaleString()} $ (${city || 'Україна'})`;
+                const priceFormatted = `${priceVal.toLocaleString()} $`;
 
                 if (editingId) {
                     await updateDoc(doc(db, "auto_listings", editingId), payload);
-                    try {
-                        await window.publishPortalActivity({
-                            action: 'updated',
-                            type: 'listing',
-                            icon: isPart ? '⚙️' : '🚘',
-                            badge: isPart ? 'ЗАПЧАСТИНИ' : 'АВТОБАЗАР',
-                            category: isPart ? 'Автозапчастини' : 'Автобазар',
-                            actor: actorName,
-                            actionText: isPart ? 'оновив запчастину в каталозі' : 'оновив автооголошення',
-                            title: summaryTitle,
-                            targetUrl: `auto.html?id=${encodeURIComponent(editingId)}`,
-                            sourceCollection: 'auto_listings',
-                            sourceId: editingId
-                        });
-                    } catch (feedErr) {
-                        console.warn('Оголошення оновлено, але не вдалося продублювати в activity_feed:', feedErr.message);
-                    }
+                    await publishAutoActivity({
+                        actionType: "updated",
+                        title: payload.title,
+                        category: isPart ? "Автозапчастини" : "Автобазар",
+                        subcategory: `${brand} ${model}`,
+                        price: priceFormatted,
+                        targetId: editingId
+                    });
                     alert("Оголошення успішно оновлено!");
                 } else {
                     payload.userEmail = currentUser.email;
@@ -1477,23 +1461,14 @@
                     payload.createdAt = serverTimestamp();
 
                     const createdRef = await addDoc(collection(db, "auto_listings"), payload);
-                    try {
-                        await window.publishPortalActivity({
-                            action: 'created',
-                            type: 'listing',
-                            icon: isPart ? '⚙️' : '🚘',
-                            badge: isPart ? 'ЗАПЧАСТИНИ' : 'АВТОБАЗАР',
-                            category: isPart ? 'Автозапчастини' : 'Автобазар',
-                            actor: actorName,
-                            actionText: isPart ? 'опублікував автозапчастину' : 'опублікував автооголошення',
-                            title: summaryTitle,
-                            targetUrl: `auto.html?id=${encodeURIComponent(createdRef.id)}`,
-                            sourceCollection: 'auto_listings',
-                            sourceId: createdRef.id
-                        });
-                    } catch (feedErr) {
-                        console.warn('Оголошення збережено, але не вдалося додати в activity_feed:', feedErr.message);
-                    }
+                    await publishAutoActivity({
+                        actionType: "created",
+                        title: payload.title,
+                        category: isPart ? "Автозапчастини" : "Автобазар",
+                        subcategory: `${brand} ${model}`,
+                        price: priceFormatted,
+                        targetId: createdRef.id
+                    });
                     alert("Оголошення успішно збережено та додано у базу!");
                 }
 
@@ -1773,24 +1748,15 @@
                     createdAt: serverTimestamp()
                 });
 
-                try {
-                    const adItem = allListingsData.find(p => p.id === docId);
-                    await window.publishPortalActivity({
-                        action: 'comment',
-                        type: 'comment',
-                        icon: '💬',
-                        badge: 'АВТОБАЗАР',
-                        category: 'Автобазар',
-                        actor: getActorDisplayName(currentUser),
-                        actionText: `залишив запитання до «${adItem?.title || 'оголошення'}»`,
-                        title: text,
-                        targetUrl: `auto.html?id=${encodeURIComponent(docId)}`,
-                        sourceCollection: 'auto_comments',
-                        sourceId: commentRef.id
-                    });
-                } catch (feedErr) {
-                    console.warn('Коментар збережено, але не вдалося додати в activity_feed:', feedErr.message);
-                }
+                const adItem = allListingsData.find(p => p.id === docId);
+                await publishAutoActivity({
+                    actionType: "comment",
+                    title: `${adItem?.title || 'Оголошення'}: ${text}`,
+                    category: "Автобазар",
+                    subcategory: "Коментар",
+                    price: "",
+                    targetId: commentRef.id
+                });
 
                 input.value = '';
             } catch (err) {
@@ -1802,9 +1768,8 @@
             if (!currentUser) return;
             if (confirm("Видалити це повідомлення?")) {
                 try {
-                    const commentFeedId = `auto_comments_${commentId}`.replace(/[^a-zA-Z0-9_-]/g, '_');
-                    try { await deleteDoc(doc(db, "activity_feed", commentFeedId)); } catch (e) {}
                     await deleteDoc(doc(db, "auto_listings", docId, "comments", commentId));
+                    await removeAutoActivityByTargetId(commentId);
                 } catch (err) {
                     alert("Помилка видалення: " + err.message);
                 }

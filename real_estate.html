@@ -726,6 +726,7 @@
         import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
         import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
         import { getFirestore, collection, addDoc, query, orderBy, onSnapshot, doc, deleteDoc, updateDoc, setDoc, getDoc, serverTimestamp, arrayUnion, arrayRemove } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+        import { mirrorActivityEvent, removeMirroredActivityEvent, getPortalActorName } from "./js/activity-mirror.js";
 
         const ADMIN_EMAIL = "kostopilservice@gmail.com";
         const USD_TO_UAH_RATE = 45.41;
@@ -836,6 +837,13 @@
         let sidebarBannersList = [];
         let currentSidebarBannerIndex = 0;
         let sidebarBannerTimer = null;
+
+        function formatRealEstateActivityTitle(payload) {
+            const locationPart = [payload.city, payload.region].filter(Boolean).join(', ');
+            const pricePart = payload.priceUSD ? `${Number(payload.priceUSD).toLocaleString()} $` : '';
+            const details = [payload.dealType, locationPart, pricePart].filter(Boolean).join(' • ');
+            return details ? `${payload.title} (${details})` : payload.title;
+        }
 
         onAuthStateChanged(auth, (user) => {
             currentUser = user;
@@ -1166,15 +1174,15 @@
 
             const category = document.querySelector('input[name="listingCategory"]:checked').value;
             const dealType = document.getElementById('formDealType').value;
-            const title = document.getElementById('formTitle').value;
+            const title = document.getElementById('formTitle').value.trim();
             const rooms = document.getElementById('formRooms').value;
             const area = Number(document.getElementById('formArea').value);
             const priceVal = Number(document.getElementById('adPrice').value);
             const priceUahVal = Math.round(priceVal * USD_TO_UAH_RATE);
             const region = document.getElementById('formRegion').value;
             const city = (document.getElementById('formCity').value || '').replace(/,/g, '').trim();
-            const contact = document.getElementById('adContact').value;
-            const description = document.getElementById('adDescription').value;
+            const contact = document.getElementById('adContact').value.trim();
+            const description = document.getElementById('adDescription').value.trim();
 
             const youtubeUrl = (document.getElementById('adYoutubeUrl')?.value || '').trim();
             const externalLink = (document.getElementById('adExternalLink')?.value || '').trim();
@@ -1203,12 +1211,31 @@
                 externalLink: externalLink,
                 photosArray: photosArray,
                 userEmail: currentUser.email,
+                userId: currentUser.uid,
                 dateStr: new Date().toLocaleDateString('uk-UA'),
                 createdAt: serverTimestamp()
             };
 
             try {
-                await addDoc(collection(db, "real_estate_listings"), payload);
+                const createdRef = await addDoc(collection(db, "real_estate_listings"), payload);
+
+                try {
+                    await mirrorActivityEvent(db, currentUser, {
+                        type: "listing",
+                        icon: "🏠",
+                        badge: "НЕРУХОМІСТЬ",
+                        actor: getPortalActorName(currentUser),
+                        actionText: "опублікував об'єкт нерухомості",
+                        title: formatRealEstateActivityTitle(payload),
+                        targetUrl: `real_estate.html?id=${encodeURIComponent(createdRef.id)}`,
+                        sourceCollection: "real_estate_listings",
+                        sourceId: createdRef.id,
+                        sourcePage: "real_estate.html"
+                    });
+                } catch (feedErr) {
+                    console.warn("Об'єкт збережено, але не вдалося продублювати в activity_feed:", feedErr.message);
+                }
+
                 document.getElementById('addListingForm').reset();
                 resetAddPhotosList();
                 document.getElementById('newAdFormCard').classList.add('hidden');
@@ -1401,6 +1428,7 @@
             const id = e.currentTarget.getAttribute('data-id');
             if (confirm("Видалити цей об'єкт з бази?")) {
                 try {
+                    await removeMirroredActivityEvent(db, "real_estate_listings", id);
                     await deleteDoc(doc(db, "real_estate_listings", id));
                     alert("Об'єкт видалено!");
                 } catch (err) {
@@ -1684,6 +1712,24 @@
 
             try {
                 await updateDoc(doc(db, "real_estate_listings", docId), updatedPayload);
+
+                try {
+                    await mirrorActivityEvent(db, currentUser, {
+                        type: "listing",
+                        icon: "🏠",
+                        badge: "НЕРУХОМІСТЬ",
+                        actor: getPortalActorName(currentUser),
+                        actionText: "оновив об'єкт нерухомості",
+                        title: formatRealEstateActivityTitle(updatedPayload),
+                        targetUrl: `real_estate.html?id=${encodeURIComponent(docId)}`,
+                        sourceCollection: "real_estate_listings",
+                        sourceId: docId,
+                        sourcePage: "real_estate.html"
+                    });
+                } catch (feedErr) {
+                    console.warn("Зміни збережено, але не вдалося оновити activity_feed:", feedErr.message);
+                }
+
                 closeEditListingModal();
                 alert("Зміни успішно збережено!");
             } catch (err) {

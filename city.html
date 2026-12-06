@@ -173,7 +173,7 @@
                         </div>
                     </a>
 
-                    <button onclick="openCityPickerModal()" class="px-3 py-1.5 bg-slate-200/80 hover:bg-slate-300/80 border border-slate-300 shadow-2xs rounded-lg text-slate-800 text-xs font-bold transition-colors flex items-center gap-2 cursor-pointer">
+                    <button type="button" onclick="openCityPickerModal()" class="px-3 py-1.5 bg-slate-200/80 hover:bg-slate-300/80 border border-slate-300 shadow-2xs rounded-lg text-slate-800 text-xs font-bold transition-colors flex items-center gap-2 cursor-pointer">
                         <i class="fa-solid fa-location-dot text-slate-600"></i>
                         <span id="currentCityBtnText">Завантаження...</span>
                         <i class="fa-solid fa-chevron-down text-[10px] text-slate-500"></i>
@@ -182,7 +182,7 @@
 
                 <div class="flex items-center gap-2 sm:gap-3 text-xs font-semibold text-slate-700">
                     <div id="adminBackupTools" class="hidden items-center gap-1.5 pr-2 border-r border-slate-300">
-                        <button onclick="exportDatabaseJson()" class="px-2.5 py-1 bg-slate-200/80 hover:bg-slate-300/80 border border-slate-300 shadow-2xs text-slate-800 rounded-lg text-[11px] font-bold flex items-center gap-1 cursor-pointer" title="Експортувати базу даних JSON">
+                        <button type="button" onclick="exportDatabaseJson()" class="px-2.5 py-1 bg-slate-200/80 hover:bg-slate-300/80 border border-slate-300 shadow-2xs text-slate-800 rounded-lg text-[11px] font-bold flex items-center gap-1 cursor-pointer" title="Експортувати базу даних JSON">
                             <i class="fa-solid fa-download"></i> Експорт
                         </button>
                         <label class="px-2.5 py-1 bg-slate-200/80 hover:bg-slate-300/80 border border-slate-300 shadow-2xs text-slate-800 rounded-lg text-[11px] font-bold flex items-center gap-1 cursor-pointer" title="Імпортувати базу даних JSON">
@@ -214,19 +214,19 @@
                 </nav>
 
                 <div class="flex items-center gap-1.5 overflow-x-auto">
-                    <button id="tabOverviewBtn" onclick="switchPortalSection('overview')" class="nav-tab-btn active px-3 py-1 rounded-lg border border-slate-300 text-[11px] font-bold whitespace-nowrap cursor-pointer">
+                    <button type="button" id="tabOverviewBtn" onclick="switchPortalSection('overview')" class="nav-tab-btn active px-3 py-1 rounded-lg border border-slate-300 text-[11px] font-bold whitespace-nowrap cursor-pointer">
                         Усе резюме
                     </button>
-                    <button id="tabNewsBtn" onclick="switchPortalSection('news')" class="nav-tab-btn px-3 py-1 rounded-lg border border-slate-300 bg-white text-slate-700 text-[11px] font-bold whitespace-nowrap cursor-pointer">
+                    <button type="button" id="tabNewsBtn" onclick="switchPortalSection('news')" class="nav-tab-btn px-3 py-1 rounded-lg border border-slate-300 bg-white text-slate-700 text-[11px] font-bold whitespace-nowrap cursor-pointer">
                         Новини міста
                     </button>
-                    <button id="tabGoogleNewsBtn" onclick="switchPortalSection('googlenews')" class="nav-tab-btn px-3 py-1 rounded-lg border border-slate-300 bg-white text-slate-700 text-[11px] font-bold whitespace-nowrap cursor-pointer">
+                    <button type="button" id="tabGoogleNewsBtn" onclick="switchPortalSection('googlenews')" class="nav-tab-btn px-3 py-1 rounded-lg border border-slate-300 bg-white text-slate-700 text-[11px] font-bold whitespace-nowrap cursor-pointer">
                         Google Новини
                     </button>
-                    <button id="tabCouncilBtn" onclick="switchPortalSection('council')" class="nav-tab-btn px-3 py-1 rounded-lg border border-slate-300 bg-white text-slate-700 text-[11px] font-bold whitespace-nowrap cursor-pointer">
+                    <button type="button" id="tabCouncilBtn" onclick="switchPortalSection('council')" class="nav-tab-btn px-3 py-1 rounded-lg border border-slate-300 bg-white text-slate-700 text-[11px] font-bold whitespace-nowrap cursor-pointer">
                         Депутатська діяльність
                     </button>
-                    <button id="tabBusinessBtn" onclick="switchPortalSection('business')" class="nav-tab-btn px-3 py-1 rounded-lg border border-slate-300 bg-white text-slate-700 text-[11px] font-bold whitespace-nowrap cursor-pointer">
+                    <button type="button" id="tabBusinessBtn" onclick="switchPortalSection('business')" class="nav-tab-btn px-3 py-1 rounded-lg border border-slate-300 bg-white text-slate-700 text-[11px] font-bold whitespace-nowrap cursor-pointer">
                         Підприємства
                     </button>
                 </div>
@@ -309,7 +309,7 @@
                         <h2 class="text-xs font-extrabold uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
                             <i class="fa-solid fa-panorama text-slate-500"></i> Панорама міста
                         </h2>
-                        <button onclick="openPanoramaLightbox()" class="text-[11px] font-bold text-slate-700 hover:text-slate-900 flex items-center gap-1 cursor-pointer">
+                        <button type="button" onclick="openPanoramaLightbox()" class="text-[11px] font-bold text-slate-700 hover:text-slate-900 flex items-center gap-1 cursor-pointer">
                             <i class="fa-solid fa-expand"></i> На весь екран
                         </button>
                     </div>
@@ -320,7 +320,7 @@
 
                     <div class="flex items-center justify-between gap-2 pt-1">
                         <span class="text-[11px] text-slate-500">Натисніть на фото для детального перегляду</span>
-                        <button id="adminPanoramaBtn" onclick="changePhotoAdmin()" style="display: none;" class="px-3 py-1.5 bg-slate-600 hover:bg-slate-700 text-white rounded-lg text-[11px] font-bold shadow-2xs transition-colors flex items-center gap-1.5 cursor-pointer">
+                        <button type="button" id="adminPanoramaBtn" onclick="changePhotoAdmin()" style="display: none;" class="px-3 py-1.5 bg-slate-600 hover:bg-slate-700 text-white rounded-lg text-[11px] font-bold shadow-2xs transition-colors flex items-center gap-1.5 cursor-pointer">
                             <i class="fa-solid fa-pen-to-square"></i> Оновити панораму
                         </button>
                     </div>
@@ -359,7 +359,7 @@
                 </div>
 
                 <div class="flex items-center gap-2">
-                    <button id="userAddNewsBtn" onclick="openAddNewsModal('city_news')" style="display: none;" class="btn-slate-primary px-4 py-2 rounded-lg text-xs flex items-center gap-1.5 cursor-pointer">
+                    <button type="button" id="userAddNewsBtn" onclick="openAddNewsModal('city_news')" style="display: none;" class="btn-slate-primary px-4 py-2 rounded-lg text-xs flex items-center gap-1.5 cursor-pointer">
                         <i class="fa-solid fa-plus"></i> Додати новину міста
                     </button>
                     <a id="guestLoginNewsHint" href="index.html#auth-section" class="btn-slate-secondary px-3.5 py-2 rounded-lg text-xs flex items-center gap-1.5">
@@ -370,11 +370,11 @@
 
             <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
                 <div id="newsRubricBar" class="flex items-center gap-1.5 overflow-x-auto pb-1">
-                    <button onclick="selectNewsRubric('all', this)" class="rubric-pill active px-3 py-1 rounded-lg border border-slate-300 text-xs font-semibold whitespace-nowrap cursor-pointer">Усі новини міста</button>
-                    <button onclick="selectNewsRubric('Інфраструктура та комуналка', this)" class="rubric-pill px-3 py-1 rounded-lg border border-slate-300 bg-white text-slate-700 text-xs font-semibold whitespace-nowrap cursor-pointer">Інфраструктура</button>
-                    <button onclick="selectNewsRubric('Авто та дороги', this)" class="rubric-pill px-3 py-1 rounded-lg border border-slate-300 bg-white text-slate-700 text-xs font-semibold whitespace-nowrap cursor-pointer">Авто та дороги</button>
-                    <button onclick="selectNewsRubric('Громада та суспільство', this)" class="rubric-pill px-3 py-1 rounded-lg border border-slate-300 bg-white text-slate-700 text-xs font-semibold whitespace-nowrap cursor-pointer">Громада</button>
-                    <button onclick="selectNewsRubric('Бізнес та сервіси', this)" class="rubric-pill px-3 py-1 rounded-lg border border-slate-300 bg-white text-slate-700 text-xs font-semibold whitespace-nowrap cursor-pointer">Бізнес та сервіси</button>
+                    <button type="button" onclick="selectNewsRubric('all', this)" class="rubric-pill active px-3 py-1 rounded-lg border border-slate-300 text-xs font-semibold whitespace-nowrap cursor-pointer">Усі новини міста</button>
+                    <button type="button" onclick="selectNewsRubric('Інфраструктура та комуналка', this)" class="rubric-pill px-3 py-1 rounded-lg border border-slate-300 bg-white text-slate-700 text-xs font-semibold whitespace-nowrap cursor-pointer">Інфраструктура</button>
+                    <button type="button" onclick="selectNewsRubric('Авто та дороги', this)" class="rubric-pill px-3 py-1 rounded-lg border border-slate-300 bg-white text-slate-700 text-xs font-semibold whitespace-nowrap cursor-pointer">Авто та дороги</button>
+                    <button type="button" onclick="selectNewsRubric('Громада та суспільство', this)" class="rubric-pill px-3 py-1 rounded-lg border border-slate-300 bg-white text-slate-700 text-xs font-semibold whitespace-nowrap cursor-pointer">Громада</button>
+                    <button type="button" onclick="selectNewsRubric('Бізнес та сервіси', this)" class="rubric-pill px-3 py-1 rounded-lg border border-slate-300 bg-white text-slate-700 text-xs font-semibold whitespace-nowrap cursor-pointer">Бізнес та сервіси</button>
                 </div>
 
                 <div class="relative w-full lg:w-80">
@@ -403,13 +403,13 @@
                 </div>
 
                 <div class="flex items-center flex-wrap gap-2">
-                    <button id="gnewsScopeAllBtn" onclick="setGoogleNewsScope('all')" class="px-3 py-1.5 rounded-lg bg-slate-600 text-white text-xs font-bold shadow-2xs cursor-pointer">
+                    <button type="button" id="gnewsScopeAllBtn" onclick="setGoogleNewsScope('all')" class="px-3 py-1.5 rounded-lg bg-slate-600 text-white text-xs font-bold shadow-2xs cursor-pointer">
                         Усі Google Новини
                     </button>
                     <a href="gnews.html" class="btn-slate-secondary px-3 py-1.5 rounded-lg text-xs flex items-center gap-1" title="Перейти до загальної стрічки публікацій">
                         <i class="fa-solid fa-layer-group"></i> Усі публікації
                     </a>
-                    <button id="addGoogleNewsBtn" onclick="openAddNewsModal('google_news')" style="display: none;" class="btn-slate-primary px-3.5 py-1.5 rounded-lg text-xs flex items-center gap-1.5 cursor-pointer">
+                    <button type="button" id="addGoogleNewsBtn" onclick="openAddNewsModal('google_news')" style="display: none;" class="btn-slate-primary px-3.5 py-1.5 rounded-lg text-xs flex items-center gap-1.5 cursor-pointer">
                         <i class="fa-solid fa-plus"></i> Додати у Google Новини
                     </button>
                 </div>
@@ -433,10 +433,10 @@
                 </div>
 
                 <div class="flex items-center gap-2">
-                    <button onclick="exportCouncilCsv()" class="btn-slate-secondary px-3 py-2 rounded-lg text-xs flex items-center gap-1.5 cursor-pointer" title="Експортувати дані у CSV">
+                    <button type="button" onclick="exportCouncilCsv()" class="btn-slate-secondary px-3 py-2 rounded-lg text-xs flex items-center gap-1.5 cursor-pointer" title="Експортувати дані у CSV">
                         <i class="fa-solid fa-file-csv"></i> CSV
                     </button>
-                    <button id="addCouncilItemBtn" onclick="openAddCouncilModal()" style="display: none;" class="btn-slate-primary px-4 py-2 rounded-lg text-xs flex items-center gap-1.5 cursor-pointer">
+                    <button type="button" id="addCouncilItemBtn" onclick="openAddCouncilModal()" style="display: none;" class="btn-slate-primary px-4 py-2 rounded-lg text-xs flex items-center gap-1.5 cursor-pointer">
                         <i class="fa-solid fa-plus"></i> Додати запис
                     </button>
                 </div>
@@ -487,7 +487,7 @@
                     </h2>
                     <p class="text-xs text-slate-500 mt-0.5">Сервіси, майстерні, компанії, фото-галерея, 3D-панорама, Google Maps та відгуки</p>
                 </div>
-                <button id="adminAddBusinessBtn" onclick="openAddBusinessModal()" style="display: none;" class="btn-slate-primary px-4 py-2 rounded-lg text-xs flex items-center gap-1.5 cursor-pointer">
+                <button type="button" id="adminAddBusinessBtn" onclick="openAddBusinessModal()" style="display: none;" class="btn-slate-primary px-4 py-2 rounded-lg text-xs flex items-center gap-1.5 cursor-pointer">
                     <i class="fa-solid fa-plus"></i> Додати підприємство
                 </button>
             </div>
@@ -513,7 +513,7 @@
         <div class="bg-slate-50 border border-slate-300 rounded-2xl p-6 max-w-md w-full shadow-[0_20px_40px_-12px_rgba(71,85,105,0.3)] space-y-4">
             <div class="flex items-center justify-between border-b border-slate-200 pb-3">
                 <h3 class="text-base font-bold text-slate-800">Вибір області та міста</h3>
-                <button onclick="closeCityPickerModal()" class="text-slate-400 hover:text-slate-800 font-bold cursor-pointer">✕</button>
+                <button type="button" onclick="closeCityPickerModal()" class="text-slate-400 hover:text-slate-800 font-bold cursor-pointer">✕</button>
             </div>
 
             <div class="space-y-3">
@@ -528,8 +528,8 @@
             </div>
 
             <div class="flex justify-end gap-2 pt-2">
-                <button onclick="closeCityPickerModal()" class="btn-slate-secondary px-4 py-2 text-xs rounded-lg cursor-pointer">Скасувати</button>
-                <button onclick="applyCitySelection()" class="btn-slate-primary px-5 py-2 text-xs rounded-lg cursor-pointer">Перейти</button>
+                <button type="button" onclick="closeCityPickerModal()" class="btn-slate-secondary px-4 py-2 text-xs rounded-lg cursor-pointer">Скасувати</button>
+                <button type="button" onclick="applyCitySelection()" class="btn-slate-primary px-5 py-2 text-xs rounded-lg cursor-pointer">Перейти</button>
             </div>
         </div>
     </div>
@@ -539,7 +539,7 @@
         <div class="max-w-5xl w-full space-y-3 bg-slate-100 p-4 rounded-2xl border border-slate-300 shadow-[0_20px_45px_-10px_rgba(51,65,85,0.35)]" onclick="event.stopPropagation()">
             <div class="flex items-center justify-between text-slate-800">
                 <span id="panoramaLightboxTitle" class="text-sm font-bold">Панорама міста</span>
-                <button onclick="closePanoramaLightbox()" class="px-3 py-1 bg-slate-200 hover:bg-slate-300 border border-slate-300 text-slate-800 rounded-lg text-xs font-bold cursor-pointer">✕ Закрити</button>
+                <button type="button" onclick="closePanoramaLightbox()" class="px-3 py-1 bg-slate-200 hover:bg-slate-300 border border-slate-300 text-slate-800 rounded-lg text-xs font-bold cursor-pointer">✕ Закрити</button>
             </div>
             <div class="w-full max-h-[80vh] rounded-xl overflow-hidden border border-slate-300 bg-slate-200 shadow-inner">
                 <img id="panoramaLightboxImg" src="" alt="Панорама" class="w-full h-full max-h-[80vh] object-contain mx-auto">
@@ -553,10 +553,10 @@
             <div class="flex items-center justify-between border-b border-slate-200 pb-3 gap-2">
                 <span class="px-3 py-1 rounded bg-slate-200/80 border border-slate-300 text-slate-700 text-xs font-bold">Картка підприємства</span>
                 <div class="flex items-center gap-2">
-                    <button id="detailEditBusinessBtn" onclick="editCurrentBusiness()" style="display: none;" class="btn-slate-secondary px-3 py-1.5 rounded-lg text-xs flex items-center gap-1.5 cursor-pointer">
+                    <button type="button" id="detailEditBusinessBtn" onclick="editCurrentBusiness()" style="display: none;" class="btn-slate-secondary px-3 py-1.5 rounded-lg text-xs flex items-center gap-1.5 cursor-pointer">
                         <i class="fa-solid fa-pen-to-square"></i> Редагувати
                     </button>
-                    <button onclick="closeBusinessDetailModal()" class="w-8 h-8 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold cursor-pointer">✕</button>
+                    <button type="button" onclick="closeBusinessDetailModal()" class="w-8 h-8 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold cursor-pointer">✕</button>
                 </div>
             </div>
 
@@ -576,8 +576,8 @@
                 <div class="lg:col-span-6 space-y-3">
                     <div class="relative w-full h-60 sm:h-64 rounded-xl overflow-hidden border border-slate-300 bg-slate-200 shadow-xs">
                         <img id="detailBusinessPhoto" src="" alt="Фото підприємства" class="w-full h-full object-cover">
-                        <button id="prevBusPhotoBtn" onclick="prevBusinessPhoto()" class="hidden absolute left-2.5 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-white/90 border border-slate-300 text-slate-800 font-bold text-xs cursor-pointer shadow-xs">◄</button>
-                        <button id="nextBusPhotoBtn" onclick="nextBusinessPhoto()" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-white/90 border border-slate-300 text-slate-800 font-bold text-xs cursor-pointer shadow-xs">►</button>
+                        <button type="button" id="prevBusPhotoBtn" onclick="prevBusinessPhoto()" class="hidden absolute left-2.5 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-white/90 border border-slate-300 text-slate-800 font-bold text-xs cursor-pointer shadow-xs">◄</button>
+                        <button type="button" id="nextBusPhotoBtn" onclick="nextBusinessPhoto()" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-white/90 border border-slate-300 text-slate-800 font-bold text-xs cursor-pointer shadow-xs">►</button>
                         <div id="busPhotoCounter" class="hidden absolute bottom-2.5 right-2.5 px-2.5 py-0.5 bg-slate-800/80 text-white rounded-md text-[11px] font-bold"></div>
                     </div>
 
@@ -631,7 +631,7 @@
                             </div>
                         </div>
                         <textarea id="inputReviewText" rows="2" placeholder="Ваш відгук про роботу підприємства..." class="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-300 rounded-lg text-slate-800 shadow-inner"></textarea>
-                        <button onclick="submitBusinessReview()" class="btn-slate-primary px-4 py-2 text-xs rounded-lg cursor-pointer">Надіслати відгук</button>
+                        <button type="button" onclick="submitBusinessReview()" class="btn-slate-primary px-4 py-2 text-xs rounded-lg cursor-pointer">Надіслати відгук</button>
                     </div>
                 </div>
 
@@ -645,7 +645,7 @@
         <div class="bg-slate-50 border border-slate-300 rounded-2xl p-6 max-w-xl w-full shadow-[0_20px_45px_-12px_rgba(71,85,105,0.3)] space-y-4 max-h-[92vh] overflow-y-auto">
             <div class="flex items-center justify-between border-b border-slate-200 pb-3">
                 <h3 id="addBusinessModalTitle" class="text-base font-bold text-slate-800">Додати підприємство до каталогу</h3>
-                <button onclick="closeAddBusinessModal()" class="text-slate-400 hover:text-slate-800 font-bold cursor-pointer">✕</button>
+                <button type="button" onclick="closeAddBusinessModal()" class="text-slate-400 hover:text-slate-800 font-bold cursor-pointer">✕</button>
             </div>
 
             <form onsubmit="saveCityBusiness(event)" class="space-y-3">
@@ -705,7 +705,7 @@
         <div class="bg-slate-50 border border-slate-300 rounded-2xl p-6 max-w-2xl w-full shadow-[0_20px_45px_-12px_rgba(71,85,105,0.3)] space-y-4 max-h-[92vh] overflow-y-auto">
             <div class="flex items-center justify-between border-b border-slate-200 pb-3">
                 <h3 id="addModalTitle" class="text-base font-bold text-slate-800">Публікація матеріалу</h3>
-                <button onclick="closeAddNewsModal()" class="text-slate-400 hover:text-slate-800 font-bold cursor-pointer">✕</button>
+                <button type="button" onclick="closeAddNewsModal()" class="text-slate-400 hover:text-slate-800 font-bold cursor-pointer">✕</button>
             </div>
 
             <form onsubmit="saveCityNews(event)" class="space-y-3">
@@ -799,7 +799,7 @@
         <div class="bg-slate-50 border border-slate-300 rounded-2xl p-6 max-w-xl w-full shadow-[0_20px_45px_-12px_rgba(71,85,105,0.3)] space-y-4 max-h-[90vh] overflow-y-auto">
             <div class="flex items-center justify-between border-b border-slate-200 pb-3">
                 <h3 id="addCouncilModalTitle" class="text-base font-bold text-slate-800">Новий запис — Депутатська діяльність</h3>
-                <button onclick="closeAddCouncilModal()" class="text-slate-400 hover:text-slate-800 font-bold cursor-pointer">✕</button>
+                <button type="button" onclick="closeAddCouncilModal()" class="text-slate-400 hover:text-slate-800 font-bold cursor-pointer">✕</button>
             </div>
 
             <form onsubmit="saveCouncilRecord(event)" class="space-y-3">
@@ -871,7 +871,7 @@
         const auth = firebase.auth();
 
         let currentUser = null;
-        let UKRAINE_REGIONS = {
+        const UKRAINE_REGIONS = {
             volyn: { name: "Волинська область", mainCity: "Луцьк", cities: { lutsk: "Луцьк", kovel: "Ковель", volodymyr: "Володимир", novovolynsk: "Нововолинськ", kivertsi: "Ківерці", rozhyshche: "Рожище", kamin_kashyrskyi: "Камінь-Каширський", luboml: "Любомль", horokhiv: "Горохів", ratne: "Ратне", manevychi: "Маневичі", tsuma: "Цумань", shatsk: "Шацьк", ivanychi: "Іваничі", lokachi: "Локачі", turiysk: "Турійськ" } },
             rivne: { name: "Рівненська область", mainCity: "Рівне", cities: { kostopil: "Костопіль", rivne: "Рівне", varash: "Вараш", dubno: "Дубно", sarny: "Сарни", zdolbuniv: "Здолбунів", ostroh: "Острог", berezne: "Березне", radauly: "Радивилів", rokytne: "Рокитне", korets: "Корець", dubrovytsia: "Дубровиця", mluniv: "Млинів", hoschcha: "Гоща", klevan: "Клевань", zarichne: "Зарічне" } },
             zhytomyr: { name: "Житомирська область", mainCity: "Житомир", cities: { zhytomyr: "Житомир", berdychiv: "Бердичів", korosten: "Коростень", zviahel: "Звягель", malyn: "Малин", baranivka: "Баранівка", ovruch: "Овруч", radomyshl: "Радомишль", andrushivka: "Андрушівка", olevsk: "Олевськ", chudniv: "Чуднів", chornyakhiv: "Черняхів", romaniv: "Романів", emilchyne: "Ємільчине", popilnya: "Попільня" } },
@@ -989,7 +989,7 @@
             const isAdmin = !!(user && user.email && user.email.toLowerCase() === ADMIN_EMAIL);
 
             if (badge) {
-                if (user) {
+                if (user && user.email) {
                     badge.textContent = user.email.split('@')[0];
                     badge.className = "text-[11px] px-2.5 py-1 rounded-md bg-slate-600 text-white font-bold shadow-2xs";
                     if (userAddNewsBtn) userAddNewsBtn.style.display = 'flex';
@@ -1034,6 +1034,26 @@
                 .replace(/>/g, '&gt;');
         }
 
+        function escapeHtml(str) {
+            return String(str || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function isSafeUrl(url) {
+            const trimmed = String(url || '').trim();
+            if (!trimmed) return false;
+            try {
+                const parsed = new URL(trimmed, window.location.origin);
+                return ['http:', 'https:'].includes(parsed.protocol);
+            } catch {
+                return false;
+            }
+        }
+
         // =========================================================
         // ПОГОДА ДЛЯ МІСТА (OPEN-METEO)
         // =========================================================
@@ -1066,7 +1086,7 @@
             const humStr = typeof payload.humidity === 'number' ? `${Math.round(payload.humidity)}%` : '—';
 
             if (badge) {
-                badge.innerHTML = `<i class="fa-solid ${codeInfo.icon} text-slate-600"></i><span>${tempStr} • ${codeInfo.text}</span>`;
+                badge.innerHTML = `<i class="fa-solid ${codeInfo.icon} text-slate-600"></i><span>${escapeHtml(tempStr)} • ${escapeHtml(codeInfo.text)}</span>`;
             }
             if (iconBox) {
                 iconBox.innerHTML = `<i class="fa-solid ${codeInfo.icon}"></i>`;
@@ -1110,7 +1130,7 @@
 
                     if (bestMatch && typeof bestMatch.latitude === 'number' && typeof bestMatch.longitude === 'number') {
                         const found = { lat: bestMatch.latitude, lon: bestMatch.longitude, approx: false };
-                        localStorage.setItem(coordCacheKey, JSON.stringify(found));
+                        try { localStorage.setItem(coordCacheKey, JSON.stringify(found)); } catch (_) {}
                         return found;
                     }
                 }
@@ -1223,7 +1243,7 @@
 
             let matchedRegionKey = null;
             for (let rKey in UKRAINE_REGIONS) {
-                if (rKey === rParam || UKRAINE_REGIONS[rKey].name.toLowerCase().includes(rParam) || (rParam && rParam.includes(rKey))) {
+                if (rKey === rParam || (rParam && UKRAINE_REGIONS[rKey].name.toLowerCase().includes(rParam)) || (rParam && rParam.includes(rKey))) {
                     matchedRegionKey = rKey;
                     break;
                 }
@@ -1424,7 +1444,7 @@
             if (cityIndexes) cityIndexes.textContent = data.indexes;
 
             const cityPhoto = document.getElementById('cityPhoto');
-            if (cityPhoto) cityPhoto.src = data.photo;
+            if (cityPhoto && data.photo) cityPhoto.src = data.photo;
 
             if (lastWeatherCityKey !== cityKey) {
                 lastWeatherCityKey = cityKey;
@@ -1514,13 +1534,13 @@
             subToActiveCity();
 
             const cityTitle = UKRAINE_REGIONS[rKey].cities[cKey] || '';
-            const newUrl = `city.html?region=${rKey}&city=${cKey}&name=${encodeURIComponent(cityTitle)}`;
+            const newUrl = `city.html?region=${encodeURIComponent(rKey)}&city=${encodeURIComponent(cKey)}&name=${encodeURIComponent(cityTitle)}`;
             window.history.pushState({ path: newUrl }, '', newUrl);
         }
 
         async function changePhotoAdmin() {
             const user = window.getCurrentUser ? window.getCurrentUser() : null;
-            if (!user || user.email.toLowerCase() !== ADMIN_EMAIL) {
+            if (!user || !user.email || user.email.toLowerCase() !== ADMIN_EMAIL) {
                 alert("Змінювати панораму міста може лише адміністратор.");
                 return;
             }
@@ -1535,7 +1555,7 @@
 
         async function exportDatabaseJson() {
             const user = window.getCurrentUser ? window.getCurrentUser() : null;
-            if (!user || user.email.toLowerCase() !== ADMIN_EMAIL) return;
+            if (!user || !user.email || user.email.toLowerCase() !== ADMIN_EMAIL) return;
             try {
                 const snapshot = await db.collection('city_portals').get();
                 let allData = {};
@@ -1564,7 +1584,7 @@
 
         async function importDatabaseJson(event) {
             const user = window.getCurrentUser ? window.getCurrentUser() : null;
-            if (!user || user.email.toLowerCase() !== ADMIN_EMAIL) return;
+            if (!user || !user.email || user.email.toLowerCase() !== ADMIN_EMAIL) return;
             const file = event.target.files[0];
             if (!file) return;
 
@@ -1602,6 +1622,7 @@
                 }
             };
             reader.readAsText(file);
+            event.target.value = '';
         }
 
         // =========================================================
@@ -1609,7 +1630,7 @@
         // =========================================================
         function openAddCouncilModal() {
             const user = window.getCurrentUser ? window.getCurrentUser() : null;
-            if (!user || user.email.toLowerCase() !== ADMIN_EMAIL) return;
+            if (!user || !user.email || user.email.toLowerCase() !== ADMIN_EMAIL) return;
             document.getElementById('editCouncilId').value = '';
             document.getElementById('addCouncilModalTitle').textContent = 'Новий запис — Депутатська діяльність';
             document.getElementById('inputCouncilType').value = 'Сесія та рішення';
@@ -1624,7 +1645,7 @@
 
         function openEditCouncilModal(id) {
             const user = window.getCurrentUser ? window.getCurrentUser() : null;
-            if (!user || user.email.toLowerCase() !== ADMIN_EMAIL) return;
+            if (!user || !user.email || user.email.toLowerCase() !== ADMIN_EMAIL) return;
             const rec = (getActiveCityData().councilRecords || []).find(r => r.id === id);
             if (!rec) return;
 
@@ -1650,7 +1671,7 @@
         async function saveCouncilRecord(e) {
             e.preventDefault();
             const user = window.getCurrentUser ? window.getCurrentUser() : null;
-            if (!user || user.email.toLowerCase() !== ADMIN_EMAIL) return;
+            if (!user || !user.email || user.email.toLowerCase() !== ADMIN_EMAIL) return;
 
             const data = getActiveCityData();
             if (!Array.isArray(data.councilRecords)) data.councilRecords = [];
@@ -1686,7 +1707,7 @@
 
         async function deleteCouncilRecord(id) {
             const user = window.getCurrentUser ? window.getCurrentUser() : null;
-            if (!user || user.email.toLowerCase() !== ADMIN_EMAIL) return;
+            if (!user || !user.email || user.email.toLowerCase() !== ADMIN_EMAIL) return;
             if (!confirm("Видалити цей запис?")) return;
             const data = getActiveCityData();
             data.councilRecords = (data.councilRecords || []).filter(r => r.id !== id);
@@ -1731,24 +1752,25 @@
             filtered.forEach(r => {
                 const tr = document.createElement('tr');
                 tr.className = "hover:bg-slate-100/70 transition-colors";
+                const safeId = escapeAttr(r.id);
                 tr.innerHTML = `
-                    <td class="p-3 text-[11px] font-medium text-slate-500 whitespace-nowrap">${r.dateTime || ''}</td>
+                    <td class="p-3 text-[11px] font-medium text-slate-500 whitespace-nowrap">${escapeHtml(r.dateTime || '')}</td>
                     <td class="p-3">
-                        <div class="font-bold text-slate-800">${r.type}</div>
-                        <div class="text-[11px] text-slate-500 font-mono">${r.code}</div>
+                        <div class="font-bold text-slate-800">${escapeHtml(r.type || '')}</div>
+                        <div class="text-[11px] text-slate-500 font-mono">${escapeHtml(r.code || '')}</div>
                     </td>
                     <td class="p-3">
-                        <div class="font-bold text-slate-800">${r.title}</div>
-                        <div class="text-xs text-slate-600 mt-0.5 whitespace-pre-wrap">${r.notes}</div>
+                        <div class="font-bold text-slate-800">${escapeHtml(r.title || '')}</div>
+                        <div class="text-xs text-slate-600 mt-0.5 whitespace-pre-wrap">${escapeHtml(r.notes || '')}</div>
                     </td>
                     <td class="p-3 whitespace-nowrap">
-                        <span class="px-2.5 py-1 rounded-md bg-slate-200/80 border border-slate-300 text-slate-700 text-[11px] font-bold">${r.status}</span>
+                        <span class="px-2.5 py-1 rounded-md bg-slate-200/80 border border-slate-300 text-slate-700 text-[11px] font-bold">${escapeHtml(r.status || '')}</span>
                     </td>
                     <td class="p-3 text-right whitespace-nowrap">
                         ${isAdmin ? `
                             <div class="inline-flex items-center gap-1">
-                                <button onclick="openEditCouncilModal('${r.id}')" class="px-2 py-1 text-slate-700 hover:bg-slate-200 rounded text-xs font-bold cursor-pointer" title="Редагувати"><i class="fa-solid fa-pen"></i></button>
-                                <button onclick="deleteCouncilRecord('${r.id}')" class="px-2 py-1 text-rose-600 hover:bg-rose-50 rounded text-xs font-bold cursor-pointer" title="Видалити">✕</button>
+                                <button type="button" onclick="openEditCouncilModal('${safeId}')" class="px-2 py-1 text-slate-700 hover:bg-slate-200 rounded text-xs font-bold cursor-pointer" title="Редагувати"><i class="fa-solid fa-pen"></i></button>
+                                <button type="button" onclick="deleteCouncilRecord('${safeId}')" class="px-2 py-1 text-rose-600 hover:bg-rose-50 rounded text-xs font-bold cursor-pointer" title="Видалити">✕</button>
                             </div>
                         ` : '<span class="text-slate-400 text-[11px]">—</span>'}
                     </td>
@@ -1787,7 +1809,7 @@
             if (coordMatch) {
                 return `https://www.google.com/maps?q=${coordMatch[1]},${coordMatch[2]}`;
             }
-            return val;
+            return isSafeUrl(val) ? val : '';
         }
 
         function extractSafeEmbedUrl(rawInput) {
@@ -1820,7 +1842,7 @@
 
         function openAddBusinessModal() {
             const user = window.getCurrentUser ? window.getCurrentUser() : null;
-            if (!user || user.email.toLowerCase() !== ADMIN_EMAIL) return;
+            if (!user || !user.email || user.email.toLowerCase() !== ADMIN_EMAIL) return;
             document.getElementById('editBusinessId').value = '';
             document.getElementById('addBusinessModalTitle').textContent = 'Додати підприємство до каталогу';
             ['inputBusName', 'inputBusCategory', 'inputBusAddress', 'inputBusPhone', 'inputBusMapUrl', 'inputBusMapEmbed', 'inputBusPanorama', 'inputBusPhoto', 'inputBusDesc'].forEach(id => {
@@ -1834,7 +1856,7 @@
 
         function editCurrentBusiness() {
             const user = window.getCurrentUser ? window.getCurrentUser() : null;
-            if (!user || user.email.toLowerCase() !== ADMIN_EMAIL) return;
+            if (!user || !user.email || user.email.toLowerCase() !== ADMIN_EMAIL) return;
             const item = (getActiveCityData().businesses || []).find(b => b.id === currentActiveBusinessId);
             if (!item) return;
 
@@ -1871,7 +1893,7 @@
         async function saveCityBusiness(e) {
             e.preventDefault();
             const user = window.getCurrentUser ? window.getCurrentUser() : null;
-            if (!user || user.email.toLowerCase() !== ADMIN_EMAIL) return;
+            if (!user || !user.email || user.email.toLowerCase() !== ADMIN_EMAIL) return;
 
             const data = getActiveCityData();
             if (!Array.isArray(data.businesses)) data.businesses = [];
@@ -1998,25 +2020,25 @@
                 card.innerHTML = `
                     <div>
                         <div class="w-full h-40 overflow-hidden bg-slate-200 border-b border-slate-200 relative">
-                            <img src="${cover}" alt="${escapeAttr(item.name)}" class="w-full h-full object-cover">
+                            <img src="${escapeAttr(cover)}" alt="${escapeAttr(item.name)}" class="w-full h-full object-cover">
                             ${item.isSponsor ? '<span class="absolute top-2 right-2 px-2 py-0.5 bg-slate-600 text-white text-[10px] font-bold rounded shadow-2xs">Партнер</span>' : ''}
                             ${photoCount > 1 ? `<span class="absolute bottom-2 left-2 px-2 py-0.5 bg-slate-800/80 text-white text-[10px] font-bold rounded shadow-2xs"><i class="fa-solid fa-images mr-1"></i>${photoCount} фото</span>` : ''}
                         </div>
                         <div class="p-4 space-y-1.5">
                             <div class="flex justify-between items-center text-[11px]">
-                                <span class="font-bold text-slate-600 uppercase">${item.category}</span>
+                                <span class="font-bold text-slate-600 uppercase">${escapeHtml(item.category || '')}</span>
                                 <span class="font-bold text-slate-700">★ ${avgRating || '—'} (${reviews.length})</span>
                             </div>
-                            <h3 class="font-editorial text-xl font-bold text-slate-800">${item.name}</h3>
-                            <p class="text-xs text-slate-600 line-clamp-2">${item.desc}</p>
+                            <h3 class="font-editorial text-xl font-bold text-slate-800">${escapeHtml(item.name || '')}</h3>
+                            <p class="text-xs text-slate-600 line-clamp-2">${escapeHtml(item.desc || '')}</p>
                             <div class="pt-1 text-[11px] text-slate-500 space-y-0.5">
-                                ${item.address ? `<div><i class="fa-solid fa-location-dot mr-1"></i>${item.address}</div>` : ''}
-                                ${item.phone ? `<div><i class="fa-solid fa-phone mr-1"></i>${item.phone}</div>` : ''}
+                                ${item.address ? `<div><i class="fa-solid fa-location-dot mr-1"></i>${escapeHtml(item.address)}</div>` : ''}
+                                ${item.phone ? `<div><i class="fa-solid fa-phone mr-1"></i>${escapeHtml(item.phone)}</div>` : ''}
                             </div>
                         </div>
                     </div>
                     <div class="p-4 pt-2 border-t border-slate-200 bg-slate-50/70">
-                        <button onclick="openBusinessDetail('${item.id}')" class="btn-slate-secondary w-full py-2 rounded-lg text-xs cursor-pointer">
+                        <button type="button" onclick="openBusinessDetail('${escapeAttr(item.id)}')" class="btn-slate-secondary w-full py-2 rounded-lg text-xs cursor-pointer">
                             Деталі та відгуки
                         </button>
                     </div>
@@ -2052,7 +2074,7 @@
                     const thumb = document.createElement('button');
                     thumb.type = 'button';
                     thumb.className = `w-14 h-10 rounded-lg overflow-hidden border shrink-0 cursor-pointer ${idx === currentBusinessPhotoIdx ? 'border-slate-700 ring-2 ring-slate-500' : 'border-slate-300 opacity-75 hover:opacity-100'}`;
-                    thumb.innerHTML = `<img src="${url}" alt="Фото ${idx + 1}" class="w-full h-full object-cover">`;
+                    thumb.innerHTML = `<img src="${escapeAttr(url)}" alt="Фото ${idx + 1}" class="w-full h-full object-cover">`;
                     thumb.onclick = () => {
                         currentBusinessPhotoIdx = idx;
                         updateBusinessGalleryView();
@@ -2092,8 +2114,9 @@
             updateBusinessGalleryView();
 
             const mapLink = document.getElementById('detailBusinessMapLink');
-            if (item.mapUrl) {
-                mapLink.href = normalizeMapHref(item.mapUrl);
+            const safeMapHref = normalizeMapHref(item.mapUrl);
+            if (safeMapHref) {
+                mapLink.href = safeMapHref;
                 mapLink.style.display = 'flex';
             } else {
                 mapLink.style.display = 'none';
@@ -2104,7 +2127,7 @@
             const safeMapEmbed = extractSafeEmbedUrl(item.mapEmbed);
             if (safeMapEmbed) {
                 mapEmbedBox.classList.remove('hidden');
-                mapEmbedFrame.innerHTML = `<iframe src="${safeMapEmbed}" class="w-full h-full border-0" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>`;
+                mapEmbedFrame.innerHTML = `<iframe src="${escapeAttr(safeMapEmbed)}" class="w-full h-full border-0" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>`;
             } else {
                 mapEmbedBox.classList.add('hidden');
                 mapEmbedFrame.innerHTML = '';
@@ -2115,7 +2138,7 @@
             const safePano = extractSafeEmbedUrl(item.panorama);
             if (safePano) {
                 panoBox.classList.remove('hidden');
-                panoFrame.innerHTML = `<iframe src="${safePano}" class="w-full h-full border-0" loading="lazy" allowfullscreen></iframe>`;
+                panoFrame.innerHTML = `<iframe src="${escapeAttr(safePano)}" class="w-full h-full border-0" loading="lazy" allowfullscreen></iframe>`;
             } else {
                 panoBox.classList.add('hidden');
                 panoFrame.innerHTML = '';
@@ -2160,7 +2183,7 @@
 
         async function submitBusinessReview() {
             const user = window.getCurrentUser ? window.getCurrentUser() : null;
-            if (!user) return;
+            if (!user || !user.email) return;
             const text = document.getElementById('inputReviewText').value.trim();
             if (!text) {
                 alert("Введіть текст відгуку.");
@@ -2193,12 +2216,14 @@
             reviews.forEach(rev => {
                 const div = document.createElement('div');
                 div.className = 'p-3 bg-white rounded-lg border border-slate-300 shadow-2xs text-xs space-y-1';
+                const safeAuthor = escapeHtml((rev.author || '').split('@')[0]);
+                const safeStars = '★'.repeat(Math.max(1, Math.min(5, Number(rev.rating) || 5)));
                 div.innerHTML = `
                     <div class="flex justify-between font-bold text-slate-800">
-                        <span>${rev.author.split('@')[0]} • <span class="text-amber-500">${'★'.repeat(rev.rating)}</span></span>
-                        <span class="text-[11px] font-normal text-slate-500">${rev.date}</span>
+                        <span>${safeAuthor} • <span class="text-amber-500">${safeStars}</span></span>
+                        <span class="text-[11px] font-normal text-slate-500">${escapeHtml(rev.date || '')}</span>
                     </div>
-                    <p class="text-slate-700">${rev.text}</p>
+                    <p class="text-slate-700">${escapeHtml(rev.text || '')}</p>
                 `;
                 container.appendChild(div);
             });
@@ -2227,7 +2252,7 @@
             const url = prompt("Введіть посилання (URL):", "https://");
             const editor = document.getElementById(editorId);
             editor?.focus();
-            if (url && url !== "https://" && typeof document.execCommand === 'function') {
+            if (url && url !== "https://" && isSafeUrl(url) && typeof document.execCommand === 'function') {
                 document.execCommand('createLink', false, url);
             }
         }
@@ -2241,11 +2266,14 @@
         function sanitizeHtml(htmlStr) {
             const temp = document.createElement('div');
             temp.innerHTML = htmlStr || '';
-            temp.querySelectorAll('script, style, object, embed').forEach(el => el.remove());
+            temp.querySelectorAll('script, style, object, embed, link, meta, base').forEach(el => el.remove());
             temp.querySelectorAll('*').forEach(el => {
                 for (let i = el.attributes.length - 1; i >= 0; i--) {
-                    if (el.attributes[i].name.toLowerCase().startsWith('on')) {
-                        el.removeAttribute(el.attributes[i].name);
+                    const attr = el.attributes[i];
+                    const name = attr.name.toLowerCase();
+                    const val = (attr.value || '').trim().toLowerCase();
+                    if (name.startsWith('on') || ((name === 'href' || name === 'src') && val.startsWith('javascript:'))) {
+                        el.removeAttribute(attr.name);
                     }
                 }
             });
@@ -2383,7 +2411,7 @@
             document.getElementById('inputNewsPanorama').value = item.panorama || '';
             document.getElementById('newsRichEditor').innerHTML = item.htmlContent
                 ? sanitizeHtml(item.htmlContent)
-                : (item.text || '').replace(/\n/g, '<br>');
+                : escapeHtml(item.text || '').replace(/\n/g, '<br>');
             document.getElementById('inputAdText').value = item.adText || '';
             document.getElementById('inputAdLink').value = item.adLink || '';
             document.getElementById('inputOpenAfterCreate').checked = false;
@@ -2402,7 +2430,7 @@
         async function saveCityNews(e) {
             e.preventDefault();
             const user = window.getCurrentUser ? window.getCurrentUser() : null;
-            if (!user) return;
+            if (!user || !user.email) return;
 
             const editDocId = document.getElementById('editNewsDocId').value.trim();
             const prevCollection = document.getElementById('editNewsCollection').value || 'city_news';
@@ -2543,33 +2571,33 @@
             const articleHref = getArticlePageUrl(item);
             const editable = canEditArticle(item);
             const col = item.collectionName || item.channel || 'city_news';
-            const docIdSafe = (item.docId || '').replace(/'/g, "\\'");
+            const docIdSafe = escapeAttr(item.docId || '');
             const legacyIdxSafe = typeof item.legacyIdx === 'number' ? item.legacyIdx : -1;
 
             const card = document.createElement('article');
             card.className = 'dossier-card overflow-hidden flex flex-col justify-between';
             card.innerHTML = `
                 <div>
-                    <a href="${articleHref}" class="block w-full h-44 overflow-hidden bg-slate-200 border-b border-slate-200 relative">
-                        <img src="${coverPhoto}" alt="${escapeAttr(item.title)}" class="w-full h-full object-cover">
-                        ${showCityBadge ? `<span class="absolute top-2 left-2 px-2 py-0.5 bg-slate-700/90 text-white rounded text-[10px] font-semibold shadow-2xs">${cityLabel}</span>` : ''}
+                    <a href="${escapeAttr(articleHref)}" class="block w-full h-44 overflow-hidden bg-slate-200 border-b border-slate-200 relative">
+                        <img src="${escapeAttr(coverPhoto)}" alt="${escapeAttr(item.title)}" class="w-full h-full object-cover">
+                        ${showCityBadge ? `<span class="absolute top-2 left-2 px-2 py-0.5 bg-slate-700/90 text-white rounded text-[10px] font-semibold shadow-2xs">${escapeHtml(cityLabel)}</span>` : ''}
                     </a>
                     <div class="p-4 space-y-2">
                         <div class="flex items-center justify-between gap-2 text-[11px] text-slate-500 font-medium">
-                            <span class="px-2 py-0.5 rounded bg-slate-200/80 border border-slate-200 text-slate-700 font-bold text-[10px]">${rubricLabel}</span>
-                            <span>${item.date || ''}</span>
+                            <span class="px-2 py-0.5 rounded bg-slate-200/80 border border-slate-200 text-slate-700 font-bold text-[10px]">${escapeHtml(rubricLabel)}</span>
+                            <span>${escapeHtml(item.date || '')}</span>
                         </div>
                         <h3 class="font-editorial text-xl font-bold text-slate-800 line-clamp-2 leading-snug">
-                            <a href="${articleHref}" class="hover:text-slate-600 transition-colors">${item.title}</a>
+                            <a href="${escapeAttr(articleHref)}" class="hover:text-slate-600 transition-colors">${escapeHtml(item.title || '')}</a>
                         </h3>
-                        <p class="text-xs text-slate-600 line-clamp-2">${previewText}</p>
+                        <p class="text-xs text-slate-600 line-clamp-2">${escapeHtml(previewText)}</p>
                     </div>
                 </div>
                 <div class="px-4 py-3 border-t border-slate-200 bg-slate-50/70 flex items-center justify-between gap-2 text-[11px]">
-                    <span class="text-slate-500 truncate">${authorEmail ? authorEmail.split('@')[0] : 'Редакція'}</span>
+                    <span class="text-slate-500 truncate">${escapeHtml(authorEmail ? authorEmail.split('@')[0] : 'Редакція')}</span>
                     <div class="flex items-center gap-3 shrink-0">
-                        ${editable ? `<button type="button" onclick="openEditNewsModal('${col}', '${docIdSafe}', ${legacyIdxSafe})" class="font-bold text-slate-600 hover:text-slate-900 flex items-center gap-1 cursor-pointer"><i class="fa-solid fa-pen"></i> Редагувати</button>` : ''}
-                        <a href="${articleHref}" class="font-bold text-slate-700 hover:text-slate-900">Читати матеріал ➔</a>
+                        ${editable ? `<button type="button" onclick="openEditNewsModal('${escapeAttr(col)}', '${docIdSafe}', ${legacyIdxSafe})" class="font-bold text-slate-600 hover:text-slate-900 flex items-center gap-1 cursor-pointer"><i class="fa-solid fa-pen"></i> Редагувати</button>` : ''}
+                        <a href="${escapeAttr(articleHref)}" class="font-bold text-slate-700 hover:text-slate-900">Читати матеріал ➔</a>
                     </div>
                 </div>
             `;
@@ -2596,7 +2624,7 @@
             if (paginationContainer) paginationContainer.innerHTML = '';
 
             if (!filteredNews.length) {
-                grid.innerHTML = `<div class="col-span-full text-center py-8 text-slate-500 text-xs">Для міста ${cityName} локальних новин за обраними параметрами поки немає.</div>`;
+                grid.innerHTML = `<div class="col-span-full text-center py-8 text-slate-500 text-xs">Для міста ${escapeHtml(cityName)} локальних новин за обраними параметрами поки немає.</div>`;
                 return;
             }
 
@@ -2628,7 +2656,7 @@
             if (!list.length) {
                 grid.innerHTML = googleNewsScope === 'all'
                     ? `<div class="col-span-full text-center py-8 text-slate-500 text-xs">Матеріалів у розділі Google Новини поки немає.</div>`
-                    : `<div class="col-span-full text-center py-8 text-slate-500 text-xs">Матеріалів Google Новин для міста ${cityName} поки немає.</div>`;
+                    : `<div class="col-span-full text-center py-8 text-slate-500 text-xs">Матеріалів Google Новин для міста ${escapeHtml(cityName)} поки немає.</div>`;
                 return;
             }
 

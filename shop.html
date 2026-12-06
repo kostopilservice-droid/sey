@@ -998,7 +998,7 @@
           const payload = {
             source: "shop",
             page: "shop.html",
-            actionType: actionType || "updated",
+            actionType: actionType || "created",
             title: title || "",
             category: category || "",
             subcategory: subcategory || "",
@@ -1011,9 +1011,49 @@
           if (extra && typeof extra === "object") {
             payload.extra = extra;
           }
+
+          if (actionType === "updated" && targetId) {
+            const existingQuery = query(
+              collection(db, "activity_feed"),
+              where("source", "==", "shop"),
+              where("targetId", "==", targetId)
+            );
+            const existingSnap = await getDocs(existingQuery);
+            if (!existingSnap.empty) {
+              await Promise.all(
+                existingSnap.docs.map((docSnap) =>
+                  updateDoc(docSnap.ref, {
+                    title: payload.title,
+                    category: payload.category,
+                    subcategory: payload.subcategory,
+                    price: payload.price,
+                    createdAt: serverTimestamp()
+                  })
+                )
+              );
+              return;
+            }
+          }
+
           await addDoc(collection(db, "activity_feed"), payload);
         } catch (err) {
           console.warn("Не вдалося записати подію в activity_feed:", err);
+        }
+      }
+
+      async function removeShopActivityByTargetId(targetId) {
+        if (!targetId) return;
+        try {
+          const feedQuery = query(
+            collection(db, "activity_feed"),
+            where("targetId", "==", targetId)
+          );
+          const feedSnap = await getDocs(feedQuery);
+          if (!feedSnap.empty) {
+            await Promise.all(feedSnap.docs.map((docSnap) => deleteDoc(docSnap.ref)));
+          }
+        } catch (err) {
+          console.warn("Не вдалося видалити подію з activity_feed:", err);
         }
       }
 
@@ -1798,23 +1838,17 @@
       window.deleteProduct = async function(docId) {
         if (confirm('Видалити це оголошення?')) {
           try {
-            const existingItem = allProducts.find(p => p.id === docId);
             await deleteDoc(doc(db, "shop_listings", docId));
-            await publishShopActivity({
-              actionType: "deleted",
-              title: existingItem?.title || "",
-              category: existingItem?.category || "",
-              subcategory: existingItem?.subcategory || "",
-              price: existingItem?.price || 0,
-              targetId: docId
-            });
+            await removeShopActivityByTargetId(docId);
             document.getElementById('productDetailView').style.display = 'none';
             document.getElementById('mainCatalogWrapper').style.display = 'block';
             applySeoMetadata(null);
             history.pushState({}, '', 'shop.html');
-            alert('Видалено!');
+            alert('Видалено без сліду!');
             loadInitialListings();
-          } catch (err) {}
+          } catch (err) {
+            alert('Помилка видалення: ' + err.message);
+          }
         }
       };
 

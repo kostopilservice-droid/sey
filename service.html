@@ -488,22 +488,22 @@
 
         <div id="orderFormAlert" class="form-alert" role="status"></div>
 
-        <form id="serviceOrderForm">
+        <form id="serviceOrderForm" autocomplete="on">
           <input type="hidden" id="selectedService">
           
           <div style="margin-bottom: 14px;">
             <label for="clientName" style="font-size: 0.8rem; font-weight: bold; color: #475569;">Ваше ім'я:</label>
-            <input type="text" id="clientName" required style="width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #cbd5e1; font-size: 0.85rem; margin-top: 5px; outline: none;" />
+            <input type="text" id="clientName" name="name" autocomplete="name" required style="width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #cbd5e1; font-size: 0.85rem; margin-top: 5px; outline: none;" />
           </div>
 
           <div style="margin-bottom: 14px;">
             <label for="clientPhone" style="font-size: 0.8rem; font-weight: bold; color: #475569;">Номер телефону / Telegram:</label>
-            <input type="tel" id="clientPhone" required placeholder="+380..." style="width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #cbd5e1; font-size: 0.85rem; margin-top: 5px; outline: none;" />
+            <input type="tel" id="clientPhone" name="tel" autocomplete="tel" required placeholder="+380..." style="width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #cbd5e1; font-size: 0.85rem; margin-top: 5px; outline: none;" />
           </div>
 
           <div style="margin-bottom: 18px;">
             <label for="clientComment" style="font-size: 0.8rem; font-weight: bold; color: #475569;">Короткий опис завдання:</label>
-            <textarea id="clientComment" rows="3" placeholder="Опишіть проблему або що саме потрібно зробити..." required style="width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #cbd5e1; font-size: 0.85rem; margin-top: 5px; font-family: inherit; outline: none; resize: vertical;"></textarea>
+            <textarea id="clientComment" name="comment" rows="3" placeholder="Опишіть проблему або що саме потрібно зробити..." required style="width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #cbd5e1; font-size: 0.85rem; margin-top: 5px; font-family: inherit; outline: none; resize: vertical;"></textarea>
           </div>
 
           <div style="display: flex; justify-content: flex-end; gap: 10px;">
@@ -601,14 +601,21 @@
           filterCardsBySearch('');
         });
 
-        document.addEventListener('keydown', (e) => {
-          if (e.key === 'Escape' && document.getElementById('orderModal')?.style.display === 'flex') {
+        // Закриваємо модальне вікно лише якщо mousedown і click відбулися по фону (не при виділенні тексту всередині картки)
+        let backdropMouseDown = false;
+        const modalEl = document.getElementById('orderModal');
+        modalEl?.addEventListener('mousedown', (e) => {
+          backdropMouseDown = e.target === modalEl;
+        });
+        modalEl?.addEventListener('click', (e) => {
+          if (backdropMouseDown && e.target === modalEl) {
             window.closeOrderModal?.();
           }
+          backdropMouseDown = false;
         });
 
-        document.getElementById('orderModal')?.addEventListener('click', (e) => {
-          if (e.target.id === 'orderModal') {
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape' && modalEl?.style.display === 'flex') {
             window.closeOrderModal?.();
           }
         });
@@ -651,9 +658,15 @@
       const db = getFirestore(app);
 
       let currentUser = null;
+      let isNameManuallyEdited = false;
       const authStatusEl = document.getElementById('headerAuthStatus');
       const alertBox = document.getElementById('orderFormAlert');
       const submitBtn = document.getElementById('submitOrderBtn');
+      const nameInput = document.getElementById('clientName');
+
+      nameInput?.addEventListener('input', () => {
+        isNameManuallyEdited = true;
+      });
 
       function escapeHtml(value) {
         return String(value ?? '')
@@ -700,13 +713,18 @@
         document.getElementById('modalServiceName').textContent = `Заявка: ${serviceName}`;
         document.getElementById('selectedService').value = serviceName;
 
-        const nameInput = document.getElementById('clientName');
-        if (nameInput && !nameInput.value.trim()) {
+        if (nameInput && !isNameManuallyEdited && !nameInput.value.trim()) {
           nameInput.value = currentUser.displayName || (currentUser.email ? currentUser.email.split('@')[0] : '');
         }
 
         document.getElementById('orderModal').style.display = 'flex';
-        setTimeout(() => document.getElementById('clientComment')?.focus(), 50);
+        setTimeout(() => {
+          if (nameInput && !nameInput.value.trim()) {
+            nameInput.focus();
+          } else {
+            document.getElementById('clientPhone')?.focus();
+          }
+        }, 50);
       };
 
       window.closeOrderModal = function() {
@@ -723,7 +741,7 @@
         }
 
         const service = document.getElementById('selectedService').value.trim();
-        const clientName = document.getElementById('clientName').value.trim();
+        const clientName = (nameInput?.value || '').trim();
         const clientPhone = document.getElementById('clientPhone').value.trim();
         const comment = document.getElementById('clientComment').value.trim();
 
@@ -740,9 +758,11 @@
         try {
           await addDoc(collection(db, "requests"), {
             service,
+            category: service,
             clientName,
             clientPhone,
             comment,
+            description: comment,
             userId: currentUser.uid,
             userEmail: currentUser.email,
             status: "Нова",
@@ -750,6 +770,7 @@
           });
 
           setFormAlert('success', 'Дякуємо! Заявку успішно прийнято. Ми зв’яжемося з Вами найближчим часом.');
+          isNameManuallyEdited = false;
           document.getElementById('serviceOrderForm').reset();
           setTimeout(() => {
             closeOrderModal();

@@ -870,6 +870,102 @@
         const db = firebase.firestore();
         const auth = firebase.auth();
 
+        let modularActivityDb = null;
+        let modularMirrorActivityEvent = null;
+
+        async function getModularActivityBridge() {
+            if (typeof window.mirrorActivityEvent === 'function') {
+                return { db: window.activityFeedDb || db, mirrorFn: window.mirrorActivityEvent };
+            }
+            if (modularMirrorActivityEvent && modularActivityDb) {
+                return { db: modularActivityDb, mirrorFn: modularMirrorActivityEvent };
+            }
+            try {
+                const [{ initializeApp, getApps }, { getFirestore }, mod] = await Promise.all([
+                    import("https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js"),
+                    import("https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js"),
+                    import("./activity_feed.js")
+                ]);
+                const app10 = getApps().length ? getApps()[0] : initializeApp(firebaseConfig);
+                modularActivityDb = getFirestore(app10);
+                modularMirrorActivityEvent = mod.mirrorActivityEvent;
+                return { db: modularActivityDb, mirrorFn: modularMirrorActivityEvent };
+            } catch (err) {
+                console.warn("Модуль activity_feed.js недоступний, використовується прямий запис:", err.message);
+                return null;
+            }
+        }
+
+        async function syncNewsToActivityFeed(user, {
+            savedCollection,
+            savedNewsId,
+            title,
+            cityLabel,
+            rubric,
+            isUpdate
+        }) {
+            if (!user || !savedNewsId) return;
+
+            const targetUrl = `news.html?id=${encodeURIComponent(savedNewsId)}&channel=${encodeURIComponent(savedCollection)}&region=${encodeURIComponent(currentRegionKey)}&city=${encodeURIComponent(currentCityKey)}`;
+            const isGnews = savedCollection === 'google_news';
+            const badge = isGnews ? "GOOGLE НОВИНИ" : "НОВИНИ МІСТА";
+            const actionType = isUpdate ? "updated" : "created";
+            const actionText = isUpdate ? "оновив новину міста" : "опублікував новину міста";
+
+            try {
+                const bridge = await getModularActivityBridge();
+                if (bridge && typeof bridge.mirrorFn === 'function') {
+                    await bridge.mirrorFn(bridge.db, user, {
+                        type: "news",
+                        icon: "📰",
+                        badge,
+                        category: cityLabel || rubric || "Новини міста",
+                        actionType,
+                        actionText,
+                        title,
+                        targetUrl,
+                        sourceCollection: savedCollection,
+                        sourceId: savedNewsId,
+                        sourcePage: "city.html"
+                    });
+                    return;
+                }
+            } catch (bridgeErr) {
+                console.warn("Помилка activity_feed.js, пишемо напряму в Firestore:", bridgeErr.message);
+            }
+
+            const now = new Date();
+            const formattedDate = now.toLocaleString('uk-UA', {
+                day: 'numeric',
+                month: 'long',
+                year: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+
+            await db.collection('activity_feed').add({
+                type: "news",
+                icon: "📰",
+                badge,
+                category: cityLabel || "Новини міста",
+                rubric: rubric || "Громада та суспільство",
+                actionType,
+                actionText,
+                title,
+                targetUrl,
+                sourceCollection: savedCollection,
+                sourceId: savedNewsId,
+                sourcePage: "city.html",
+                regionKey: currentRegionKey,
+                cityKey: `${currentRegionKey}_${currentCityKey}`,
+                cityName: cityLabel || getActiveCityData().name,
+                userEmail: user.email || '',
+                author: user.email || '',
+                date: formattedDate,
+                createdAtMs: Date.now()
+            });
+        }
+
         let currentUser = null;
         const UKRAINE_REGIONS = {
             volyn: { name: "Волинська область", mainCity: "Луцьк", cities: { lutsk: "Луцьк", kovel: "Ковель", volodymyr: "Володимир", novovolynsk: "Нововолинськ", kivertsi: "Ківерці", rozhyshche: "Рожище", kamin_kashyrskyi: "Камінь-Каширський", luboml: "Любомль", horokhiv: "Горохів", ratne: "Ратне", manevychi: "Маневичі", tsuma: "Цумань", shatsk: "Шацьк", ivanychi: "Іваничі", lokachi: "Локачі", turiysk: "Турійськ" } },
@@ -2427,6 +2523,28 @@
             modal.classList.add('hidden');
         }
 
+        async function deleteCityNews(col, docId, legacyIdx = -1) {
+            const item = findArticleByKey(col, docId, legacyIdx);
+            if (!item) return;
+            if (!canEditArticle(item)) {
+                alert("Видалити цей матеріал може лише його автор або адміністратор.");
+                return;
+            }
+            if (!confirm("Видалити цей матеріал?")) return;
+
+            try {
+                if (legacyIdx >= 0) {
+                    const data = getActiveCityData();
+                    data.news = (data.news || []).filter((_, idx) => idx !== legacyIdx);
+                    await saveActiveCityDataToFirebase();
+                } else if (docId) {
+                    await db.collection(col || item.collectionName || 'city_news').doc(docId).delete();
+                }
+            } catch (err) {
+                alert("Помилка видалення матеріалу: " + err.message);
+            }
+        }
+
         async function saveCityNews(e) {
             e.preventDefault();
             const user = window.getCurrentUser ? window.getCurrentUser() : null;
@@ -2469,8 +2587,13 @@
             const boundCityKey = cityBinding === 'all' ? 'all_cities' : storageKey;
             const boundCityName = cityBinding === 'all' ? 'Усі міста' : currentCityTitle;
 
+            let savedNewsId = editDocId;
+            const savedCollection = targetChannel;
+            let isUpdate = false;
+
             try {
                 if (editLegacyIdx >= 0 && user.email.toLowerCase() === ADMIN_EMAIL) {
+                    isUpdate = true;
                     const data = getActiveCityData();
                     data.news[editLegacyIdx] = {
                         ...data.news[editLegacyIdx],
@@ -2480,7 +2603,9 @@
                         adText, adLink
                     };
                     await saveActiveCityDataToFirebase();
+                    savedNewsId = `legacy_${editLegacyIdx}`;
                 } else if (editDocId) {
+                    isUpdate = true;
                     const updatedPayload = {
                         channel: targetChannel,
                         cityKey: boundCityKey,
@@ -2496,13 +2621,14 @@
                         updatedPayload.storyScenes = buildStoryScenesFromContent(title, plainText, photos);
                     }
                     if (prevCollection !== targetChannel) {
-                        await db.collection(targetChannel).add({
+                        const movedRef = await db.collection(targetChannel).add({
                             ...updatedPayload,
                             userEmail: user.email,
                             author: user.email,
                             date: formattedDateTime,
                             createdAtMs: Date.now()
                         });
+                        savedNewsId = movedRef?.id || '';
                         await db.collection(prevCollection).doc(editDocId).delete();
                     } else {
                         await db.collection(targetChannel).doc(editDocId).update(updatedPayload);
@@ -2526,13 +2652,26 @@
                         newPayload.storyScenes = buildStoryScenesFromContent(title, plainText, photos);
                     }
                     const createdRef = await db.collection(targetChannel).add(newPayload);
-                    closeAddNewsModal();
-                    if (openAfterCreate && createdRef?.id) {
-                        window.location.href = `news.html?id=${encodeURIComponent(createdRef.id)}&channel=${encodeURIComponent(targetChannel)}&region=${encodeURIComponent(currentRegionKey)}&city=${encodeURIComponent(currentCityKey)}`;
-                        return;
-                    }
+                    savedNewsId = createdRef?.id || '';
                 }
+
+                try {
+                    await syncNewsToActivityFeed(user, {
+                        savedCollection,
+                        savedNewsId,
+                        title,
+                        cityLabel: boundCityName || currentCityTitle,
+                        rubric,
+                        isUpdate
+                    });
+                } catch (mirrorErr) {
+                    console.warn("Матеріал збережено, але запис у activity_feed не створено:", mirrorErr);
+                }
+
                 closeAddNewsModal();
+                if (!isUpdate && openAfterCreate && savedNewsId && !String(savedNewsId).startsWith('legacy_')) {
+                    window.location.href = `news.html?id=${encodeURIComponent(savedNewsId)}&channel=${encodeURIComponent(savedCollection)}&region=${encodeURIComponent(currentRegionKey)}&city=${encodeURIComponent(currentCityKey)}`;
+                }
             } catch (err) {
                 alert("Помилка збереження матеріалу: " + err.message);
             }
@@ -2595,9 +2734,10 @@
                 </div>
                 <div class="px-4 py-3 border-t border-slate-200 bg-slate-50/70 flex items-center justify-between gap-2 text-[11px]">
                     <span class="text-slate-500 truncate">${escapeHtml(authorEmail ? authorEmail.split('@')[0] : 'Редакція')}</span>
-                    <div class="flex items-center gap-3 shrink-0">
+                    <div class="flex items-center gap-2.5 shrink-0">
                         ${editable ? `<button type="button" onclick="openEditNewsModal('${escapeAttr(col)}', '${docIdSafe}', ${legacyIdxSafe})" class="font-bold text-slate-600 hover:text-slate-900 flex items-center gap-1 cursor-pointer"><i class="fa-solid fa-pen"></i> Редагувати</button>` : ''}
-                        <a href="${escapeAttr(articleHref)}" class="font-bold text-slate-700 hover:text-slate-900">Читати матеріал ➔</a>
+                        ${editable ? `<button type="button" onclick="deleteCityNews('${escapeAttr(col)}', '${docIdSafe}', ${legacyIdxSafe})" class="font-bold text-rose-600 hover:text-rose-800 flex items-center gap-1 cursor-pointer" title="Видалити"><i class="fa-solid fa-trash"></i></button>` : ''}
+                        <a href="${escapeAttr(articleHref)}" class="font-bold text-slate-700 hover:text-slate-900">Читати ➔</a>
                     </div>
                 </div>
             `;

@@ -702,7 +702,11 @@
         import { getFirestore, collection, addDoc, query, orderBy, onSnapshot, doc, deleteDoc, updateDoc, setDoc, getDoc, serverTimestamp, arrayUnion, arrayRemove } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
         import { escapeHtml, safeUrl } from "./js/dom-security.js";
 
-        const ADMIN_EMAIL = "kostopilservice@gmail.com";
+        const ADMIN_EMAILS = [
+            "kostopilservice@gmail.com",
+            "admin@neoservice.ks.ua",
+            "olegdriganec@gmail.com"
+        ];
         const USD_TO_UAH_RATE = 45.41;
         const FALLBACK_CAR_IMAGE = "https://images.unsplash.com/photo-1533473359331-0135ef1b58bf?w=800";
 
@@ -716,6 +720,10 @@
         let activeDetailAdId = null;
         let initialCategoryApplied = false;
         const galleryStore = new Map();
+
+        function isAdminUser(user) {
+            return Boolean(user && user.email && ADMIN_EMAILS.includes(user.email.toLowerCase().trim()));
+        }
 
         function escapeHTML(str) {
             return escapeHtml(str);
@@ -864,6 +872,9 @@
                 sourceCollection,
                 sourceId,
                 sourcePage: 'auto.html',
+                userId: currentUser?.uid || '',
+                actorEmail: currentUser?.email || '',
+                hidden: false,
                 createdAt: serverTimestamp()
             };
 
@@ -876,6 +887,17 @@
             const created = await addDoc(collection(db, 'activity_feed'), payload);
             return created.id;
         };
+
+        async function deleteListingWithFeed(listingId) {
+            if (!listingId) return;
+            const feedEventId = `auto_listings_${listingId}`.replace(/[^a-zA-Z0-9_-]/g, '_');
+            try {
+                await deleteDoc(doc(db, 'activity_feed', feedEventId));
+            } catch (feedErr) {
+                console.warn('Не вдалося видалити пов\'язану подію з activity_feed:', feedErr.message);
+            }
+            await deleteDoc(doc(db, 'auto_listings', listingId));
+        }
 
         function getActorDisplayName(user) {
             if (!user) return 'Учасник автобазару';
@@ -1113,7 +1135,7 @@
         };
 
         window.saveAdminBanner = async function() {
-            if (!currentUser || currentUser.email !== ADMIN_EMAIL) {
+            if (!currentUser || !isAdminUser(currentUser)) {
                 alert("Доступ заборонено!");
                 return;
             }
@@ -1145,7 +1167,7 @@
         };
 
         window.deleteAdminBanner = async function(bannerId) {
-            if (!currentUser || currentUser.email !== ADMIN_EMAIL) return;
+            if (!currentUser || !isAdminUser(currentUser)) return;
             if (confirm("Видалити цей баннер?")) {
                 try { await deleteDoc(doc(db, "ad_banners", bannerId)); } catch (err) {}
             }
@@ -1158,7 +1180,7 @@
             const adminBtn = document.getElementById('adminAddBannerBtn');
 
             if (adminBtn) {
-                if (user && user.email === ADMIN_EMAIL) adminBtn.classList.remove('hidden');
+                if (user && isAdminUser(user)) adminBtn.classList.remove('hidden');
                 else adminBtn.classList.add('hidden');
             }
 
@@ -1210,7 +1232,7 @@
             }
             if (currentBannerIndex >= bannerList.length) currentBannerIndex = 0;
             const item = bannerList[currentBannerIndex];
-            const isAdmin = currentUser && currentUser.email === ADMIN_EMAIL;
+            const isAdmin = currentUser && isAdminUser(currentUser);
             const safeBannerId = escapeHTML(item.id);
             const safeHref = safeLink(item.targetUrl, '#');
             const safeImg = safeImageUrl(item.imgUrl, FALLBACK_CAR_IMAGE);
@@ -1500,7 +1522,7 @@
             const priceUah = Math.round(priceUsd * USD_TO_UAH_RATE);
             const cardType = item.type || 'auto';
             const isPart = (cardType === 'parts' || cardType === 'part' || item.category === 'Автозапчастини');
-            const isOwnerOrAdmin = currentUser && (currentUser.email === ADMIN_EMAIL || currentUser.email === item.userEmail);
+            const isOwnerOrAdmin = currentUser && (isAdminUser(currentUser) || currentUser.email === item.userEmail);
             const pubDateFormatted = escapeHTML(formatTimeAgo(item.createdAt, item.dateStr));
 
             let rawCity = (item.city || 'Костопіль').replace(/,/g, '').trim();
@@ -1741,6 +1763,8 @@
             if (!currentUser) return;
             if (confirm("Видалити це повідомлення?")) {
                 try {
+                    const commentFeedId = `auto_comments_${commentId}`.replace(/[^a-zA-Z0-9_-]/g, '_');
+                    try { await deleteDoc(doc(db, "activity_feed", commentFeedId)); } catch (e) {}
                     await deleteDoc(doc(db, "auto_listings", docId, "comments", commentId));
                 } catch (err) {
                     alert("Помилка видалення: " + err.message);
@@ -1776,7 +1800,7 @@
                 snapshot.forEach((cDoc) => {
                     const c = cDoc.data();
                     const isSeller = sellerEmail && c.authorEmail && c.authorEmail.toLowerCase() === sellerEmail.toLowerCase();
-                    const canDelete = currentUser && (currentUser.email === ADMIN_EMAIL || currentUser.email === c.authorEmail || currentUser.email === sellerEmail);
+                    const canDelete = currentUser && (isAdminUser(currentUser) || currentUser.email === c.authorEmail || currentUser.email === sellerEmail);
                     const timeStr = escapeHTML(formatTimeAgo(c.createdAt));
                     const authorDisplay = c.authorEmail ? c.authorEmail.split('@')[0] : 'Користувач';
                     const safeAuthor = escapeHTML(authorDisplay);
@@ -1811,7 +1835,7 @@
         window.deleteDetailProduct = async function(id) {
             if (confirm("Видалити це оголошення з бази?")) {
                 try {
-                    await deleteDoc(doc(db, "auto_listings", id));
+                    await deleteListingWithFeed(id);
                     closeAutoDetail();
                     alert("Оголошення видалено!");
                 } catch (err) {
@@ -1834,7 +1858,7 @@
             const cardType = item.type || 'auto';
             const isPart = (cardType === 'parts' || cardType === 'part' || item.category === 'Автозапчастини');
 
-            const isOwnerOrAdmin = currentUser && (currentUser.email === ADMIN_EMAIL || currentUser.email === item.userEmail);
+            const isOwnerOrAdmin = currentUser && (isAdminUser(currentUser) || currentUser.email === item.userEmail);
             const isFav = userFavoritesList.includes(docId);
             const pubDateFormatted = escapeHTML(formatTimeAgo(item.createdAt, item.dateStr));
 
@@ -1976,7 +2000,7 @@
             }
 
             if (userFavoritesList.length === 0) {
-                container.innerHTML = `<p class="text-gray-400 text-xs italic col-span-full">У вас поки немає обраних оголошень. Натисніть на сердечко ❤️ на будь-якій картці, щоб додати її сюди.</p>`;
+                container.innerHTML = `<p class="text-gray-400 text-xs italic col-span-full">У вас поки немає обраних оголошень. Натисніть на сердечко ❤️ на будь-якій картці, щоб додати його сюди.</p>`;
                 return;
             }
 
@@ -2031,7 +2055,7 @@
             const id = e.currentTarget.getAttribute('data-id');
             if (confirm("Видалити це оголошення з бази?")) {
                 try {
-                    await deleteDoc(doc(db, "auto_listings", id));
+                    await deleteListingWithFeed(id);
                     alert("Оголошення видалено!");
                 } catch (err) {
                     alert("Помилка: " + err.message);
@@ -2201,3 +2225,4 @@
     </script>
 </body>
 </html>
+

@@ -836,6 +836,52 @@
         let currentGalleryPhotos = [];
         let currentPhotoIndex = 0;
 
+        // Універсальна функція публікації події у колекцію activity_feed для усіх сторінок порталу
+        window.publishPortalActivity = async function({
+            type = 'listing',
+            icon = '🚘',
+            badge = 'АВТОБАЗАР',
+            actor = 'Учасник спільноти',
+            actionText = 'додав автооголошення',
+            title = '',
+            targetUrl = 'auto.html',
+            sourceCollection = 'auto_listings',
+            sourceId = ''
+        } = {}) {
+            const cleanTitle = String(title || '').trim();
+            const shortTitle = cleanTitle.length > 100
+                ? cleanTitle.slice(0, 97).trim() + '...'
+                : cleanTitle;
+
+            const payload = {
+                type,
+                icon,
+                badge,
+                actor: String(actor || 'Учасник спільноти').trim(),
+                actionText: String(actionText || 'додав автооголошення').trim(),
+                title: shortTitle,
+                targetUrl: safeLink(targetUrl, 'auto.html'),
+                sourceCollection,
+                sourceId,
+                sourcePage: 'auto.html',
+                createdAt: serverTimestamp()
+            };
+
+            if (sourceCollection && sourceId) {
+                const eventDocId = `${sourceCollection}_${sourceId}`.replace(/[^a-zA-Z0-9_-]/g, '_');
+                await setDoc(doc(db, 'activity_feed', eventDocId), payload, { merge: true });
+                return eventDocId;
+            }
+
+            const created = await addDoc(collection(db, 'activity_feed'), payload);
+            return created.id;
+        };
+
+        function getActorDisplayName(user) {
+            if (!user) return 'Учасник автобазару';
+            return (user.displayName || (user.email ? user.email.split('@')[0] : '') || 'Учасник автобазару').trim();
+        }
+
         function resolveTabFromValue(rawVal) {
             const val = String(rawVal || '').toLowerCase().trim();
             if (!val) return null;
@@ -1337,16 +1383,58 @@
                 payload.topBadge = "ТОП";
             }
 
+            const submitBtn = document.getElementById('submitFormBtn');
+            const originalBtnHtml = submitBtn ? submitBtn.innerHTML : '';
+            if (submitBtn) {
+                submitBtn.disabled = true;
+                submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Збереження...';
+            }
+
             try {
+                const isPart = listingType === 'part';
+                const actorName = getActorDisplayName(currentUser);
+                const summaryTitle = `${payload.title} • ${priceVal.toLocaleString()} $ (${city || 'Україна'})`;
+
                 if (editingId) {
                     await updateDoc(doc(db, "auto_listings", editingId), payload);
+                    try {
+                        await window.publishPortalActivity({
+                            type: 'listing',
+                            icon: isPart ? '⚙️' : '🚘',
+                            badge: isPart ? 'ЗАПЧАСТИНИ' : 'АВТОБАЗАР',
+                            actor: actorName,
+                            actionText: isPart ? 'оновив запчастину в каталозі' : 'оновив автооголошення',
+                            title: summaryTitle,
+                            targetUrl: `auto.html?id=${encodeURIComponent(editingId)}`,
+                            sourceCollection: 'auto_listings',
+                            sourceId: `${editingId}_edit_${Date.now()}`
+                        });
+                    } catch (feedErr) {
+                        console.warn('Оголошення оновлено, але не вдалося продублювати в activity_feed:', feedErr.message);
+                    }
                     alert("Оголошення успішно оновлено!");
                 } else {
                     payload.userEmail = currentUser.email;
                     payload.userId = currentUser.uid;
                     payload.dateStr = new Date().toLocaleDateString('uk-UA');
                     payload.createdAt = serverTimestamp();
-                    await addDoc(collection(db, "auto_listings"), payload);
+
+                    const createdRef = await addDoc(collection(db, "auto_listings"), payload);
+                    try {
+                        await window.publishPortalActivity({
+                            type: 'listing',
+                            icon: isPart ? '⚙️' : '🚘',
+                            badge: isPart ? 'ЗАПЧАСТИНИ' : 'АВТОБАЗАР',
+                            actor: actorName,
+                            actionText: isPart ? 'опублікував автозапчастину' : 'опублікував автооголошення',
+                            title: summaryTitle,
+                            targetUrl: `auto.html?id=${encodeURIComponent(createdRef.id)}`,
+                            sourceCollection: 'auto_listings',
+                            sourceId: createdRef.id
+                        });
+                    } catch (feedErr) {
+                        console.warn('Оголошення збережено, але не вдалося додати в activity_feed:', feedErr.message);
+                    }
                     alert("Оголошення успішно збережено та додано у базу!");
                 }
 
@@ -1355,6 +1443,11 @@
                 document.getElementById('newAdFormCard').classList.add('hidden');
             } catch (err) {
                 alert("Помилка при збереженні: " + err.message);
+            } finally {
+                if (submitBtn) {
+                    submitBtn.disabled = false;
+                    submitBtn.innerHTML = originalBtnHtml;
+                }
             }
         });
 
@@ -1614,12 +1707,30 @@
             if (!text) return;
 
             try {
-                await addDoc(collection(db, "auto_listings", docId, "comments"), {
+                const commentRef = await addDoc(collection(db, "auto_listings", docId, "comments"), {
                     text: text,
                     authorEmail: currentUser.email,
                     authorUid: currentUser.uid,
                     createdAt: serverTimestamp()
                 });
+
+                try {
+                    const adItem = allListingsData.find(p => p.id === docId);
+                    await window.publishPortalActivity({
+                        type: 'comment',
+                        icon: '💬',
+                        badge: 'АВТОБАЗАР',
+                        actor: getActorDisplayName(currentUser),
+                        actionText: `залишив запитання до «${adItem?.title || 'оголошення'}»`,
+                        title: text,
+                        targetUrl: `auto.html?id=${encodeURIComponent(docId)}`,
+                        sourceCollection: 'auto_comments',
+                        sourceId: commentRef.id
+                    });
+                } catch (feedErr) {
+                    console.warn('Коментар збережено, але не вдалося додати в activity_feed:', feedErr.message);
+                }
+
                 input.value = '';
             } catch (err) {
                 alert("Помилка надсилання повідомлення: " + err.message);

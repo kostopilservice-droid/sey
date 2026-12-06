@@ -340,6 +340,7 @@
           <details style="margin-bottom: 12px; background: #f1f5f9; padding: 8px; border-radius: 6px; border: 1px solid #cbd5e1;">
             <summary style="font-weight: bold; color: #1e3a8a; cursor: pointer; font-size: 0.85rem;">➕ Подати нову заявку</summary>
             <form id="newRequestForm" style="margin-top: 8px; display: flex; flex-direction: column; gap: 6px;">
+              <input type="text" id="reqActorName" placeholder="Ваше ім'я або підпис (опціонально)" style="padding: 6px; border-radius: 4px; border: 1px solid #cbd5e1; outline: none; background: white; font-size: 0.8rem;" />
               <select id="reqCategory" style="padding: 6px; border-radius: 4px; border: 1px solid #cbd5e1; outline: none; background: white; font-size: 0.8rem;" required>
                 <option value="Сервіс ПК/Оргтехніки">💻 Ремонт ПК / Оргтехніки</option>
                 <option value="Автоелектрика">🚗 Автоелектрика та діагностика</option>
@@ -443,6 +444,70 @@
             <span style="font-size: 0.75rem; color: #dc2626; font-weight: bold; margin-top: 12px; display: inline-block;">Дізнатись &rarr;</span>
           </div>
         </a>
+
+      </div>
+    </section>
+
+    <!-- ================= ЖИВИЙ ПОТІК ПОДІЙ ПОРТАЛУ (МЕСЕНДЖЕР-ФОРМАТ) ================= -->
+    <section id="portal-live-stream" style="max-width: 1100px; width: 100%; margin: 22px auto; padding: 0 15px; box-sizing: border-box;">
+      <div class="bg-white rounded-[10px] shadow-[0_4px_6px_rgba(0,0,0,0.05)] border-t-4 border-t-[#1e3a8a] border-x border-b border-slate-200 overflow-hidden">
+
+        <!-- Шапка потоку подій -->
+        <div class="px-4 py-3.5 bg-slate-50/90 border-b border-slate-200 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+          <div class="flex items-center gap-2.5">
+            <div class="w-9 h-9 rounded-lg bg-[#1e3a8a] text-white flex items-center justify-center shadow-sm shrink-0">
+              <i class="fa-solid fa-satellite-dish text-sm"></i>
+            </div>
+            <div>
+              <div class="flex items-center gap-2 flex-wrap">
+                <h2 class="text-base sm:text-lg font-extrabold text-slate-800 m-0 leading-tight">Живий потік подій порталу</h2>
+                <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-100 text-emerald-700 border border-emerald-200">
+                  <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-ping"></span>
+                  ОНЛАЙН
+                </span>
+              </div>
+              <p class="text-[11px] text-slate-500 m-0">Дата і час • Особа / клієнт • Значок та подія з усього порталу • Найсвіжіші зверху</p>
+            </div>
+          </div>
+
+          <!-- Пошук, тип події та період (зокрема за останні 30 днів) -->
+          <div class="flex items-center gap-2 flex-wrap">
+            <div class="relative flex-1 sm:flex-initial min-w-[170px]">
+              <i class="fa-solid fa-magnifying-glass text-slate-400 text-xs absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+              <input type="text" id="streamSearchInput" oninput="renderPortalStream()" placeholder="Пошук за особою або подією..." class="w-full pl-8 pr-3 py-1.5 text-xs border border-slate-300 rounded-lg bg-white text-slate-800 outline-none focus:border-[#1e3a8a]">
+            </div>
+            <select id="streamTypeFilter" onchange="renderPortalStream()" class="px-2.5 py-1.5 text-xs font-semibold border border-slate-300 rounded-lg bg-white text-slate-700 outline-none focus:border-[#1e3a8a]">
+              <option value="all">Усі події</option>
+              <option value="listing">📢 Оголошення / Події</option>
+              <option value="news">📰 Новини</option>
+              <option value="feedback">✉️ Звернення / Сервіс</option>
+              <option value="register">👤 Реєстрації</option>
+            </select>
+            <select id="streamPeriodFilter" onchange="renderPortalStream()" class="px-2.5 py-1.5 text-xs font-semibold border border-slate-300 rounded-lg bg-white text-slate-700 outline-none focus:border-[#1e3a8a]">
+              <option value="all">Весь час</option>
+              <option value="today">Сьогодні</option>
+              <option value="week">За 7 днів</option>
+              <option value="month">За останні 30 днів</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Стрічка повідомлень як у месенджері (кожне повідомлення окремо, свіжі зверху) -->
+        <div id="portalStreamList" class="p-4 bg-[#f8fafc] max-h-[520px] overflow-y-auto space-y-2.5">
+          <div class="text-center py-6 text-xs text-slate-500">Завантаження потоку подій...</div>
+        </div>
+
+        <!-- Нижній рядок: історія + мотивація додати звернення / зворотний зв'язок -->
+        <div class="px-4 py-3 bg-white border-t border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+          <div class="flex items-center gap-2 flex-wrap">
+            <button type="button" id="streamLoadMoreBtn" onclick="loadMorePortalStream()" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 rounded-lg text-xs font-bold cursor-pointer transition-colors">
+              <i class="fa-solid fa-clock-rotate-left mr-1 text-[#1e3a8a]"></i> Показати попередні події
+            </button>
+            <span class="text-[11px] text-slate-500">Опублікуйте звернення або подію — ваше ім'я одразу з'явиться нагорі стрічки.</span>
+          </div>
+
+        
+        </div>
 
       </div>
     </section>
@@ -1004,7 +1069,7 @@
         <p>&copy; 2026 Neoservice.ks.ua — Міський інформаційно-рекламний портал та нерухомість.</p>
     </footer>
 
-    <!-- СКРИПТ СТРІЧКИ DISCOVER ТА БАЗОВИХ ДАНИХ -->
+    <!-- СКРИПТ СТРІЧКИ DISCOVER, ПОТОКУ ПОДІЙ ТА БАЗОВИХ ДАНИХ -->
     <script>
       let currentSlideIdx = 0;
 
@@ -1050,6 +1115,23 @@
         const tmp = document.createElement('div');
         tmp.innerHTML = String(html);
         return (tmp.textContent || tmp.innerText || '').trim();
+      }
+
+      function escapeHtmlSafe(val) {
+        return String(val ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function safeRelativeUrl(url, fallback = 'baza.html') {
+        if (!url || typeof url !== 'string') return fallback;
+        const trimmed = url.trim();
+        if (/^(https?:\/\/|\/|\.\/|\.\.\/|[a-zA-Z0-9_-]+\.html(\?.*)?$)/i.test(trimmed)) {
+          return escapeHtmlSafe(trimmed);
+        }
+        return fallback;
       }
 
       const HIDDEN_DISCOVER_STORAGE_KEY = 'neoservice_hidden_home_posts_v1';
@@ -1190,6 +1272,147 @@
       let firestoreBazaPostsCollectionItems = [];
       let currentDiscoverFilter = 'all';
       let showAllDiscoverCards = false;
+
+      // Стан потоку подій порталу (activity_feed + резерв з публікацій)
+      let liveStreamEvents = [];
+      let olderStreamEvents = [];
+      let streamLastDoc = null;
+      let streamExhausted = false;
+
+      const STREAM_BADGES = {
+        listing: { icon: '📢', label: 'Подія / Оголошення', border: '#16a34a', bg: 'bg-emerald-50', text: 'text-emerald-700', url: 'baza.html' },
+        news: { icon: '📰', label: 'Новини', border: '#0284c7', bg: 'bg-sky-50', text: 'text-sky-700', url: 'news.html' },
+        feedback: { icon: '✉️', label: 'Звернення / Сервіс', border: '#d97706', bg: 'bg-amber-50', text: 'text-amber-700', url: 'account.html' },
+        register: { icon: '👤', label: 'Учасник', border: '#7c3aed', bg: 'bg-violet-50', text: 'text-violet-700', url: 'account.html' }
+      };
+
+      function getEventMillis(ts) {
+        if (!ts) return Date.now();
+        if (typeof ts.toMillis === 'function') return ts.toMillis();
+        if (typeof ts.seconds === 'number') return ts.seconds * 1000;
+        const parsed = new Date(ts).getTime();
+        return Number.isNaN(parsed) ? 0 : parsed;
+      }
+
+      function formatStreamDateTime(ts) {
+        const ms = getEventMillis(ts);
+        const d = new Date(ms || Date.now());
+        return d.toLocaleString('uk-UA', {
+          day: '2-digit',
+          month: '2-digit',
+          year: 'numeric',
+          hour: '2-digit',
+          minute: '2-digit'
+        });
+      }
+
+      function renderPortalStream() {
+        const listEl = document.getElementById('portalStreamList');
+        if (!listEl) return;
+
+        const qText = (document.getElementById('streamSearchInput')?.value || '').trim().toLowerCase();
+        const typeVal = document.getElementById('streamTypeFilter')?.value || 'all';
+        const periodVal = document.getElementById('streamPeriodFilter')?.value || 'all';
+
+        const merged = new Map();
+        [...liveStreamEvents, ...olderStreamEvents].forEach((ev) => {
+          merged.set(ev.id, ev);
+        });
+
+        // Якщо activity_feed ще порожній, показуємо свіжі публікації з бази як живі події
+        if (merged.size === 0) {
+          const fromArticles = [...firestoreArticlesCollectionItems, ...firestoreBazaPostsCollectionItems].map((pub) => ({
+            id: `pub-${pub.id}`,
+            type: pub.category === 'city_news' ? 'news' : 'listing',
+            icon: '📢',
+            badge: pub.source || 'NEOSERVICE',
+            actor: 'Редакція порталу',
+            actionText: 'опублікував матеріал',
+            title: pub.title,
+            targetUrl: pub.link || 'baza.html',
+            createdAt: pub.sortTimestamp || Date.now()
+          }));
+          fromArticles.forEach((ev) => merged.set(ev.id, ev));
+        }
+
+        const sorted = Array.from(merged.values()).sort(
+          (a, b) => getEventMillis(b.createdAt) - getEventMillis(a.createdAt)
+        );
+
+        const nowMs = Date.now();
+        const dayMs = 24 * 60 * 60 * 1000;
+        const startOfDayMs = (() => {
+          const d = new Date();
+          d.setHours(0, 0, 0, 0);
+          return d.getTime();
+        })();
+
+        const filtered = sorted.filter((ev) => {
+          const typeOk = typeVal === 'all' || ev.type === typeVal;
+          const evMs = getEventMillis(ev.createdAt);
+
+          let periodOk = true;
+          if (periodVal === 'today') periodOk = evMs >= startOfDayMs;
+          else if (periodVal === 'week') periodOk = evMs >= nowMs - 7 * dayMs;
+          else if (periodVal === 'month') periodOk = evMs >= nowMs - 30 * dayMs;
+
+          const hay = `${ev.actor || ''} ${ev.badge || ''} ${ev.actionText || ''} ${ev.title || ''}`.toLowerCase();
+          const searchOk = !qText || hay.includes(qText);
+
+          return typeOk && periodOk && searchOk;
+        });
+
+        if (filtered.length === 0) {
+          listEl.innerHTML = `<div class="text-center py-6 text-xs text-slate-500">За обраними параметрами подій поки немає. Додайте звернення або подію — ваш запис з'явиться зверху.</div>`;
+          return;
+        }
+
+        listEl.innerHTML = filtered.map((ev, idx) => {
+          const meta = STREAM_BADGES[ev.type] || STREAM_BADGES.listing;
+          const isFresh = idx === 0 || (nowMs - getEventMillis(ev.createdAt)) < 120000;
+          const safeIcon = escapeHtmlSafe(ev.icon || meta.icon);
+          const safeBadge = escapeHtmlSafe(ev.badge || meta.label);
+          const safeActor = escapeHtmlSafe(ev.actor || 'Учасник спільноти');
+          const safeAction = escapeHtmlSafe(ev.actionText || 'додав подію');
+          const safeTitle = escapeHtmlSafe(ev.title || '');
+          const safeTime = escapeHtmlSafe(formatStreamDateTime(ev.createdAt));
+          const safeUrl = safeRelativeUrl(ev.targetUrl || meta.url, meta.url);
+
+          return `
+            <div style="border-left: 4px solid ${meta.border};" class="bg-white border border-slate-200 rounded-lg px-3.5 py-2.5 shadow-[0_1px_3px_rgba(0,0,0,0.04)] flex flex-col gap-1 transition-colors hover:border-blue-300">
+              <div class="flex items-center justify-between gap-2 flex-wrap text-[11px] text-slate-500">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span class="${meta.bg} ${meta.text} font-bold px-2 py-0.5 rounded-full text-[10px]">${safeIcon} ${safeBadge}</span>
+                  <strong class="text-slate-900 text-xs font-bold">${safeActor}</strong>
+                  <span>${safeAction}</span>
+                  ${isFresh ? `<span class="bg-emerald-100 text-emerald-700 text-[10px] font-extrabold px-1.5 py-0.2 rounded-full">СВІЖЕ</span>` : ''}
+                </div>
+                <span class="text-slate-400 font-medium whitespace-nowrap"><i class="fa-regular fa-clock mr-1"></i>${safeTime}</span>
+              </div>
+              <div class="flex items-center justify-between gap-3 flex-wrap">
+                <div class="text-xs sm:text-sm font-semibold text-slate-800">${safeTitle || 'Оновлення на порталі'}</div>
+                <a href="${safeUrl}" class="text-xs font-bold text-[#1e3a8a] hover:underline no-underline whitespace-nowrap">Перейти &rarr;</a>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      window.setLiveStreamItems = function(items, lastDoc = null, exhausted = false) {
+        liveStreamEvents = Array.isArray(items) ? items : [];
+        if (lastDoc && !streamLastDoc) streamLastDoc = lastDoc;
+        if (exhausted) streamExhausted = true;
+        renderPortalStream();
+      };
+
+      window.appendOlderStreamItems = function(items, lastDoc = null, exhausted = false) {
+        if (Array.isArray(items) && items.length > 0) {
+          olderStreamEvents = [...olderStreamEvents, ...items];
+        }
+        if (lastDoc) streamLastDoc = lastDoc;
+        if (exhausted) streamExhausted = true;
+        renderPortalStream();
+      };
 
       function getCombinedDiscoverArticles() {
         const combinedFirestore = [...firestoreArticlesCollectionItems, ...firestoreBazaPostsCollectionItems];
@@ -1451,6 +1674,7 @@
         }
         renderDiscoverTabs();
         renderDiscoverGrid(currentDiscoverFilter);
+        renderPortalStream();
         if (typeof window.onFeedUpdatedForHiddenBadge === 'function') {
           window.onFeedUpdatedForHiddenBadge();
         }
@@ -1470,6 +1694,7 @@
       document.addEventListener('DOMContentLoaded', () => {
           renderDiscoverTabs();
           renderDiscoverGrid('all');
+          renderPortalStream();
 
           const regionGroups = document.querySelectorAll('.region-group');
           const tooltip = document.getElementById('map-tooltip');
@@ -1540,7 +1765,6 @@
       const auth = getAuth(app);
       const db = getFirestore(app);
 
-      // Список адміністраторів з правами керування банерами, прихованими публікаціями та бекапами
       const ADMIN_EMAILS = [
           'kostopilservice@gmail.com',
           'olegdriganec@gmail.com'
@@ -1554,12 +1778,10 @@
           return isAdminUser(auth.currentUser);
       };
 
-      // --- Масштабування для 1 000 000+ публікацій ---
-      // 1. Головна стрічка читає лише свіжу вибірку через limit(HOME_FEED_LIMIT), щоб не тягнути мільйони документів у клієнтську пам'ять.
-      // 2. Приховані публікації запитуються точковим індексним фільтром where('hideOnHome', '==', true) + limit(HIDDEN_PAGE_SIZE) + курсором startAfter(lastDoc).
-      // 3. Локальний список localStorage використовується лише як миттєвий запасний кеш, якщо запис у Firestore недоступний через правила безпеки.
       const HOME_FEED_LIMIT = 45;
       const HIDDEN_PAGE_SIZE = 50;
+      const STREAM_BATCH_SIZE = 30;
+      let lastStreamFirestoreDoc = null;
 
       let hiddenPostsCursorMap = {
           articles: null,
@@ -1633,6 +1855,101 @@
           };
       }
 
+      // Живий потік подій порталу (activity_feed) з автоматичним сортуванням за датою/часом (свіжі зверху)
+      function listenToPortalActivityStream() {
+          const qStream = query(
+              collection(db, "activity_feed"),
+              orderBy("createdAt", "desc"),
+              limit(STREAM_BATCH_SIZE)
+          );
+
+          onSnapshot(qStream, (snapshot) => {
+              const items = [];
+              snapshot.forEach((docSnap) => {
+                  const d = docSnap.data() || {};
+                  items.push({
+                      id: docSnap.id,
+                      type: d.type || 'listing',
+                      icon: d.icon || '',
+                      badge: d.badge || 'NEOSERVICE',
+                      actor: d.actor || 'Учасник спільноти',
+                      actionText: d.actionText || 'додав подію',
+                      title: d.title || '',
+                      targetUrl: d.targetUrl || 'baza.html',
+                      createdAt: d.createdAt || Date.now()
+                  });
+              });
+
+              if (!lastStreamFirestoreDoc && snapshot.docs.length > 0) {
+                  lastStreamFirestoreDoc = snapshot.docs[snapshot.docs.length - 1];
+              }
+              window.setLiveStreamItems(items, lastStreamFirestoreDoc, snapshot.docs.length < STREAM_BATCH_SIZE);
+          }, (err) => {
+              console.warn("Помилка синхронізації activity_feed:", err.message);
+              renderPortalStream();
+          });
+      }
+
+      window.loadMorePortalStream = async function() {
+          const btn = document.getElementById('streamLoadMoreBtn');
+          if (!lastStreamFirestoreDoc) {
+              if (btn) {
+                  btn.disabled = true;
+                  btn.textContent = 'Усі події завантажено';
+              }
+              return;
+          }
+
+          if (btn) {
+              btn.disabled = true;
+              btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-1"></i> Завантаження...';
+          }
+
+          try {
+              const nextQ = query(
+                  collection(db, "activity_feed"),
+                  orderBy("createdAt", "desc"),
+                  startAfter(lastStreamFirestoreDoc),
+                  limit(STREAM_BATCH_SIZE)
+              );
+              const snap = await getDocs(nextQ);
+              const older = [];
+              snap.forEach((docSnap) => {
+                  const d = docSnap.data() || {};
+                  older.push({
+                      id: docSnap.id,
+                      type: d.type || 'listing',
+                      icon: d.icon || '',
+                      badge: d.badge || 'NEOSERVICE',
+                      actor: d.actor || 'Учасник спільноти',
+                      actionText: d.actionText || 'додав подію',
+                      title: d.title || '',
+                      targetUrl: d.targetUrl || 'baza.html',
+                      createdAt: d.createdAt || 0
+                  });
+              });
+
+              const nextCursor = snap.docs.length > 0 ? snap.docs[snap.docs.length - 1] : null;
+              window.appendOlderStreamItems(older, nextCursor, snap.docs.length < STREAM_BATCH_SIZE);
+
+              if (btn) {
+                  if (snap.docs.length < STREAM_BATCH_SIZE) {
+                      btn.disabled = true;
+                      btn.textContent = 'Більше подій немає';
+                  } else {
+                      btn.disabled = false;
+                      btn.innerHTML = '<i class="fa-solid fa-clock-rotate-left mr-1 text-[#1e3a8a]"></i> Показати попередні події';
+                  }
+              }
+          } catch (err) {
+              console.warn("Помилка підвантаження історії подій:", err.message);
+              if (btn) {
+                  btn.disabled = false;
+                  btn.innerHTML = '<i class="fa-solid fa-clock-rotate-left mr-1 text-[#1e3a8a]"></i> Показати попередні події';
+              }
+          }
+      };
+
       function updateHiddenBadgeCount() {
           const badge = document.getElementById('hiddenPostsBadge');
           if (!badge) return;
@@ -1646,7 +1963,6 @@
           updateHiddenBadgeCount();
       };
 
-      // Жива синхронізація лише обмеженої свіжої вибірки для головної сторінки (оптимізовано під 1M+ записів)
       function listenToBazaArticlesFeed() {
           const articlesQuery = query(
               collection(db, "articles"),
@@ -1687,7 +2003,6 @@
           });
       }
 
-      // Точковий запит прихованих публікацій з пагінацією (працює навіть при мільйонах публікацій у базі)
       async function fetchHiddenPageFromCollection(colName, resetCursor = false) {
           if (resetCursor) {
               if (colName === 'articles') {
@@ -1732,7 +2047,6 @@
               }
               return items;
           } catch (err) {
-              // Запасний шлях без складеного індексу (якщо індекс ще не створено у Firestore Console)
               try {
                   const fallbackQ = query(
                       collection(db, colName),
@@ -1755,7 +2069,6 @@
           }
       }
 
-      // Додає локально приховані ID (якщо оновлення поля hideOnHome в Firestore було заблоковано правилами)
       async function hydrateLocalOnlyHiddenItems() {
           const localIds = getLocalHiddenDiscoverIds();
           const extra = [];
@@ -1902,7 +2215,6 @@
           const found = loadedHiddenPostsCache.find(x => String(x.id) === String(compositeId));
           if (!found) return;
           window.closeHiddenPostsModal();
-          // Тимчасово підкладаємо об'єкт у локальний перегляд модального вікна
           const tempList = getCombinedDiscoverArticles();
           if (!tempList.some(x => x.id === found.id)) {
               if (found.collectionName === 'articles') {
@@ -1984,6 +2296,7 @@
           }
       };
 
+      listenToPortalActivityStream();
       listenToBazaArticlesFeed();
       listenToBazaPostsFeed();
 
@@ -1999,7 +2312,6 @@
       const adminCollageBtn = document.getElementById('adminCollageBtn');
       const globalAdminBackupTools = document.getElementById('globalAdminBackupTools');
 
-      // Глобальний експорт всієї бази сайту з Firebase та localStorage
       window.exportEntireWebsiteData = async function() {
           const user = auth.currentUser;
           if (!isAdminUser(user)) {
@@ -2013,7 +2325,7 @@
                   localData = JSON.parse(localStorage.getItem('neoservice_ukraine_custom_v5') || '{}');
               } catch(e) {}
 
-              const collectionsToBackup = ['city_portals', 'collage_banners', 'requests', 'articles', 'baza_posts', 'auto_listings', 'sport_news', 'shop_listings', 'spiritual_words', 'real_estate_listings', 'real_estate_sidebar_banner'];
+              const collectionsToBackup = ['city_portals', 'collage_banners', 'requests', 'articles', 'baza_posts', 'auto_listings', 'sport_news', 'shop_listings', 'spiritual_words', 'real_estate_listings', 'real_estate_sidebar_banner', 'activity_feed'];
               let firestoreData = {};
 
               for (let colName of collectionsToBackup) {
@@ -2031,7 +2343,7 @@
               const fullBackupPackage = {
                   app: "Neoservice.ks.ua",
                   exportDate: new Date().toISOString(),
-                  version: "5.5",
+                  version: "5.6",
                   localStorage: localData,
                   firestore: firestoreData
               };
@@ -2049,7 +2361,6 @@
           }
       };
 
-      // Глобальний імпорт та відновлення бази сайту
       window.importEntireWebsiteData = function(event) {
           const user = auth.currentUser;
           if (!isAdminUser(user)) {
@@ -2089,7 +2400,6 @@
           reader.readAsText(file);
       };
 
-      // Перенаправлення з пошуку у Базу Знань
       const mainSearchInput = document.getElementById('mainSearch');
       mainSearchInput?.addEventListener('keypress', function(e) {
         if (e.key === 'Enter') {
@@ -2101,7 +2411,6 @@
         }
       });
 
-      // Вхід / Реєстрація
       loginEmailBtn?.addEventListener('click', async () => {
         const email = document.getElementById('authEmail').value;
         const password = document.getElementById('authPassword').value;
@@ -2113,7 +2422,21 @@
         const email = document.getElementById('authEmail').value;
         const password = document.getElementById('authPassword').value;
         if (!email || !password) return alert('Заповніть email та пароль!');
-        try { await createUserWithEmailAndPassword(auth, email, password); alert('Реєстрація успішна!'); } catch (err) { alert('Помилка реєстрації: ' + err.message); }
+        try {
+          const cred = await createUserWithEmailAndPassword(auth, email, password);
+          const publicName = (cred.user?.displayName || email.split('@')[0] || 'Учасник спільноти').trim();
+          await addDoc(collection(db, "activity_feed"), {
+            type: "register",
+            icon: "👤",
+            badge: "NEOSERVICE",
+            actor: publicName,
+            actionText: "зареєструвався на порталі",
+            title: "Новий учасник спільноти NEOSERVICE",
+            targetUrl: "account.html",
+            createdAt: serverTimestamp()
+          });
+          alert('Реєстрація успішна!');
+        } catch (err) { alert('Помилка реєстрації: ' + err.message); }
       });
 
       googleLoginBtn?.addEventListener('click', async () => {
@@ -2130,7 +2453,6 @@
           if (userEmailDisplay) userEmailDisplay.innerText = user.email;
           loadUserOrders(user.email);
 
-          // ПЕРЕВІРКА АДМІНІСТРАТОРІВ (kostopilservice@gmail.com та olegdriganec@gmail.com)
           const adminActive = isAdminUser(user);
           if (adminActive) {
             if (adminCollageBtn) adminCollageBtn.style.display = 'block';
@@ -2162,14 +2484,32 @@
         const user = auth.currentUser;
         if (!user) return;
         try {
+          const categoryVal = document.getElementById('reqCategory').value;
+          const descVal = document.getElementById('reqDescription').value.trim();
+          const customActor = (document.getElementById('reqActorName')?.value || '').trim();
+          const publicActor = customActor || (user.displayName || user.email?.split('@')[0] || 'Учасник спільноти').trim();
+
           await addDoc(collection(db, "requests"), {
             userEmail: user.email,
-            category: document.getElementById('reqCategory').value,
-            description: document.getElementById('reqDescription').value,
+            clientName: publicActor,
+            category: categoryVal,
+            description: descVal,
             status: "В обробці",
             adminNote: "Заявку прийнято",
             createdAt: serverTimestamp()
           });
+
+          await addDoc(collection(db, "activity_feed"), {
+            type: "feedback",
+            icon: "✉️",
+            badge: "NEOSERVICE",
+            actor: publicActor,
+            actionText: `надіслав звернення (${categoryVal})`,
+            title: descVal.length > 90 ? descVal.slice(0, 87).trim() + '...' : descVal,
+            targetUrl: "account.html",
+            createdAt: serverTimestamp()
+          });
+
           newRequestForm.reset();
           alert('Вашу заявку створено!');
         } catch (err) { alert('Помилка: ' + err.message); }

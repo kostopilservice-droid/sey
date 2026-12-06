@@ -287,12 +287,12 @@
     <main class="max-w-6xl mx-auto px-4 py-8 relative z-10 flex-grow space-y-6">
 
         <div class="flex items-center justify-center gap-2 flex-wrap text-xs">
-            <button onclick="filterCategory('all')" class="cat-btn active px-3.5 py-1.5 rounded-xl border font-bold transition-all shadow-sm">✨ Всі</button>
-            <button onclick="filterCategory('story')" class="cat-btn px-3.5 py-1.5 rounded-xl border font-bold transition-all">📖 Твоя історія</button>
-            <button onclick="filterCategory('scripture')" class="cat-btn px-3.5 py-1.5 rounded-xl border transition-all">📜 Писання</button>
-            <button onclick="filterCategory('inspiration')" class="cat-btn px-3.5 py-1.5 rounded-xl border transition-all">🕊️ Натхнення</button>
-            <button onclick="filterCategory('prayer')" class="cat-btn px-3.5 py-1.5 rounded-xl border transition-all">🙏 Молитва</button>
-            <button onclick="filterCategory('video')" class="cat-btn px-3.5 py-1.5 rounded-xl border transition-all">▶️ YouTube</button>
+            <button onclick="filterCategory('all', this)" class="cat-btn active px-3.5 py-1.5 rounded-xl border font-bold transition-all shadow-sm">✨ Всі</button>
+            <button onclick="filterCategory('story', this)" class="cat-btn px-3.5 py-1.5 rounded-xl border font-bold transition-all">📖 Твоя історія</button>
+            <button onclick="filterCategory('scripture', this)" class="cat-btn px-3.5 py-1.5 rounded-xl border font-bold transition-all">📜 Писання</button>
+            <button onclick="filterCategory('inspiration', this)" class="cat-btn px-3.5 py-1.5 rounded-xl border font-bold transition-all">🕊️ Натхнення</button>
+            <button onclick="filterCategory('prayer', this)" class="cat-btn px-3.5 py-1.5 rounded-xl border font-bold transition-all">🙏 Молитва</button>
+            <button onclick="filterCategory('video', this)" class="cat-btn px-3.5 py-1.5 rounded-xl border font-bold transition-all">▶️ YouTube</button>
         </div>
 
         <div id="spiritualGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
@@ -416,6 +416,7 @@
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
         import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
         import { getFirestore, collection, addDoc, doc, updateDoc, deleteDoc, onSnapshot, query, orderBy, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+        import { mirrorActivityEvent, removeMirroredActivityEvent, getPortalActorName } from "./js/activity-mirror.js";
 
         const firebaseConfig = {
             apiKey: "AIzaSyBlKoP6-M8tdrKq88bSdnWSnak5Gpddnpk",
@@ -609,6 +610,7 @@
                 document.getElementById('modalDeleteBtn').onclick = async () => {
                     if (confirm('Бажаєте видалити цю історію?')) {
                         try {
+                            await removeMirroredActivityEvent(db, "spiritual_words", data.id);
                             await deleteDoc(doc(db, "spiritual_words", data.id));
                             alert('Історію успішно видалено!');
                             closeDetailModal();
@@ -646,28 +648,49 @@
             }
 
             const docId = document.getElementById('editDocId').value;
-            const title = document.getElementById('cardTitle').value;
+            const title = document.getElementById('cardTitle').value.trim();
             const catSelect = document.getElementById('cardCat');
             const catValue = catSelect.value;
             const catText = catSelect.options[catSelect.selectedIndex].text;
-            const author = document.getElementById('cardAuthor').value || currentUser.displayName || 'Віруючий';
-            const photo = document.getElementById('cardPhoto').value;
-            const video = document.getElementById('cardVideo').value;
-            const text = document.getElementById('cardText').value;
+            const author = (document.getElementById('cardAuthor').value || '').trim() || getPortalActorName(currentUser, 'Віруючий');
+            const photo = document.getElementById('cardPhoto').value.trim();
+            const video = document.getElementById('cardVideo').value.trim();
+            const text = document.getElementById('cardText').value.trim();
 
             try {
-                if (docId) {
+                let targetId = docId;
+                const isEditing = Boolean(docId);
+
+                if (isEditing) {
                     await updateDoc(doc(db, "spiritual_words", docId), {
                         title, categoryValue: catValue, categoryText: catText, author, photo, video, text
                     });
                     alert('Історію успішно оновлено!');
                 } else {
-                    await addDoc(collection(db, "spiritual_words"), {
+                    const createdRef = await addDoc(collection(db, "spiritual_words"), {
                         title, categoryValue: catValue, categoryText: catText, author, photo, video, text,
                         userEmail: currentUser.email,
                         createdAt: serverTimestamp()
                     });
+                    targetId = createdRef.id;
                     alert('Ваше духовне слово успішно опубліковано.');
+                }
+
+                try {
+                    await mirrorActivityEvent(db, currentUser, {
+                        type: "spiritual",
+                        icon: "🕊️",
+                        badge: "ДУХОВНЕ СЛОВО",
+                        actor: author,
+                        actionText: isEditing ? "оновив духовний запис" : "опублікував духовне слово",
+                        title: `${catText} — ${title}`,
+                        targetUrl: `duhovne.html?id=${encodeURIComponent(targetId)}`,
+                        sourceCollection: "spiritual_words",
+                        sourceId: targetId,
+                        sourcePage: "duhovne.html"
+                    });
+                } catch (feedErr) {
+                    console.warn("Запис збережено, але не вдалося продублювати в activity_feed:", feedErr.message);
                 }
 
                 closeAddCardModal();
@@ -722,9 +745,12 @@
             });
         };
 
-        window.filterCategory = function(cat) {
+        window.filterCategory = function(cat, btnEl = null) {
             document.querySelectorAll('.cat-btn').forEach(b => b.className = "cat-btn px-3.5 py-1.5 rounded-xl border transition-all text-xs");
-            event.target.className = "cat-btn active px-3.5 py-1.5 rounded-xl border font-bold transition-all text-xs";
+            const activeBtn = btnEl || (typeof event !== 'undefined' && event?.target);
+            if (activeBtn) {
+                activeBtn.className = "cat-btn active px-3.5 py-1.5 rounded-xl border font-bold transition-all text-xs";
+            }
 
             document.querySelectorAll('.angel-card').forEach(card => {
                 card.style.display = (cat === 'all' || card.getAttribute('data-category') === cat) ? "flex" : "none";

@@ -844,11 +844,13 @@
         let currentGalleryPhotos = [];
         let currentPhotoIndex = 0;
 
-        // Універсальна функція публікації події у колекцію activity_feed для усіх сторінок порталу
+        // Уніфікована функція публікації події у колекцію activity_feed для синхронізації з index.html
         window.publishPortalActivity = async function({
+            action = 'created',
             type = 'listing',
             icon = '🚘',
             badge = 'АВТОБАЗАР',
+            category = 'Автобазар',
             actor = 'Учасник спільноти',
             actionText = 'додав автооголошення',
             title = '',
@@ -860,19 +862,34 @@
             const shortTitle = cleanTitle.length > 100
                 ? cleanTitle.slice(0, 97).trim() + '...'
                 : cleanTitle;
+            const actorName = String(actor || 'Учасник спільноти').trim();
+            const resolvedUrl = safeLink(targetUrl, 'auto.html');
+            const isDeleted = action === 'deleted';
 
             const payload = {
+                // Поля для головного блоку "Події наживо" (index.html)
+                action,
+                source: 'auto',
+                itemTitle: shortTitle,
+                category,
+                itemId: sourceId,
+                targetUrl: resolvedUrl,
+                isDeleted,
+                userId: currentUser?.uid || '',
+                userName: actorName,
+                userEmail: currentUser?.email || '',
+                timestamp: serverTimestamp(),
+
+                // Додаткові поля для зворотної сумісності
                 type,
                 icon,
                 badge,
-                actor: String(actor || 'Учасник спільноти').trim(),
+                actor: actorName,
                 actionText: String(actionText || 'додав автооголошення').trim(),
                 title: shortTitle,
-                targetUrl: safeLink(targetUrl, 'auto.html'),
                 sourceCollection,
                 sourceId,
                 sourcePage: 'auto.html',
-                userId: currentUser?.uid || '',
                 actorEmail: currentUser?.email || '',
                 hidden: false,
                 createdAt: serverTimestamp()
@@ -890,12 +907,28 @@
 
         async function deleteListingWithFeed(listingId) {
             if (!listingId) return;
-            const feedEventId = `auto_listings_${listingId}`.replace(/[^a-zA-Z0-9_-]/g, '_');
+            const item = allListingsData.find(p => p.id === listingId);
+            const isPart = item && (item.type === 'parts' || item.type === 'part' || item.category === 'Автозапчастини');
+            const actorName = getActorDisplayName(currentUser);
+
             try {
-                await deleteDoc(doc(db, 'activity_feed', feedEventId));
+                await window.publishPortalActivity({
+                    action: 'deleted',
+                    type: 'listing',
+                    icon: '🗑️',
+                    badge: isPart ? 'ЗАПЧАСТИНИ' : 'АВТОБАЗАР',
+                    category: isPart ? 'Автозапчастини' : 'Автобазар',
+                    actor: actorName,
+                    actionText: 'видалив оголошення',
+                    title: item?.title || 'Оголошення автобазару',
+                    targetUrl: 'auto.html',
+                    sourceCollection: 'auto_listings',
+                    sourceId: listingId
+                });
             } catch (feedErr) {
-                console.warn('Не вдалося видалити пов\'язану подію з activity_feed:', feedErr.message);
+                console.warn('Не вдалося оновити статус видалення в activity_feed:', feedErr.message);
             }
+
             await deleteDoc(doc(db, 'auto_listings', listingId));
         }
 
@@ -1421,15 +1454,17 @@
                     await updateDoc(doc(db, "auto_listings", editingId), payload);
                     try {
                         await window.publishPortalActivity({
+                            action: 'updated',
                             type: 'listing',
                             icon: isPart ? '⚙️' : '🚘',
                             badge: isPart ? 'ЗАПЧАСТИНИ' : 'АВТОБАЗАР',
+                            category: isPart ? 'Автозапчастини' : 'Автобазар',
                             actor: actorName,
                             actionText: isPart ? 'оновив запчастину в каталозі' : 'оновив автооголошення',
                             title: summaryTitle,
                             targetUrl: `auto.html?id=${encodeURIComponent(editingId)}`,
                             sourceCollection: 'auto_listings',
-                            sourceId: `${editingId}_edit_${Date.now()}`
+                            sourceId: editingId
                         });
                     } catch (feedErr) {
                         console.warn('Оголошення оновлено, але не вдалося продублювати в activity_feed:', feedErr.message);
@@ -1444,9 +1479,11 @@
                     const createdRef = await addDoc(collection(db, "auto_listings"), payload);
                     try {
                         await window.publishPortalActivity({
+                            action: 'created',
                             type: 'listing',
                             icon: isPart ? '⚙️' : '🚘',
                             badge: isPart ? 'ЗАПЧАСТИНИ' : 'АВТОБАЗАР',
+                            category: isPart ? 'Автозапчастини' : 'Автобазар',
                             actor: actorName,
                             actionText: isPart ? 'опублікував автозапчастину' : 'опублікував автооголошення',
                             title: summaryTitle,
@@ -1739,9 +1776,11 @@
                 try {
                     const adItem = allListingsData.find(p => p.id === docId);
                     await window.publishPortalActivity({
+                        action: 'comment',
                         type: 'comment',
                         icon: '💬',
                         badge: 'АВТОБАЗАР',
+                        category: 'Автобазар',
                         actor: getActorDisplayName(currentUser),
                         actionText: `залишив запитання до «${adItem?.title || 'оголошення'}»`,
                         title: text,
@@ -2225,4 +2264,3 @@
     </script>
 </body>
 </html>
-

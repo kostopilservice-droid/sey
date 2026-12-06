@@ -1,1072 +1,771 @@
 <!DOCTYPE html>
 <html lang="uk">
 <head>
-    <link rel="manifest" href="./manifest.json">
-    <meta name="theme-color" content="#1a365d">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Neoservice — Міський інформаційно-рекламний портал, нерухомість та сервіс</title>
-    <meta name="description" content="Neoservice.ks.ua — нерухомість, купівля, продаж та оренда квартир, будинків, комерційної нерухомості та земельних ділянок, автокомерція, дошка оголошень та сервісні послуги.">
-    <meta name="keywords" content="нерухомість, купити квартиру, продаж будинків, оренда нерухомості, комерційна нерухомість, земельні ділянки, нерухомість Костопіль, нерухомість Рівне, оголошення нерухомості, Neoservice">
+    <title>Neoservice.ks.ua — Портал послуг, оголошень та нерухомості</title>
+    <meta name="description" content="Neoservice.ks.ua — міський інформаційний та сервісний портал, оголошення, нерухомість, довідники та спільнота.">
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#1e3a8a">
     
-    <!-- Tailwind CSS CDN -->
+    <!-- Підключення Tailwind CSS та іконок FontAwesome -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    colors: {
-                        brand: {
-                            navy: '#0f2b5c',
-                            blue: '#1d4ed8',
-                            lightBlue: '#eff6ff',
-                            accent: '#2563eb',
-                            hover: '#3b82f6',
-                            textDark: '#1e293b'
-                        }
-                    }
-                }
-            }
-        }
-    </script>
-
-    <!-- Font Awesome Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Підключення власних стилів та скриптів безпеки/категорій -->
+    <link rel="stylesheet" href="css/style.css">
+    <script src="js/dom-security.js"></script>
+    <script src="js/categories-sync.js"></script>
 
     <style>
-        :root {
-            --primary: #1e3a8a;
-            --accent: #d97706;
-            --bg: #f8fafc;
-            --card-bg: #ffffff;
-            --text: #1e293b;
-        }
-        body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            margin: 0;
-            padding: 0;
-            background-color: var(--bg);
-            color: var(--text);
-        }
-        
-        /* Навігація одразу під шапкою */
-        nav {
-            display: flex;
-            justify-content: center;
-            background: #0f172a;
-            overflow-x: auto;
-            border-bottom: 2px solid #1e3a8a;
-        }
-        nav a {
-            color: white;
-            padding: 10px 20px;
-            text-decoration: none;
-            white-space: nowrap;
-            font-size: 0.85rem;
-            font-weight: 600;
-            transition: background 0.2s;
-        }
-        nav a:hover { background-color: var(--accent); }
-
-        .container {
-            max-width: 1100px;
-            width: 100%;
-            margin: 20px auto;
-            padding: 0 15px;
-            display: grid;
-            grid-template-columns: repeat(3, minmax(0, 1fr));
-            gap: 20px;
-            box-sizing: border-box;
-        }
-        @media (max-width: 900px) {
-            .container {
-                grid-template-columns: repeat(2, minmax(0, 1fr));
-            }
-        }
-        @media (max-width: 640px) {
-            .container {
-                grid-template-columns: minmax(0, 1fr);
-            }
-        }
-
-        .card {
-            background: var(--card-bg);
-            border-radius: 10px;
-            padding: 20px;
-            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
-            border-top: 4px solid var(--primary);
-            box-sizing: border-box;
-        }
-        .card h2 { margin-top: 0; font-size: 18px; }
-
-        /* Стилі кнопок та форм авторизації */
-        .btn { width: 100%; padding: 10px; border: none; border-radius: 6px; cursor: pointer; font-size: 14px; margin-top: 8px; font-weight: bold; color: white; }
-        .btn-primary { background: var(--primary); }
-        .btn-success { background: #16a34a; }
-        .btn-danger { background: #dc2626; }
-        .btn-google { background: #ea4335; }
-        
-        /* Стилі для слайдера (колаж зі шторкою) з повним збереженням пропорцій */
-        .banner-slide {
-            position: absolute; inset: 0;
-            opacity: 0; transform: translateY(10px);
-            transition: all 0.7s cubic-bezier(0.16, 1, 0.3, 1);
-            pointer-events: none;
-            background-color: #0b1329;
-            background-repeat: no-repeat;
-            background-position: center;
-        }
-        .banner-slide.active {
-            opacity: 1; transform: translateY(0);
-            pointer-events: auto;
-        }
-
-        /* SVG Map Custom Styling for integration */
+        /* Додаткові локальні стилі для карти та віджетів */
+        .region-group { cursor: pointer; }
         .region-path {
             fill: #e2e8f0;
-            stroke: #ffffff;
+            stroke: #64748b;
             stroke-width: 1.5;
-            stroke-linejoin: round;
-            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
-            cursor: pointer;
+            transition: fill 0.2s ease, transform 0.2s ease;
         }
-        .region-path:hover, .region-path.active {
-            fill: #2563eb;
+        .region-group:hover .region-path {
+            fill: #3b82f6;
             stroke: #1d4ed8;
-            stroke-width: 2;
-            filter: drop-shadow(0px 4px 10px rgba(37, 99, 235, 0.45));
         }
         .city-marker {
-            fill: #0f2b5c;
-            transition: all 0.2s ease;
+            fill: #ef4444;
+            stroke: #ffffff;
+            stroke-width: 1.5;
             pointer-events: none;
         }
         .city-text {
             font-size: 11px;
-            font-weight: 600;
-            fill: #1e293b;
-            pointer-events: none;
-            user-select: none;
-            text-anchor: middle;
-            transition: all 0.2s ease;
-            text-shadow: 0px 0px 3px rgba(255, 255, 255, 0.9), 0px 0px 5px rgba(255, 255, 255, 0.9);
-        }
-        .region-group:hover .city-marker { fill: #ffffff; }
-        .region-group:hover .city-text {
-            fill: #ffffff;
-            text-shadow: 0px 2px 4px rgba(0, 0, 0, 0.8);
             font-weight: 700;
-            font-size: 12px;
+            fill: #1e293b;
+            text-anchor: middle;
+            pointer-events: none;
+            text-shadow: 0 1px 2px rgba(255,255,255,0.9);
         }
         #map-tooltip {
-            position: absolute;
+            position: fixed;
             display: none;
             pointer-events: none;
-            z-index: 50;
-            transition: transform 0.08s ease-out, opacity 0.15s ease;
+            background: rgba(15, 23, 42, 0.92);
+            color: #ffffff;
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-size: 12px;
+            z-index: 10000;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
         }
-        
-        footer {
-            text-align: center;
-            padding: 20px;
-            background: #0f172a;
-            color: white;
-            margin-top: 40px;
+        .banner-slide {
+            display: none;
+            width: 100%;
+            height: 100%;
+            background-position: center;
+            background-repeat: no-repeat;
+            border-radius: 10px;
         }
-
-        @keyframes marquee {
-            0% { transform: translateX(100%); }
-            100% { transform: translateX(-100%); }
+        .banner-slide.active {
+            display: flex;
+        }
+        .ticker-wrapper {
+            display: flex;
+            flex-direction: column;
+            animation: tickerMove 9s infinite ease-in-out;
+        }
+        .ticker-item {
+            height: 28px;
+            display: flex;
+            align-items: center;
+            flex-shrink: 0;
+        }
+        @keyframes tickerMove {
+            0%, 28% { transform: translateY(0); }
+            33%, 61% { transform: translateY(-28px); }
+            66%, 94% { transform: translateY(-56px); }
+            100% { transform: translateY(0); }
         }
         .no-scrollbar::-webkit-scrollbar { display: none; }
         .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-
-        /* CSS стилі для циклічної анімації тексту у віджеті */
-        .ticker-wrapper {
-            position: relative;
-            height: 20px;
-        }
-        .ticker-item {
-            position: absolute;
-            width: 100%;
-            opacity: 0;
-            transform: translateY(6px);
-            animation: fadeTicker 9s infinite;
-        }
-        .ticker-item:nth-child(1) { animation-delay: 0s; }
-        .ticker-item:nth-child(2) { animation-delay: 3s; }
-        .ticker-item:nth-child(3) { animation-delay: 6s; }
-
-        @keyframes fadeTicker {
-            0% { opacity: 0; transform: translateY(6px); }
-            8% { opacity: 1; transform: translateY(0); }
-            33% { opacity: 1; transform: translateY(0); }
-            41% { opacity: 0; transform: translateY(-6px); }
-            100% { opacity: 0; transform: translateY(-6px); }
-        }
-
-        @media(max-width: 768px) {
-            .banner-trust-grid { grid-template-columns: 1fr !important; }
-        }
     </style>
-    <script src="categories-sync.js"></script>
 </head>
-<body>
+<body class="bg-slate-50 text-slate-800">
 
-    <!-- ================= ШАПКА МІСЬКОГО ПОРТАЛУ ================= -->
-    <header style="background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%); color: white; padding: 15px 20px; border-bottom: 3px solid #3b82f6; box-shadow: 0 4px 12px rgba(0,0,0,0.15);">
-      <div style="max-width: 1100px; margin: 0 auto; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 15px;">
-        
-        <!-- Логотип + Міський Заголовок -->
-        <a href="index.html" style="display: flex; align-items: center; gap: 12px; text-decoration: none; color: white;">
-          <div style="background: linear-gradient(135deg, #2563eb, #38bdf8); border: 1px solid rgba(255,255,255,0.2); border-radius: 14px; width: 48px; height: 48px; display: flex; align-items: center; justify-content: center; font-size: 1.6rem; box-shadow: 0 4px 10px rgba(0,0,0,0.2);">
-            🏙️
-          </div>
-          <div>
-            <div style="display: flex; align-items: center; gap: 8px;">
-              <span style="font-size: 1.4rem; font-weight: 900; letter-spacing: 0.8px; text-transform: uppercase; line-height: 1.1;">
-                NEOSERVICE<span style="color: #60a5fa;">.KS.UA</span>
-              </span>
-              <span style="background: rgba(56, 189, 248, 0.2); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.4); font-size: 0.65rem; font-weight: 800; padding: 2px 8px; border-radius: 10px; text-transform: uppercase;">
-                UA PORTAL
-              </span>
-            </div>
-            <div style="font-size: 0.78rem; color: #cbd5e1; font-style: italic; margin-top: 2px;">
-              Національний інформаційно-сервісний хаб
-            </div>
-          </div>
-        </a>
+    <!-- ================= НАВІГАЦІЯ ТА ШАПКА ПОРТАЛУ ================= -->
+    <header class="bg-gradient-to-r from-[#0f172a] via-[#1e3a8a] to-[#0f172a] text-white shadow-md sticky top-0 z-50">
+        <div class="max-w-[1100px] mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+            <a href="index.html" class="flex items-center gap-2.5 no-underline text-white">
+                <div class="w-9 h-9 rounded-lg bg-amber-500 text-slate-950 font-extrabold flex items-center justify-center text-lg shadow">
+                    N
+                </div>
+                <div>
+                    <div class="font-extrabold text-base sm:text-lg leading-none tracking-tight">NEOSERVICE.KS.UA</div>
+                    <div class="text-[11px] text-blue-200 mt-0.5">Сервісний хаб, оголошення та нерухомість</div>
+                </div>
+            </a>
 
-        <!-- Пошук та інструменти адміністратора / монетизації -->
-        <div style="display: flex; align-items: center; gap: 10px; flex: 1; max-width: 680px; min-width: 260px; justify-content: flex-end; flex-wrap: wrap;">
-          
-          <!-- Кнопки керування адміністратора (тільки для адміністраторів) -->
-          <div id="globalAdminBackupTools" style="display: none; align-items: center; gap: 6px; flex-wrap: wrap;">
-            <button type="button" id="adminHiddenPostsBtn" onclick="openHiddenPostsModal()" style="background: rgba(59, 130, 246, 0.25); border: 1px solid rgba(96, 165, 250, 0.6); color: #bfdbfe; padding: 6px 10px; border-radius: 8px; font-size: 0.75rem; font-weight: bold; cursor: pointer; display: inline-flex; align-items: center; gap: 5px;" title="Список публікацій, прихованих з головної сторінки (відновлення одним кліком)">
-              <i class="fa-solid fa-eye"></i> Приховані з головної <span id="hiddenPostsBadge" style="background: #2563eb; color: #ffffff; padding: 1px 6px; border-radius: 999px; font-size: 0.7rem;">0</span>
-            </button>
-            <button type="button" onClick="exportEntireWebsiteData()" style="background: rgba(245, 158, 11, 0.2); border: 1px solid rgba(245, 158, 11, 0.5); color: #fde047; padding: 6px 10px; border-radius: 8px; font-size: 0.75rem; font-weight: bold; cursor: pointer; display: flex; align-items: center; gap: 4px;" title="Експортувати повну базу даних сайту у JSON">
-              <i class="fa-solid fa-download"></i> Бекап
-            </button>
-            <label style="background: rgba(245, 158, 11, 0.2); border: 1px solid rgba(245, 158, 11, 0.5); color: #fde047; padding: 6px 10px; border-radius: 8px; font-size: 0.75rem; font-weight: bold; cursor: pointer; display: flex; align-items: center; gap: 4px;" title="Відновити базу даних сайту з JSON">
-              <i class="fa-solid fa-upload"></i> Відновлення
-              <input type="file" accept=".json" onChange="importEntireWebsiteData(event)" style="display: none;">
-            </label>
-          </div>
-
-          <div style="position: relative; flex: 1; max-width: 240px;">
-            <span style="position: absolute; inset-y: 0; left: 12px; top: 50%; transform: translateY(-50%); color: #94a3b8; pointer-events: none; font-size: 0.85rem;">
-              <i class="fa-solid fa-magnifying-glass"></i>
-            </span>
-            <input type="text" id="mainSearch" placeholder="Пошук послуг... (Enter)" style="width: 100%; box-sizing: border-box; padding: 8px 12px 8px 34px; font-size: 0.82rem; background: rgba(255, 255, 255, 0.08); color: white; border: 1px solid rgba(255, 255, 255, 0.2); border-radius: 10px; outline: none;" />
-          </div>
-
-          <a href="service.html" style="background: #d97706; color: white; padding: 8px 14px; border-radius: 10px; text-decoration: none; font-weight: bold; font-size: 0.8rem; white-space: nowrap; box-shadow: 0 2px 6px rgba(0,0,0,0.2); display: flex; align-items: center; gap: 6px;">
-            <i class="fa-solid fa-bullhorn"></i> <span class="hidden sm:inline">Реклама & support</span>
-          </a>
+            <nav class="flex items-center gap-2 sm:gap-4 text-xs sm:text-sm font-semibold flex-wrap">
+                <a href="index.html" class="text-amber-300 hover:text-amber-200 no-underline">Головна</a>
+                <a href="baza.html" class="text-blue-100 hover:text-white no-underline">База знань</a>
+                <a href="auto.html" class="text-blue-100 hover:text-white no-underline">Авто та EV</a>
+                <a href="service.html" class="text-blue-100 hover:text-white no-underline">Сервіс та ПК</a>
+                <a href="shop.html" class="text-blue-100 hover:text-white no-underline">Маркет</a>
+                <a href="real_estate.html" class="text-blue-100 hover:text-white no-underline">Нерухомість</a>
+                <a href="account.html" class="bg-blue-600 hover:bg-blue-500 text-white px-3 py-1.5 rounded-lg no-underline transition">Кабінет</a>
+            </nav>
         </div>
-
-      </div>
     </header>
 
-    <!-- НАВІГАЦІЯ -->
-    <nav>
-        <a href="baza.html"><i class="fa-solid fa-book-open mr-1"></i> База знань</a>
-        <a href="service.html"><i class="fa-solid fa-screwdriver-wrench mr-1"></i> Сервіс - Service</a>
-        <a href="chat.html"><i class="fa-solid fa-comments mr-1"></i> Чат спільноти</a>
-        <a href="account.html"><i class="fa-solid fa-user-lock mr-1"></i> Особистий</a> 
-    </nav>
-
-    <!-- ОСНОВНІ КАРТКИ -->
-    <div class="container" id="top-three-cards">
-      
-      <!-- Картка 1: Слово на сьогодні -->
-      <div class="card" id="card-word-today">
-        <h2>📖 Слово на сьогодні</h2>
-        <p>«Благодать вам і мир від Бога Отця нашого й Господа Ісуса Христа!»</p>
-        
-        <div style="background: #f8fafc; border: 1px dashed #cbd5e1; border-radius: 8px; padding: 15px; margin-top: 15px; text-align: center;">
-          <h3 style="margin-top: 0; font-size: 0.95rem; color: #1e3a8a;">▶ Наш YouTube-канал</h3>
-          <p style="font-size: 0.8rem; color: #64748b; margin-bottom: 12px;">Дивіться нові випуски та духовні роздуми щодня.</p>
-          <a href="https://www.youtube.com/@NeoService-3" target="_blank" style="display: inline-block; padding: 8px 20px; background-color: #dc2626; color: white; text-decoration: none; border-radius: 6px; font-weight: bold; font-size: 0.85rem;">
-            Дивитися YouTube
-          </a>
-        </div>
-      </div>
-
-      <!-- Картка 2: Сервіс Мої Дари -->
-      <div class="card" id="services">
-        <h2>🛠️ Сервіс</h2>
-        <ul style="padding-left: 20px; font-size: 0.9rem; line-height: 1.6; color: #334155;">
-          <li>💻 Ремонт комп'ютерів та оргтехніки</li>
-          <li>🖨️ Обслуговування принтерів та друк</li>
-          <li>🚗 Автоелектрика та діагностика</li>
-          <li>⚡ Ремонт та збірка електротранспорту</li>
-          <li>🌐 Веброзробка та дизайн</li>
-          <li>📄 Поліграфічні послуги</li>
-          <li>🖼️ Виготовлення макетів реклами, стенди</li>
-        </ul>
-        <p style="font-size: 0.85rem; color: #64748b; margin-top: 15px; font-style: italic;">Можливий виїзд до замовника</p>
-      </div>
-
-      <!-- Картка 3: Особистий кабінет -->
-      <div class="card" id="auth-section">
-        <h2>🔒 Особистий кабінет</h2>
-
-        <!-- Стан 1: Не авторизований -->
-        <div id="loggedOutView">
-          <form id="emailAuthForm" style="display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px;">
-            <input type="email" id="authEmail" placeholder="Електронна пошта" style="padding: 8px; border-radius: 4px; border: 1px solid #cbd5e1; outline: none; font-size: 0.85rem;" required />
-            <input type="password" id="authPassword" placeholder="Пароль" style="padding: 8px; border-radius: 4px; border: 1px solid #cbd5e1; outline: none; font-size: 0.85rem;" required />
-            
-            <div style="display: flex; gap: 8px;">
-              <button type="button" id="loginEmailBtn" class="btn btn-primary" style="flex: 1; padding: 8px; font-size: 0.85rem;">Увійти</button>
-              <button type="button" id="registerEmailBtn" class="btn btn-success" style="flex: 1; padding: 8px; font-size: 0.85rem;">Реєстрація</button>
+    <!-- ================= ПОШУКОВИЙ РЯДОК ТА АДМІН-ІНСТРУМЕНТИ ================= -->
+    <div class="max-w-[1100px] mx-auto px-4 pt-4">
+        <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-3 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+            <div class="relative flex-1">
+                <i class="fa-solid fa-magnifying-glass text-slate-400 text-sm absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                <input id="mainSearch" type="text" placeholder="Пошук публікацій, послуг, запчастин, статей або категорій (натисніть Enter)..." class="w-full pl-10 pr-4 py-2 text-sm border border-slate-200 rounded-lg bg-slate-50 focus:bg-white focus:border-blue-600 outline-none transition">
             </div>
-          </form>
-          <button id="googleLoginBtn" class="btn btn-google" style="width: 100%; padding: 8px; font-size: 0.85rem;">Увійти через Google</button>
-        </div>
 
-        <!-- Стан 2: Увійшов -->
-        <div id="loggedInView" style="display: none;">
-          <div style="display: flex; justify-content: space-between; align-items: center; background: #f8fafc; padding: 8px 10px; border-radius: 6px; border: 1px solid #e2e8f0; margin-bottom: 12px;">
-            <div>
-              <span style="font-size: 0.75rem; color: #64748b;">Вітаємо,</span>
-              <div id="userEmailDisplay" style="font-weight: bold; color: #16a34a; font-size: 0.85rem; word-break: break-all;"></div>
+            <!-- Панель адміністратора (видна лише адміністраторам) -->
+            <div id="globalAdminBackupTools" style="display: none;" class="flex items-center gap-2 flex-wrap shrink-0">
+                <button type="button" onclick="openHiddenPostsModal()" class="bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer inline-flex items-center gap-1.5 transition">
+                    <i class="fa-solid fa-eye-slash"></i>
+                    <span>Приховані з головної</span>
+                    <span id="hiddenPostsBadge" class="bg-amber-600 text-white text-[10px] px-1.5 py-0.2 rounded-full">0</span>
+                </button>
+                <button type="button" onclick="exportEntireWebsiteData()" class="bg-blue-50 hover:bg-blue-100 text-blue-800 border border-blue-200 px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer inline-flex items-center gap-1.5 transition">
+                    <i class="fa-solid fa-download"></i> Бекап JSON
+                </button>
+                <label class="bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer inline-flex items-center gap-1.5 transition m-0">
+                    <i class="fa-solid fa-upload"></i> Імпорт
+                    <input type="file" accept=".json" onchange="importEntireWebsiteData(event)" class="hidden">
+                </label>
             </div>
-            <button id="logoutBtn" class="btn btn-danger" style="padding: 4px 8px; font-size: 0.75rem;">Вийти</button>
-          </div>
-
-          <details style="margin-bottom: 12px; background: #f1f5f9; padding: 8px; border-radius: 6px; border: 1px solid #cbd5e1;">
-            <summary style="font-weight: bold; color: #1e3a8a; cursor: pointer; font-size: 0.85rem;">➕ Подати нову заявку</summary>
-            <form id="newRequestForm" style="margin-top: 8px; display: flex; flex-direction: column; gap: 6px;">
-              <input type="text" id="reqActorName" placeholder="Ваше ім'я або підпис (опціонально)" style="padding: 6px; border-radius: 4px; border: 1px solid #cbd5e1; outline: none; background: white; font-size: 0.8rem;" />
-              <select id="reqCategory" style="padding: 6px; border-radius: 4px; border: 1px solid #cbd5e1; outline: none; background: white; font-size: 0.8rem;" required>
-                <option value="Сервіс ПК/Оргтехніки">💻 Ремонт ПК / Оргтехніки</option>
-                <option value="Автоелектрика">🚗 Автоелектрика та діагностика</option>
-                <option value="Поліграфія/Реклама">📐 Веб, Поліграфія, Реклама</option>
-                <option value="Скарга/Пропозиція">💬 Скарга або пропозиція</option>
-              </select>
-              <textarea id="reqDescription" placeholder="Опишіть проблему..." rows="2" style="padding: 6px; border-radius: 4px; border: 1px solid #cbd5e1; outline: none; font-family: inherit; font-size: 0.8rem;" required></textarea>
-              <button type="submit" class="btn btn-primary" style="padding: 6px; font-size: 0.8rem;">Надіслати</button>
-            </form>
-          </details>
-
-          <h3 style="font-size: 0.85rem; color: #1e3a8a; margin-bottom: 6px;">📋 Історія замовлень</h3>
-          <div style="overflow-x: auto;">
-            <table style="width: 100%; border-collapse: collapse; font-size: 0.75rem; text-align: left;">
-              <thead>
-                <tr style="background: #e2e8f0; color: #334155;">
-                  <th style="padding: 4px;">Дата</th>
-                  <th style="padding: 4px;">Опис</th>
-                  <th style="padding: 4px;">Статус</th>
-                  <th style="padding: 4px;">Коментар</th>
-                </tr>
-              </thead>
-              <tbody id="ordersTableBody">
-                <tr><td colspan="4" style="text-align: center; padding: 10px; color: #64748b;">Завантаження...</td></tr>
-              </tbody>
-            </table>
-          </div>
         </div>
-
-      </div>
-
     </div>
 
-    <!-- ================= БІЖУЧИЙ РЯДОК ================= -->
-    <div style="width: 100%; background: linear-gradient(90deg, #1e3a8a, #3b82f6, #1e3a8a); color: white; padding: 12px 0; overflow: hidden; white-space: nowrap; box-shadow: inset 0 2px 5px rgba(0,0,0,0.2); margin: 20px 0; border-top: 2px solid #60a5fa; border-bottom: 2px solid #60a5fa;">
-      <div style="display: inline-block; animation: marquee 25s linear infinite; font-size: 1rem; font-style: italic; letter-spacing: 0.5px;">
-        ✨ «Світильник нозі моїй — слово Твоє, і світло для стежки моєї» &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; 🕊️ «Ісус — дорога, істина і життя» &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; 🙏 «Блаженні миротворці, бо вони синами Божими назвуться» &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
-      </div>
-    </div>
-
-    <!-- ================= 5 SEO-ТЕМАТИЧНИХ РОЗДІЛІВ В РЯД ================= -->
-    <section style="max-width: 1100px; margin: 20px auto; padding: 0 15px; box-sizing: border-box;">
-      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 15px;">
-        
-        <!-- Розділ 1: Автокомерція & Автобазар -->
-        <a href="auto.html" style="text-decoration: none; color: inherit;">
-          <div style="background: white; border-radius: 12px; padding: 15px; border-top: 4px solid #d97706; box-shadow: 0 4px 6px rgba(0,0,0,0.04); height: 100%; display: flex; flex-direction: column; justify-content: space-between; transition: transform 0.2s;" onMouseOver="this.style.transform='translateY(-3px)'" onMouseOut="this.style.transform='translateY(0)'">
-            <div>
-              <div style="font-size: 1.5rem; margin-bottom: 8px;">🚘</div>
-              <h3 style="font-size: 0.95rem; font-weight: bold; color: #1e3a8a; margin: 0 0 6px 0;">Автокомерція & Запчастини</h3>
-              <p style="font-size: 0.75rem; color: #64748b; margin: 0; line-height: 1.4;">Автобазар, Купівля продаж автомобілів, автозапчастини.</p>
-            </div>
-            <span style="font-size: 0.75rem; color: #d97706; font-weight: bold; margin-top: 12px; display: inline-block;">Авторинок &rarr;</span>
-          </div>
-        </a>
-
-        <!-- Розділ 2: Нерухомість & Комерція -->
-        <a href="real_estate.html" style="text-decoration: none; color: inherit;">
-          <div style="background: white; border-radius: 12px; padding: 15px; border-top: 4px solid #16a34a; box-shadow: 0 4px 6px rgba(0,0,0,0.04); height: 100%; display: flex; flex-direction: column; justify-content: space-between; transition: transform 0.2s;" onMouseOver="this.style.transform='translateY(-3px)'" onMouseOut="this.style.transform='translateY(0)'">
-            <div>
-              <div style="font-size: 1.5rem; margin-bottom: 8px;">🏠</div>
-              <h3 style="font-size: 0.95rem; font-weight: bold; color: #1e3a8a; margin: 0 0 6px 0;">Нерухомість & Комерція</h3>
-              <p style="font-size: 0.75rem; color: #64748b; margin: 0; line-height: 1.4;">Квартири, будинки, комерційна нерухомість, офіси, земельні ділянки: купівля, продаж та оренда.</p>
-            </div>
-            <span style="font-size: 0.75rem; color: #16a34a; font-weight: bold; margin-top: 12px; display: inline-block;">Нерухомість &rarr;</span>
-          </div>
-        </a>
-
-        <!-- Розділ 3: Комп'ютери та IT -->
-        <a href="shop.html" style="text-decoration: none; color: inherit;">
-          <div style="background: white; border-radius: 12px; padding: 15px; border-top: 4px solid #2563eb; box-shadow: 0 4px 6px rgba(0,0,0,0.04); height: 100%; display: flex; flex-direction: column; justify-content: space-between; transition: transform 0.2s;" onMouseOver="this.style.transform='translateY(-3px)'" onMouseOut="this.style.transform='translateY(0)'">
-            <div>
-              <div style="font-size: 1.5rem; margin-bottom: 8px;">💻</div>
-              <h3 style="font-size: 0.95rem; font-weight: bold; color: #1e3a8a; margin: 0 0 6px 0;">Дошка Оголошень</h3>
-              <p style="font-size: 0.75rem; color: #64748b; margin: 0; line-height: 1.4;">Купівля, Продаж, Бізнес пропозія, подарую, акція.</p>
-            </div>
-            <span style="font-size: 0.75rem; color: #2563eb; font-weight: bold; margin-top: 12px; display: inline-block;">Читати &rarr;</span>
-          </div>
-        </a>
-
-        <!-- Розділ 4: Інженерія та схемотехніка --> 
-        <a href="engineering.html" style="text-decoration: none; color: inherit;">
-          <div style="background: white; border-radius: 12px; padding: 15px; border-top: 4px solid #7c3aed; box-shadow: 0 4px 6px rgba(0,0,0,0.04); height: 100%; display: flex; flex-direction: column; justify-content: space-between; transition: transform 0.2s;" onMouseOver="this.style.transform='translateY(-3px)'" onMouseOut="this.style.transform='translateY(0)'">
-            <div>
-              <div style="font-size: 1.5rem; margin-bottom: 8px;">⚙️</div>
-              <h3 style="font-size: 0.95rem; font-weight: bold; color: #1e3a8a; margin: 0 0 6px 0;">Інженерія & Схеми</h3>
-              <p style="font-size: 0.75rem; color: #64748b; margin: 0; line-height: 1.4;">Схеми плати (PCB), радіокомпоненти, охоронні системи, креслення та технічні мануали.</p>
-            </div>
-            <span style="font-size: 0.75rem; color: #7c3aed; font-weight: bold; margin-top: 12px; display: inline-block;">Схеми &rarr;</span>
-          </div>
-        </a>
-
-        <!-- Розділ 5: Духовне слово -->
-        <a href="duhovne.html" style="text-decoration: none; color: inherit;">
-          <div style="background: white; border-radius: 12px; padding: 15px; border-top: 4px solid #dc2626; box-shadow: 0 4px 6px rgba(0,0,0,0.04); height: 100%; display: flex; flex-direction: column; justify-content: space-between; transition: transform 0.2s;" onMouseOver="this.style.transform='translateY(-3px)'" onMouseOut="this.style.transform='translateY(0)'">
-            <div>
-              <div style="font-size: 1.5rem; margin-bottom: 8px;">🕊️</div>
-              <h3 style="font-size: 0.95rem; font-weight: bold; color: #1e3a8a; margin: 0 0 6px 0;">Духовне Слово</h3>
-              <p style="font-size: 0.75rem; color: #64748b; margin: 0; line-height: 1.4;">Щоденні надихаючі цитати зі Святого Письма та відео на YouTube.</p>
-            </div>
-            <span style="font-size: 0.75rem; color: #dc2626; font-weight: bold; margin-top: 12px; display: inline-block;">Дізнатись &rarr;</span>
-          </div>
-        </a>
-
-      </div>
-    </section>
-
-    <!-- ================= ЖИВИЙ ПОТІК ПОДІЙ ПОРТАЛУ (МЕСЕНДЖЕР-ФОРМАТ) ================= -->
-    <section id="portal-live-stream" style="max-width: 1100px; width: 100%; margin: 22px auto; padding: 0 15px; box-sizing: border-box;">
-      <div class="bg-white rounded-[10px] shadow-[0_4px_6px_rgba(0,0,0,0.05)] border-t-4 border-t-[#1e3a8a] border-x border-b border-slate-200 overflow-hidden">
-
-        <!-- Шапка потоку подій -->
-        <div class="px-4 py-4 bg-slate-50/90 border-b border-slate-200 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-          <div class="flex items-center gap-2.5">
-            <div class="w-9 h-9 rounded-lg bg-[#1e3a8a] text-white flex items-center justify-center shadow-sm shrink-0">
-              <i class="fa-solid fa-satellite-dish text-sm"></i>
-            </div>
-            <div>
-              <div class="flex items-center gap-2 flex-wrap">
-                <h2 class="text-base sm:text-lg font-extrabold text-slate-800 m-0 leading-tight">Live</h2>
-                <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-100 text-emerald-700 border border-emerald-200">
-                  <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-ping"></span>
-                  ОНЛАЙН
-                </span>
-              </div>
-              <p class="text-[11px] text-slate-500 m-0">Cтаном на дата, час, status</p>
-            </div>
-          </div>
-
-          <!-- Пошук, тип події та період (зокрема за останні 30 днів) -->
-          <div class="flex items-center gap-2 flex-wrap">
-            <div class="relative flex-1 sm:flex-initial min-w-[170px]">
-              <i class="fa-solid fa-magnifying-glass text-slate-400 text-xs absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
-              <input type="text" id="streamSearchInput" oninput="renderPortalStream()" placeholder="Пошук за особою або подією..." class="w-full pl-8 pr-3 py-1.5 text-xs border border-slate-300 rounded-lg bg-white text-slate-800 outline-none focus:border-[#1e3a8a]">
-            </div>
-            <select id="streamTypeFilter" onchange="renderPortalStream()" class="px-2.5 py-1.5 text-xs font-semibold border border-slate-300 rounded-lg bg-white text-slate-700 outline-none focus:border-[#1e3a8a]">
-              <option value="all">Усі події</option>
-              <option value="listing">📢 Оголошення / Події</option>
-              <option value="news">📰 Новини</option>
-              <option value="feedback">✉️ Звернення / Сервіс</option>
-              <option value="register">👤 Реєстрації</option>
-            </select>
-            <select id="streamPeriodFilter" onchange="renderPortalStream()" class="px-2.5 py-1.5 text-xs font-semibold border border-slate-300 rounded-lg bg-white text-slate-700 outline-none focus:border-[#1e3a8a]">
-              <option value="all">Весь час</option>
-              <option value="today">Сьогодні</option>
-              <option value="week">За 7 днів</option>
-              <option value="month">За останні 30 днів</option>
-            </select>
-          </div>
-        </div>
-
-        <!-- Стрічка повідомлень як у месенджері (збільшена висота: min-h-[340px] max-h-[620px]) -->
-        <div id="portalStreamList" class="p-5 bg-[#f8fafc] min-h-[340px] max-h-[620px] overflow-y-auto space-y-3">
-          <div class="text-center py-6 text-xs text-slate-500">Завантаження потоку подій...</div>
-        </div>
-
-        <!-- Нижній рядок: історія + мотивація додати звернення / зворотний зв'язок -->
-        <div class="px-4 py-3.5 bg-white border-t border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-          <div class="flex items-center gap-2 flex-wrap">
-            <button type="button" id="streamLoadMoreBtn" onclick="loadMorePortalStream()" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 rounded-lg text-xs font-bold cursor-pointer transition-colors">
-              <i class="fa-solid fa-clock-rotate-left mr-1 text-[#1e3a8a]"></i> Показати попередні події
-            </button>
-            <span class="text-[11px] text-slate-500">Реєстр відомств події веб-ресурсу, аналітичні дані, статистика.</span>
-          </div>
-
-
-        </div>
-
-      </div>
-    </section>
-
-    <!-- ================= БЛОК: КОЛАЖ БАНЕРІВ + ФОТО/ТЕКСТ МЕРА (ПІД 5 КАРТКАМИ) ================= -->
-    <section style="max-width: 1100px; margin: 25px auto; padding: 0 15px; box-sizing: border-box;">
-      <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 20px; align-items: stretch;" class="banner-trust-grid">
-        
-        <!-- 1. ЛІВА ЧАСТИНА: КОЛАЖ БАНЕРІВ З АВТОПЕРЕКЛЮЧЕННЯМ (ШТОРКА) -->
-        <div style="background: white; border-radius: 12px; border-top: 4px solid #1e3a8a; box-shadow: 0 4px 6px rgba(0,0,0,0.05); padding: 20px; position: relative; height: 320px; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; box-sizing: border-box;">
-          
-          <!-- Динамічні або базові слайди колажу -->
-          <div id="bannerSliderContainer" style="position: absolute; inset: 0; width: 100%; height: 100%;">
+    <!-- ================= ОСНОВНИЙ 3-КОЛОНКОВИЙ БЛОК («СЛОВО НА СЬОГОДНІ», КОЛАЖ, КАБІНЕТ) ================= -->
+    <main class="max-w-[1100px] mx-auto px-4 pt-4">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
             
-            <div class="banner-slide active" style="background-image: url('https://lh3.googleusercontent.com/d/11vet7U2ImXj8dZ2yHRRnh_oVjm6SCItG'); background-size: contain; padding: 25px; display: flex; flex-direction: column; justify-content: flex-end; height: 100%; box-sizing: border-box;">
-              <span style="background: rgba(217,119,6,0.8); color: white; font-size: 0.7rem; font-weight: bold; padding: 3px 10px; border-radius: 20px; width: max-content; margin-bottom: 8px;">📢 Підтримка Web-ресурсу</span>
-              <h3 style="color: white; margin: 0 0 5px 0; font-size: 1.25rem; text-shadow: 0 2px 4px rgba(0,0,0,0.8);">Інвестиція і інувація</h3>
-              <p style="color: #cbd5e1; margin: 0; font-size: 0.8rem; text-shadow: 0 1px 3px rgba(0,0,0,0.8);">«Поділись теплом, підтримай проєкт добровільним внеском!»</p>
+            <!-- Ліва колонка: Слово на сьогодні -->
+            <div class="lg:col-span-3 bg-white rounded-[10px] shadow-[0_4px_6px_rgba(0,0,0,0.05)] border-t-4 border-t-[#1e3a8a] border border-slate-200 p-4 flex flex-col justify-between">
+                <div>
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-[11px] font-extrabold uppercase tracking-wider text-blue-700 bg-blue-50 px-2.5 py-0.5 rounded-full">Слово на сьогодні</span>
+                        <i class="fa-solid fa-feather-pointed text-amber-500"></i>
+                    </div>
+                    <h2 class="text-base font-extrabold text-slate-800 mt-1 mb-2">Сила в дії та єдності</h2>
+                    <p class="text-xs sm:text-sm text-slate-600 leading-relaxed m-0">
+                        Кожен крок у навчанні, інженерії чи підтримці близьких наближає результат. Діліться досвідом, допомагайте іншим і тримайте фокус на головному.
+                    </p>
+                </div>
+                <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500">
+                    <span>NEOSERVICE • Щодня</span>
+                    <a href="baza.html" class="font-bold text-blue-700 hover:underline no-underline">Читати ще &rarr;</a>
+                </div>
             </div>
 
-          </div>
+            <!-- Центральна колонка: Колаж банерів -->
+            <div class="lg:col-span-5 bg-slate-900 rounded-[10px] shadow-[0_4px_6px_rgba(0,0,0,0.08)] border border-slate-800 relative overflow-hidden min-h-[230px] flex flex-col justify-between">
+                <div id="bannerSliderContainer" class="relative w-full h-full flex-1">
+                    <div class="banner-slide active" style="background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%); padding: 24px; display: flex; flex-direction: column; justify-content: flex-end;">
+                        <span style="background: rgba(217,119,6,0.95); color: white; font-size: 0.7rem; font-weight: bold; padding: 3px 10px; border-radius: 20px; width: max-content; margin-bottom: 8px;">🚀 Платформа NEOSERVICE</span>
+                        <h3 style="color: white; margin: 0 0 5px 0; font-size: 1.25rem;">Сервіси, оголошення та база знань</h3>
+                        <p style="color: #cbd5e1; margin: 0; font-size: 0.8rem;">Автодіагностика, комп'ютерна техніка, електроніка, маркет та регіональні центри.</p>
+                    </div>
+                </div>
 
-          <!-- Крапки-індикатори переключення -->
-          <div id="sliderDotsContainer" style="position: absolute; bottom: 12px; right: 20px; display: flex; gap: 6px; z-index: 10;">
-            <button onClick="setSlide(0)" class="slider-dot" style="width: 10px; height: 10px; border-radius: 50%; border: none; background: #d97706; cursor: pointer;"></button>
-          </div>
+                <div class="flex items-center justify-between px-4 py-2.5 bg-slate-950/70 backdrop-blur-sm z-10">
+                    <div id="sliderDotsContainer" class="flex items-center gap-1.5">
+                        <button type="button" onclick="setSlide(0)" class="slider-dot" style="width: 10px; height: 10px; border-radius: 50%; border: none; background: #d97706; cursor: pointer;"></button>
+                    </div>
+                    <button type="button" id="adminCollageBtn" style="display: none;" onclick="openCollageAdmin()" class="bg-amber-500 hover:bg-amber-600 text-slate-950 text-[11px] font-extrabold px-2.5 py-1 rounded-md border-0 cursor-pointer transition">
+                        + Керувати банерами
+                    </button>
+                </div>
+            </div>
+
+            <!-- Права колонка: Особистий кабінет та швидкі заявки -->
+            <div class="lg:col-span-4 bg-white rounded-[10px] shadow-[0_4px_6px_rgba(0,0,0,0.05)] border-t-4 border-t-[#1e3a8a] border border-slate-200 p-4 flex flex-col justify-between">
+                <div id="loggedOutView">
+                    <div class="flex items-center justify-between mb-2">
+                        <h3 class="text-sm font-extrabold text-slate-800 m-0">
+                            <i class="fa-solid fa-user-lock text-blue-700 mr-1.5"></i> Особистий кабінет
+                        </h3>
+                        <span class="text-[10px] font-bold text-slate-400 uppercase">Вхід</span>
+                    </div>
+                    <p class="text-[11px] text-slate-500 mb-2.5">Увійдіть, щоб створювати заявки та відстежувати їх статус.</p>
+
+                    <div class="space-y-2">
+                        <input id="authEmail" type="email" placeholder="Email" class="w-full px-3 py-1.5 text-xs border border-slate-200 rounded-lg bg-slate-50 focus:bg-white focus:border-blue-600 outline-none">
+                        <input id="authPassword" type="password" placeholder="Пароль" class="w-full px-3 py-1.5 text-xs border border-slate-200 rounded-lg bg-slate-50 focus:bg-white focus:border-blue-600 outline-none">
+                        <div class="grid grid-cols-2 gap-2">
+                            <button type="button" id="loginEmailBtn" class="bg-[#1e3a8a] hover:bg-blue-800 text-white text-xs font-bold py-1.5 rounded-lg border-0 cursor-pointer transition">Увійти</button>
+                            <button type="button" id="registerEmailBtn" class="bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold py-1.5 rounded-lg border border-slate-300 cursor-pointer transition">Реєстрація</button>
+                        </div>
+                        <button type="button" id="googleLoginBtn" class="w-full bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 text-xs font-bold py-1.5 rounded-lg cursor-pointer flex items-center justify-center gap-2 transition">
+                            <i class="fa-brands fa-google text-red-500"></i> Продовжити з Google
+                        </button>
+                    </div>
+                </div>
+
+                <div id="loggedInView" style="display: none;">
+                    <div class="flex items-center justify-between gap-2 pb-2 mb-2 border-b border-slate-100">
+                        <div class="min-w-0">
+                            <div class="text-[10px] font-bold uppercase text-emerald-600">Авторизовано</div>
+                            <div id="userEmailDisplay" class="text-xs font-bold text-slate-800 truncate"></div>
+                        </div>
+                        <button type="button" id="logoutBtn" class="bg-red-50 hover:bg-red-100 text-red-600 border border-red-200 text-[11px] font-bold px-2.5 py-1 rounded-lg cursor-pointer shrink-0">
+                            Вийти
+                        </button>
+                    </div>
+
+                    <form id="newRequestForm" class="space-y-2 mb-3">
+                        <input id="reqActorName" type="text" placeholder="Ваше ім'я або позивний (необов'язково)" class="w-full px-2.5 py-1.5 text-xs border border-slate-200 rounded-lg bg-slate-50 outline-none">
+                        <select id="reqCategory" class="w-full px-2.5 py-1.5 text-xs border border-slate-200 rounded-lg bg-slate-50 font-semibold text-slate-700 outline-none">
+                            <option value="Автодіагностика / ECU">Автодіагностика / ECU</option>
+                            <option value="Комп'ютерна техніка">Комп'ютерна техніка</option>
+                            <option value="Електроніка / Пайка">Електроніка / Пайка</option>
+                            <option value="Інше звернення">Інше звернення</option>
+                        </select>
+                        <textarea id="reqDescription" rows="2" required placeholder="Коротко опишіть запит або заявку..." class="w-full px-2.5 py-1.5 text-xs border border-slate-200 rounded-lg bg-slate-50 outline-none"></textarea>
+                        <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold py-1.5 rounded-lg border-0 cursor-pointer transition">
+                            Надіслати заявку
+                        </button>
+                    </form>
+
+                    <div class="max-h-28 overflow-y-auto border border-slate-100 rounded-lg">
+                        <table class="w-full text-left border-collapse text-[11px]">
+                            <thead class="bg-slate-50 text-slate-500">
+                                <tr>
+                                    <th class="p-1.5">Дата</th>
+                                    <th class="p-1.5">Запит</th>
+                                    <th class="p-1.5">Статус</th>
+                                    <th class="p-1.5">Примітка</th>
+                                </tr>
+                            </thead>
+                            <tbody id="ordersTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
         </div>
+    </main>
 
-        <!-- 2. ПРАВА ЧАСТИНА: ФОТО + ТЕКСТ ДЛЯ ДОВІРИ -->
-        <div style="display: flex; flex-direction: column; gap: 12px; height: 320px;">
-          
-          <!-- Під-блок з фото та кнопкою виклику адмінки -->
-          <div style="background: white; border-radius: 12px; border-top: 4px solid #d97706; box-shadow: 0 4px 6px rgba(0,0,0,0.05); padding: 12px; display: flex; align-items: center; gap: 12px; height: 135px; box-sizing: border-box;">
-            <div style="width: 65px; height: 85px; border-radius: 8px; overflow: hidden; border: 2px solid #d97706; flex-shrink: 0; background: #e2e8f0;">
-              <img src="valeriy.png" alt="Помічник депутата / Мер" style="width: 100%; height: 100%; object-fit: cover;">
-            </div>
-            <div style="display: flex; flex-direction: column; justify-content: space-between; width: 100%; height: 100%;">
-              <div>
-                <div style="font-size: 0.6rem; text-transform: uppercase; font-weight: bold; color: #d97706;">ОСОБИСТИЙ КОНТРОЛЬ</div>
-                <h4 style="font-size: 0.75rem; margin: 2px 0 0 0; color: #1e3a8a; line-height: 1.1;">Технічний контроль і підтримка • Експертний нагляд:</h4>
-                <h4 style="font-size: 0.75rem; margin: 2px 0 0 0; color: #1e3a8a; line-height: 1.1;"> <a href="https://www.facebook.com/profile.php?id=100002258565875" target="_blank">Facebook </a></h4>
-                <h4 style="font-size: 0.75rem; margin: 2px 0 0 0; color: #1e3a8a; line-height: 1.1;">Valeriy Anatolievich kostopilservice@gmail.com</h4>
-              </div>
-              <button id="adminCollageBtn" onClick="openCollageAdmin()" style="display: none; background: #1e3a8a; color: white; border: none; padding: 6px 10px; border-radius: 6px; font-size: 0.7rem; font-weight: bold; cursor: pointer; text-align: center; width: 100%;">
-                Керувати колажем &rarr;
-              </button>
-            </div>
-          </div>
+    <!-- ================= ЖИВИЙ ПОТІК ПОДІЙ ПОРТАЛУ (ACTIVITY STREAM) ================= -->
+    <section id="portal-activity-stream" class="max-w-[1100px] mx-auto px-4 mt-6">
+        <div class="bg-white rounded-[10px] shadow-[0_4px_6px_rgba(0,0,0,0.05)] border-t-4 border-t-[#1e3a8a] border border-slate-200 p-4 sm:p-5">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 pb-3 mb-4 border-b border-slate-200">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-8 h-8 rounded-lg bg-blue-50 text-[#1e3a8a] flex items-center justify-center">
+                        <i class="fa-solid fa-bolt text-sm"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-base sm:text-lg font-extrabold text-slate-800 m-0 leading-tight">Живий потік подій порталу</h2>
+                        <p class="text-[11px] text-slate-500 m-0">Останні звернення, публікації та активність учасників у реальному часі</p>
+                    </div>
+                </div>
 
-          <!-- Під-блок з текстом та посиланням для довіри -->
-          <div style="background: white; border-radius: 12px; border-top: 4px solid #16a34a; box-shadow: 0 4px 6px rgba(0,0,0,0.05); padding: 12px; display: flex; flex-direction: column; justify-content: space-between; height: 173px; box-sizing: border-box;">
-            <div>
-              <div style="font-size: 0.65rem; text-transform: uppercase; font-weight: bold; color: #16a34a; margin-bottom: 3px;">
-                <i class="fa-solid fa-shield-halved"></i> Статус & Довіра
-              </div>
-              <p style="font-size: 0.75rem; color: #475569; margin: 0; line-height: 1.3;">
-                Neoservice — «Спільна робота на благо громади вимагає не слів, а рішучих кроків. Відкритий до звернень, ініціатив та конструктивного діалогу. Забезпечую підтримку проєктів, які покращують життя кожного мешканця. Працюємо на результат!»
-              </p>
-            </div>
-            <a href="service.html" style="background: #f1f5f9; color: #1e3a8a; border: 1px solid #cbd5e1; padding: 6px 10px; border-radius: 6px; font-size: 0.75rem; font-weight: bold; text-decoration: none; text-align: center; display: block; box-sizing: border-box;">
-              Продовжити &rarr;
-            </a>
-          </div>
+                <div class="flex items-center gap-2 flex-wrap">
+                    <div class="relative">
+                        <i class="fa-solid fa-magnifying-glass text-slate-400 text-xs absolute left-2.5 top-1/2 -translate-y-1/2"></i>
+                        <input type="text" id="streamSearchInput" oninput="renderPortalStream()" placeholder="Пошук у подіях..." class="pl-8 pr-2.5 py-1.5 text-xs border border-slate-300 rounded-lg bg-slate-50 focus:bg-white outline-none">
+                    </div>
 
+                    <select id="streamTypeFilter" onchange="renderPortalStream()" class="text-xs border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white text-slate-700 font-semibold outline-none">
+                        <option value="all">Усі події</option>
+                        <option value="listing">Події / Оголошення</option>
+                        <option value="news">Новини</option>
+                        <option value="feedback">Звернення / Сервіс</option>
+                        <option value="register">Учасники</option>
+                    </select>
+
+                    <select id="streamPeriodFilter" onchange="renderPortalStream()" class="text-xs border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white text-slate-700 font-semibold outline-none">
+                        <option value="all">За весь час</option>
+                        <option value="today">Сьогодні</option>
+                        <option value="week">За тиждень</option>
+                        <option value="month">За місяць</option>
+                    </select>
+
+                    <button type="button" id="streamShowHiddenToggle" style="display: none;" onclick="toggleStreamHiddenMode()">
+                        <i class="fa-solid fa-eye-slash mr-1"></i> Приховані: <span id="streamHiddenCount">0</span>
+                    </button>
+                </div>
+            </div>
+
+            <div id="portalStreamList" class="space-y-2.5">
+                <div class="text-center py-8 text-xs text-slate-500">Завантаження подій...</div>
+            </div>
+
+            <div class="mt-4 pt-3 border-t border-slate-100 text-center">
+                <button type="button" id="streamLoadMoreBtn" onclick="loadMorePortalStream()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 px-4 py-1.5 rounded-full text-xs font-bold cursor-pointer transition inline-flex items-center gap-1.5">
+                    <i class="fa-solid fa-clock-rotate-left text-[#1e3a8a]"></i> Показати попередні події
+                </button>
+            </div>
         </div>
-
-      </div>
     </section>
 
-    <!-- ================= ІНТЕРАКТИВНА КАРТА УКРАЇНИ (ПІД БАНЕРОМ) ================= -->
-    <section id="ukraine-map-section" style="max-width: 1100px; margin: 20px auto; padding: 0 15px; box-sizing: border-box;">
-      <div class="bg-white rounded-[10px] shadow-[0_4px_6px_rgba(0,0,0,0.05)] border-t-4 border-[#1e3a8a] border-x border-b border-slate-100 overflow-hidden">
-          
-          <!-- Header -->
-          <div class="bg-gradient-to-r from-[#0f2b5c] to-[#1e40af] px-6 py-5 text-white flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-              <div>
-                  <span class="inline-block px-2.5 py-0.5 rounded-full text-xs font-semibold bg-blue-500/30 text-blue-200 mb-1 border border-blue-400/30">
-                      УКРАЇНА • СЕРВІСНІ ЦЕНТРИ
-                  </span>
-                  <h2 class="text-xl md:text-2xl font-bold tracking-tight">Оберіть ваш регіон обслуговування</h2>
-              </div>
-              <div id="selected-badge" class="bg-white/10 backdrop-blur-md px-4 py-2 rounded-xl border border-white/20 text-sm font-medium">
-                  📍 Наведіть на область
-              </div>
-          </div>
+    <!-- ================= ІНТЕРАКТИВНА КАРТА РЕГІОНІВ УКРАЇНИ ================= -->
+    <section id="ukraine-map-section" class="max-w-[1100px] mx-auto px-4 mt-6">
+        <div class="bg-white rounded-[10px] shadow-[0_4px_6px_rgba(0,0,0,0.05)] border-t-4 border-t-[#1e3a8a] border border-slate-200 overflow-hidden">
+            
+            <div class="px-6 py-4 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-slate-50/70">
+                <div>
+                    <h2 class="text-base sm:text-lg font-extrabold text-slate-800 m-0">Регіональна мережа та карти областей</h2>
+                    <p class="text-xs text-slate-500 m-0 mt-0.5">Наведіть курсор або натисніть на область, щоб перейти до регіонального центру</p>
+                </div>
+                <div id="selected-badge" class="text-xs bg-blue-50 text-blue-800 border border-blue-200 px-3 py-1.5 rounded-full font-semibold">
+                    📍 Оберіть область на карті
+                </div>
+            </div>
 
-          <!-- Main Content Area -->
-          <div class="p-4 md:p-8 grid grid-cols-1 lg:grid-cols-3 gap-8 items-center">
-              
-              <!-- Map Column (Takes 2 Cols) -->
-              <div class="lg:col-span-2 relative bg-slate-50/70 rounded-xl p-4 border border-slate-200/80 shadow-inner flex items-center justify-center">
-                  
-                  <!-- Floating Tooltip -->
-                  <div id="map-tooltip" class="bg-slate-900/90 text-white px-3 py-2 rounded-lg shadow-xl text-xs font-medium border border-slate-700 backdrop-blur-sm">
-                      <div id="tooltip-title" class="font-bold text-blue-300"></div>
-                      <div id="tooltip-sub" class="text-slate-300"></div>
-                  </div>
+            <div id="map-tooltip">
+                <div id="tooltip-title" class="font-bold text-sm"></div>
+                <div id="tooltip-sub" class="text-xs text-blue-200"></div>
+            </div>
 
-                  <!-- SVG Map of Ukraine -->
-                  <svg id="ukraine-svg" viewBox="0 0 950 620" class="w-full h-auto max-h-[520px] drop-shadow-sm" xmlns="http://www.w3.org/2000/svg">
-                      <defs>
-                          <filter id="glow" x="-20%" y="-20%" width="140%" height="140%">
-                              <feGaussianBlur stdDeviation="4" result="blur" />
-                              <feComposite in="SourceGraphic" in2="blur" operator="over" />
-                          </filter>
-                      </defs>
+            <div class="p-4 sm:p-6 grid grid-cols-1 lg:grid-cols-3 gap-6 items-center">
+                
+                <!-- SVG Карта -->
+                <div class="lg:col-span-2 bg-slate-50 rounded-xl border border-slate-200 p-2 flex items-center justify-center overflow-hidden">
+                    <svg viewBox="0 0 920 580" class="w-full h-auto max-h-[460px]" aria-label="Інтерактивна карта областей України">
+                        <g id="ukraine-regions">
+                            <!-- Волинська -->
+                            <g class="region-group" data-name="Волинська область" data-city="Луцьк" data-code="volyn">
+                                <path class="region-path" d="M 150 70 L 230 60 L 245 140 L 160 155 Z" />
+                                <circle class="city-marker" cx="200" cy="110" r="3.5"/>
+                                <text class="city-text" x="200" y="126">Луцьк</text>
+                            </g>
 
-                      <!-- REGIONS GROUP -->
-                      <g id="regions">
-                          <!-- Волинська -->
-                          <g class="region-group" data-name="Волинська область" data-city="Луцьк" data-code="volyn">
-                              <path class="region-path" d="M 160 80 L 220 75 L 240 130 L 210 170 L 150 160 L 130 110 Z" />
-                              <circle class="city-marker" cx="185" cy="120" r="3.5"/>
-                              <text class="city-text" x="185" y="136">Луцьк</text>
-                          </g>
+                            <!-- Рівненська -->
+                            <g class="region-group" data-name="Рівненська область" data-city="Рівне" data-code="rivne">
+                                <path class="region-path" d="M 230 60 L 320 75 L 310 155 L 245 140 Z" />
+                                <circle class="city-marker" cx="275" cy="115" r="3.5"/>
+                                <text class="city-text" x="275" y="131">Рівне</text>
+                            </g>
 
-                          <!-- Рівненська -->
-                          <g class="region-group" data-name="Рівненська область" data-city="Рівне" data-code="rivne">
-                              <path class="region-path" d="M 220 75 L 310 70 L 300 145 L 240 155 L 240 130 Z" />
-                              <circle class="city-marker" cx="265" cy="115" r="3.5"/>
-                              <text class="city-text" x="265" y="131">Рівне</text>
-                          </g>
+                            <!-- Житомирська -->
+                            <g class="region-group" data-name="Житомирська область" data-city="Житомир" data-code="zhytomyr">
+                                <path class="region-path" d="M 320 75 L 420 85 L 410 185 L 310 155 Z" />
+                                <circle class="city-marker" cx="365" cy="135" r="3.5"/>
+                                <text class="city-text" x="365" y="151">Житомир</text>
+                            </g>
 
-                          <!-- Житомирська -->
-                          <g class="region-group" data-name="Житомирська область" data-city="Житомир" data-code="zhytomyr">
-                              <path class="region-path" d="M 310 70 L 410 70 L 420 160 L 360 180 L 300 145 Z" />
-                              <circle class="city-marker" cx="360" cy="125" r="3.5"/>
-                              <text class="city-text" x="360" y="141">Житомир</text>
-                          </g>
+                            <!-- Київська -->
+                            <g class="region-group" data-name="Київська область" data-city="Київ" data-code="kyiv">
+                                <path class="region-path" d="M 420 85 L 510 95 L 500 205 L 410 185 Z" />
+                                <circle class="city-marker" cx="455" cy="145" r="4"/>
+                                <text class="city-text" x="455" y="161">Київ</text>
+                            </g>
 
-                          <!-- Київська -->
-                          <g class="region-group" data-name="Київська область" data-city="Київ" data-code="kyiv">
-                              <path class="region-path" d="M 410 70 L 510 80 L 500 190 L 430 200 L 420 160 Z" />
-                              <circle class="city-marker" cx="460" cy="130" r="5" fill="#dc2626"/>
-                              <text class="city-text" x="460" y="148" font-weight="bold">Київ</text>
-                          </g>
+                            <!-- Чернігівська -->
+                            <g class="region-group" data-name="Чернігівська область" data-city="Чернігів" data-code="chernihiv">
+                                <path class="region-path" d="M 510 45 L 615 60 L 595 150 L 500 130 Z" />
+                                <circle class="city-marker" cx="555" cy="100" r="3.5"/>
+                                <text class="city-text" x="555" y="116">Чернігів</text>
+                            </g>
 
-                          <!-- Чернігівська -->
-                          <g class="region-group" data-name="Чернігівська область" data-city="Чернігів" data-code="chernihiv">
-                              <path class="region-path" d="M 480 20 L 590 30 L 580 120 L 510 80 Z" />
-                              <circle class="city-marker" cx="530" cy="65" r="3.5"/>
-                              <text class="city-text" x="530" y="81">Чернігів</text>
-                          </g>
+                            <!-- Сумська -->
+                            <g class="region-group" data-name="Сумська область" data-city="Суми" data-code="sumy">
+                                <path class="region-path" d="M 615 60 L 705 90 L 685 185 L 595 150 Z" />
+                                <circle class="city-marker" cx="650" cy="130" r="3.5"/>
+                                <text class="city-text" x="650" y="146">Суми</text>
+                            </g>
 
-                          <!-- Сумська -->
-                          <g class="region-group" data-name="Сумська область" data-city="Суми" data-code="sumy">
-                              <path class="region-path" d="M 590 30 L 680 50 L 660 140 L 580 120 Z" />
-                              <circle class="city-marker" cx="630" cy="85" r="3.5"/>
-                              <text class="city-text" x="630" y="101">Суми</text>
-                          </g>
+                            <!-- Львівська -->
+                            <g class="region-group" data-name="Львівська область" data-city="Львів" data-code="lviv">
+                                <path class="region-path" d="M 110 165 L 200 155 L 210 245 L 120 250 Z" />
+                                <circle class="city-marker" cx="160" cy="205" r="3.5"/>
+                                <text class="city-text" x="160" y="221">Львів</text>
+                            </g>
 
-                          <!-- Львівська -->
-                          <g class="region-group" data-name="Львівська область" data-city="Львів" data-code="lviv">
-                              <path class="region-path" d="M 80 150 L 150 160 L 180 230 L 110 240 L 70 190 Z" />
-                              <circle class="city-marker" cx="125" cy="190" r="3.5"/>
-                              <text class="city-text" x="125" y="206">Львів</text>
-                          </g>
+                            <!-- Тернопільська -->
+                            <g class="region-group" data-name="Тернопільська область" data-city="Тернопіль" data-code="ternopil">
+                                <path class="region-path" d="M 200 155 L 265 160 L 260 255 L 210 245 Z" />
+                                <circle class="city-marker" cx="235" cy="210" r="3.5"/>
+                                <text class="city-text" x="235" y="226">Тернопіль</text>
+                            </g>
 
-                          <!-- Тернопільська -->
-                          <g class="region-group" data-name="Тернопільська область" data-city="Тернопіль" data-code="ternopil">
-                              <path class="region-path" d="M 180 230 L 230 170 L 260 230 L 210 270 Z" />
-                              <circle class="city-marker" cx="215" cy="220" r="3.5"/>
-                              <text class="city-text" x="215" y="236">Тернопіль</text>
-                          </g>
+                            <!-- Хмельницька -->
+                            <g class="region-group" data-name="Хмельницька область" data-city="Хмельницький" data-code="khmelnytskyi">
+                                <path class="region-path" d="M 265 160 L 330 165 L 325 265 L 260 255 Z" />
+                                <circle class="city-marker" cx="295" cy="215" r="3.5"/>
+                                <text class="city-text" x="295" y="231">Хмельницький</text>
+                            </g>
 
-                          <!-- Хмельницька -->
-                          <g class="region-group" data-name="Хмельницька область" data-city="Хмельницький" data-code="khmelnytskyi">
-                              <path class="region-path" d="M 240 155 L 300 145 L 310 240 L 260 230 Z" />
-                              <circle class="city-marker" cx="275" cy="190" r="3.5"/>
-                              <text class="city-text" x="275" y="206">Хмельницький</text>
-                          </g>
+                            <!-- Закарпатська -->
+                            <g class="region-group" data-name="Закарпатська область" data-city="Ужгород" data-code="zakarpattia">
+                                <path class="region-path" d="M 60 245 L 125 250 L 145 305 L 75 295 Z" />
+                                <circle class="city-marker" cx="105" cy="275" r="3.5"/>
+                                <text class="city-text" x="105" y="291">Ужгород</text>
+                            </g>
 
-                          <!-- Вінницька -->
-                          <g class="region-group" data-name="Вінницька область" data-city="Вінниця" data-code="vinnytsia">
-                              <path class="region-path" d="M 300 145 L 360 180 L 410 260 L 320 280 L 310 240 Z" />
-                              <circle class="city-marker" cx="355" cy="220" r="3.5"/>
-                              <text class="city-text" x="355" y="236">Вінниця</text>
-                          </g>
+                            <!-- Івано-Франківська -->
+                            <g class="region-group" data-name="Івано-Франківська область" data-city="Івано-Франківськ" data-code="ivano-frankivsk">
+                                <path class="region-path" d="M 125 250 L 210 245 L 215 310 L 145 305 Z" />
+                                <circle class="city-marker" cx="170" cy="278" r="3.5"/>
+                                <text class="city-text" x="170" y="294">Ів.-Франківськ</text>
+                            </g>
 
-                          <!-- Черкаська -->
-                          <g class="region-group" data-name="Черкаська область" data-city="Черкаси" data-code="cherkasy">
-                              <path class="region-path" d="M 430 200 L 520 190 L 540 270 L 450 270 L 410 260 Z" />
-                              <circle class="city-marker" cx="475" cy="230" r="3.5"/>
-                              <text class="city-text" x="475" y="246">Черкаси</text>
-                          </g>
+                            <!-- Чернівецька -->
+                            <g class="region-group" data-name="Чернівецька область" data-city="Чернівці" data-code="chernivtsi">
+                                <path class="region-path" d="M 215 280 L 285 275 L 270 330 L 215 315 Z" />
+                                <circle class="city-marker" cx="248" cy="302" r="3.5"/>
+                                <text class="city-text" x="248" y="318">Чернівці</text>
+                            </g>
 
-                          <!-- Полтавська -->
-                          <g class="region-group" data-name="Полтавська область" data-city="Полтава" data-code="poltava">
-                              <path class="region-path" d="M 520 190 L 630 180 L 640 260 L 540 270 Z" />
-                              <circle class="city-marker" cx="575" cy="220" r="3.5"/>
-                              <text class="city-text" x="575" y="236">Полтава</text>
-                          </g>
+                            <!-- Вінницька -->
+                            <g class="region-group" data-name="Вінницька область" data-city="Вінниця" data-code="vinnytsia">
+                                <path class="region-path" d="M 330 185 L 430 190 L 420 280 L 325 265 Z" />
+                                <circle class="city-marker" cx="375" cy="235" r="3.5"/>
+                                <text class="city-text" x="375" y="251">Вінниця</text>
+                            </g>
 
-                          <!-- Харківська -->
-                          <g class="region-group" data-name="Харківська область" data-city="Харків" data-code="kharkiv">
-                              <path class="region-path" d="M 660 140 L 780 150 L 770 260 L 640 260 L 630 180 Z" />
-                              <circle class="city-marker" cx="710" cy="195" r="3.5"/>
-                              <text class="city-text" x="710" y="211">Харків</text>
-                          </g>
+                            <!-- Черкаська -->
+                            <g class="region-group" data-name="Черкаська область" data-city="Черкаси" data-code="cherkasy">
+                                <path class="region-path" d="M 430 195 L 545 190 L 535 270 L 420 265 Z" />
+                                <circle class="city-marker" cx="485" cy="230" r="3.5"/>
+                                <text class="city-text" x="485" y="246">Черкаси</text>
+                            </g>
 
-                          <!-- Закарпатська -->
-                          <g class="region-group" data-name="Закарпатська область" data-city="Ужгород" data-code="uzhhorod">
-                              <path class="region-path" d="M 30 230 L 80 230 L 110 280 L 50 290 Z" />
-                              <circle class="city-marker" cx="65" cy="260" r="3.5"/>
-                              <text class="city-text" x="65" y="276">Ужгород</text>
-                          </g>
+                            <!-- Полтавська -->
+                            <g class="region-group" data-name="Полтавська область" data-city="Полтава" data-code="poltava">
+                                <path class="region-path" d="M 545 150 L 665 165 L 650 265 L 535 250 Z" />
+                                <circle class="city-marker" cx="600" cy="210" r="3.5"/>
+                                <text class="city-text" x="600" y="226">Полтава</text>
+                            </g>
 
-                          <!-- Івано-Франківська -->
-                          <g class="region-group" data-name="Івано-Франківська область" data-city="Івано-Франківськ" data-code="frankivsk">
-                              <path class="region-path" d="M 110 240 L 180 230 L 190 300 L 130 300 Z" />
-                              <circle class="city-marker" cx="150" cy="265" r="3.5"/>
-                              <text class="city-text" x="150" y="281">Ів.-Франківськ</text>
-                          </g>
+                            <!-- Харківська -->
+                            <g class="region-group" data-name="Харківська область" data-city="Харків" data-code="kharkiv">
+                                <path class="region-path" d="M 685 150 L 780 150 L 790 270 L 665 260 Z" />
+                                <circle class="city-marker" cx="730" cy="210" r="3.5"/>
+                                <text class="city-text" x="730" y="226">Харків</text>
+                            </g>
 
-                          <!-- Чернівецька -->
-                          <g class="region-group" data-name="Чернівецька область" data-city="Чернівці" data-code="chernivtsi">
-                              <path class="region-path" d="M 190 300 L 260 280 L 270 320 L 190 330 Z" />
-                              <circle class="city-marker" cx="225" cy="305" r="3.5"/>
-                              <text class="city-text" x="225" y="321">Чернівці</text>
-                          </g>
+                            <!-- Кіровоградська -->
+                            <g class="region-group" data-name="Кіровоградська область" data-city="Кропивницький" data-code="kirovohrad">
+                                <path class="region-path" d="M 430 275 L 560 270 L 570 350 L 460 350 Z" />
+                                <circle class="city-marker" cx="510" cy="310" r="3.5"/>
+                                <text class="city-text" x="510" y="326">Кропивницький</text>
+                            </g>
 
-                          <!-- Кіровоградська -->
-                          <g class="region-group" data-name="Кіровоградська область" data-city="Кропивницький" data-code="kropyvnytskyi">
-                              <path class="region-path" d="M 450 270 L 560 270 L 570 350 L 460 350 Z" />
-                              <circle class="city-marker" cx="510" cy="310" r="3.5"/>
-                              <text class="city-text" x="510" y="326">Кропивницький</text>
-                          </g>
+                            <!-- Дніпропетровська -->
+                            <g class="region-group" data-name="Дніпропетровська область" data-city="Дніпро" data-code="dnipro">
+                                <path class="region-path" d="M 560 270 L 680 260 L 690 350 L 570 350 Z" />
+                                <circle class="city-marker" cx="625" cy="305" r="3.5"/>
+                                <text class="city-text" x="625" y="321">Дніпро</text>
+                            </g>
 
-                          <!-- Дніпропетровська -->
-                          <g class="region-group" data-name="Дніпропетровська область" data-city="Дніпро" data-code="dnipro">
-                              <path class="region-path" d="M 560 270 L 680 260 L 690 350 L 570 350 Z" />
-                              <circle class="city-marker" cx="625" cy="305" r="3.5"/>
-                              <text class="city-text" x="625" y="321">Дніпро</text>
-                          </g>
+                            <!-- Луганська -->
+                            <g class="region-group" data-name="Луганська область" data-city="Луганськ" data-code="lugansk">
+                                <path class="region-path" d="M 780 150 L 870 180 L 860 290 L 790 280 Z" />
+                                <circle class="city-marker" cx="825" cy="230" r="3.5"/>
+                                <text class="city-text" x="825" y="246">Луганськ</text>
+                            </g>
 
-                          <!-- Луганська -->
-                          <g class="region-group" data-name="Луганська область" data-city="Луганськ" data-code="lugansk">
-                              <path class="region-path" d="M 780 150 L 870 180 L 860 290 L 790 280 Z" />
-                              <circle class="city-marker" cx="825" cy="230" r="3.5"/>
-                              <text class="city-text" x="825" y="246">Луганськ</text>
-                          </g>
+                            <!-- Донецька -->
+                            <g class="region-group" data-name="Донецька область" data-city="Донецьк" data-code="donetsk">
+                                <path class="region-path" d="M 690 280 L 790 280 L 780 390 L 690 370 Z" />
+                                <circle class="city-marker" cx="735" cy="330" r="3.5"/>
+                                <text class="city-text" x="735" y="346">Донецьк</text>
+                            </g>
 
-                          <!-- Донецька -->
-                          <g class="region-group" data-name="Донецька область" data-city="Донецьк" data-code="donetsk">
-                              <path class="region-path" d="M 690 280 L 790 280 L 780 390 L 690 370 Z" />
-                              <circle class="city-marker" cx="735" cy="330" r="3.5"/>
-                              <text class="city-text" x="735" y="346">Донецьк</text>
-                          </g>
+                            <!-- Одеська -->
+                            <g class="region-group" data-name="Одеська область" data-city="Одеса" data-code="odesa">
+                                <path class="region-path" d="M 320 280 L 410 260 L 450 350 L 410 450 L 340 430 Z" />
+                                <circle class="city-marker" cx="390" cy="380" r="3.5"/>
+                                <text class="city-text" x="390" y="396">Одеса</text>
+                            </g>
 
-                          <!-- Одеська -->
-                          <g class="region-group" data-name="Одеська область" data-city="Одеса" data-code="odesa">
-                              <path class="region-path" d="M 320 280 L 410 260 L 450 350 L 410 450 L 340 430 Z" />
-                              <circle class="city-marker" cx="390" cy="380" r="3.5"/>
-                              <text class="city-text" x="390" y="396">Одеса</text>
-                          </g>
+                            <!-- Миколаївська -->
+                            <g class="region-group" data-name="Миколаївська область" data-city="Миколаїв" data-code="mykolaiv">
+                                <path class="region-path" d="M 450 350 L 530 350 L 520 430 L 440 410 Z" />
+                                <circle class="city-marker" cx="480" cy="385" r="3.5"/>
+                                <text class="city-text" x="480" y="401">Миколаїв</text>
+                            </g>
 
-                          <!-- Миколаївська -->
-                          <g class="region-group" data-name="Миколаївська область" data-city="Миколаїв" data-code="mykolaiv">
-                              <path class="region-path" d="M 450 350 L 530 350 L 520 430 L 440 410 Z" />
-                              <circle class="city-marker" cx="480" cy="385" r="3.5"/>
-                              <text class="city-text" x="480" y="401">Миколаїв</text>
-                          </g>
+                            <!-- Херсонська -->
+                            <g class="region-group" data-name="Херсонська область" data-city="Херсон" data-code="kherson">
+                                <path class="region-path" d="M 520 380 L 630 360 L 620 450 L 520 430 Z" />
+                                <circle class="city-marker" cx="560" cy="415" r="3.5"/>
+                                <text class="city-text" x="560" y="431">Херсон</text>
+                            </g>
 
-                          <!-- Херсонська -->
-                          <g class="region-group" data-name="Херсонська область" data-city="Херсон" data-code="kherson">
-                              <path class="region-path" d="M 520 380 L 630 360 L 620 450 L 520 430 Z" />
-                              <circle class="city-marker" cx="560" cy="415" r="3.5"/>
-                              <text class="city-text" x="560" y="431">Херсон</text>
-                          </g>
+                            <!-- Запорізька -->
+                            <g class="region-group" data-name="Запорізька область" data-city="Запоріжжя" data-code="zaporizhzhia">
+                                <path class="region-path" d="M 570 350 L 690 350 L 680 430 L 610 430 Z" />
+                                <circle class="city-marker" cx="630" cy="380" r="3.5"/>
+                                <text class="city-text" x="630" y="396">Запоріжжя</text>
+                            </g>
 
-                          <!-- Запорізька -->
-                          <g class="region-group" data-name="Запорізька область" data-city="Запоріжжя" data-code="zaporizhzhia">
-                              <path class="region-path" d="M 570 350 L 690 350 L 680 430 L 610 430 Z" />
-                              <circle class="city-marker" cx="630" cy="380" r="3.5"/>
-                              <text class="city-text" x="630" y="396">Запоріжжя</text>
-                          </g>
+                            <!-- Автономна Республіка Крим -->
+                            <g class="region-group" data-name="Автономна Республіка Крим" data-city="Сімферополь" data-code="crimea">
+                                <path class="region-path" d="M 520 460 L 630 450 L 640 530 L 540 540 Z" />
+                                <circle class="city-marker" cx="580" cy="500" r="3.5"/>
+                                <text class="city-text" x="580" y="516">Сімферополь</text>
+                            </g>
+                        </g>
+                    </svg>
+                </div>
 
-                          <!-- Автономна Республіка Крим -->
-                          <g class="region-group" data-name="Автономна Республіка Крим" data-city="Сімферополь" data-code="crimea">
-                              <path class="region-path" d="M 520 460 L 630 450 L 640 530 L 540 540 Z" />
-                              <circle class="city-marker" cx="580" cy="500" r="3.5"/>
-                              <text class="city-text" x="580" y="516">Сімферополь</text>
-                          </g>
-                      </g>
-                  </svg>
-              </div>
+                <!-- Панель деталей регіону -->
+                <div class="flex flex-col justify-between h-full bg-slate-50 p-6 rounded-xl border border-slate-200">
+                    <div>
+                        <div class="flex items-center gap-2 mb-3">
+                            <span class="w-3 h-3 rounded-full bg-blue-600 animate-pulse"></span>
+                            <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">Обраний регіон</span>
+                        </div>
 
-              <!-- Regional Details & Action Panel -->
-              <div class="flex flex-col justify-between h-full bg-slate-50 p-6 rounded-xl border border-slate-200">
-                  <div>
-                      <div class="flex items-center gap-2 mb-3">
-                          <span class="w-3 h-3 rounded-full bg-blue-600 animate-pulse"></span>
-                          <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">Обраний регіон</span>
-                      </div>
-
-                      <h3 id="panel-title" class="text-2xl font-bold text-slate-800 mb-1">Україна</h3>
-                      <p id="panel-city" class="text-blue-600 font-semibold text-base mb-4">Оберіть область на карті</p>
-                      
-                      <div class="h-px bg-slate-200 w-full my-4"></div>
-
-                      <div class="space-y-3 text-sm text-slate-600">
-                          <div class="flex items-center gap-2">
-                              <svg class="w-4 h-4 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
-                              <span>Обслуговування та виїзд майстра</span>
-                          </div>
-                          <div class="flex items-center gap-2">
-                              <svg class="w-4 h-4 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
-                              <span>Доставка та комп'ютерний сервіс</span>
-                          </div>
-                          <div class="flex items-center gap-2">
-                              <svg class="w-4 h-4 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
-                              <span>Регіональні відділення</span>
-                          </div>
-                      </div>
-                  </div>
-
-                  <div class="mt-8">
-                    <!-- Суперкомпактний анімований банер-віджет -->
-                    <div class="bg-white rounded-xl p-3 shadow-sm border border-slate-100 w-full text-slate-900 relative overflow-hidden">
+                        <h3 id="panel-title" class="text-2xl font-bold text-slate-800 mb-1">Україна</h3>
+                        <p id="panel-city" class="text-blue-600 font-semibold text-base mb-4">Оберіть область на карті</p>
                         
-                        <!-- Верхній рядок: Іконка + Заголовок + Індикатор -->
-                        <div class="flex items-center justify-between mb-2">
-                            <div class="flex items-center space-x-2">
-                                <div class="w-7 h-7 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center text-xs shadow-inner">
-                                    <i class="fa-solid fa-city"></i>
-                                </div>
-                                <div>
-                                    <h4 class="text-[11px] font-bold uppercase tracking-wider text-blue-600 leading-none">Регіональне відділення</h4>
-                                    <span class="text-[10px] text-slate-400 font-medium">NEOSERVICE.KS.UA</span>
-                                </div>
-                            </div>
-                            <!-- Індикатор активності -->
-                            <span class="relative flex h-2 w-2" title="Мережа активна">
-                              <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                              <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
-                            </span>
-                        </div>
+                        <div class="h-px bg-slate-200 w-full my-4"></div>
 
-                        <!-- Анімований рядок тексту (зміна слоганів) -->
-                        <div class="h-7 flex items-center mb-2 relative overflow-hidden px-1">
-                            <div class="ticker-wrapper w-full">
-                                <div class="ticker-item text-xs font-bold text-slate-800">Твори історію твого міста</div>
-                                <div class="ticker-item text-xs font-bold text-blue-600">Координаційні центри підтримки</div>
-                                <div class="ticker-item text-xs font-bold text-slate-800">Актуальні довідники та сервіси</div>
+                        <div class="space-y-3 text-sm text-slate-600">
+                            <div class="flex items-center gap-2">
+                                <svg class="w-4 h-4 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                                <span>Обслуговування та виїзд майстра</span>
                             </div>
-                        </div>
-
-                        <!-- Нижній рядок: Статус і кнопка -->
-                        <div class="pt-2 border-t border-slate-100 flex items-center justify-between">
-                            <span class="text-[10px] text-slate-500 font-medium">Статус: <strong class="text-emerald-600">Активно</strong></span>
-                            <a id="regionDetailsLink" href="city.html?region=rivne&name=%D0%A0%D1%96%D0%B2%D0%BD%D0%B5%D0%BD%D1%81%D1%8C%D0%BA%D0%B0%20%D0%BE%D0%B1%D0%BB%D0%B0%D1%81%D1%82%D1%8C&city=%D0%A0%D1%96%D0%B2%D0%BD%D0%B5" class="bg-blue-600 hover:bg-blue-700 text-white text-[11px] px-3 py-1 rounded-md font-semibold transition-all shadow-sm flex items-center space-x-1 no-underline">
-                                <span>Деталі</span>
-                                <i class="fa-solid fa-arrow-right text-[9px]"></i>
-                            </a>
+                            <div class="flex items-center gap-2">
+                                <svg class="w-4 h-4 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                                <span>Доставка та комп'ютерний сервіс</span>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <svg class="w-4 h-4 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                                <span>Регіональні відділення</span>
+                            </div>
                         </div>
                     </div>
-                  </div>
-              </div>
 
-          </div>
+                    <div class="mt-8">
+                        <div class="bg-white rounded-xl p-3 shadow-sm border border-slate-100 w-full text-slate-900 relative overflow-hidden">
+                            <div class="flex items-center justify-between mb-2">
+                                <div class="flex items-center space-x-2">
+                                    <div class="w-7 h-7 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center text-xs shadow-inner">
+                                        <i class="fa-solid fa-city"></i>
+                                    </div>
+                                    <div>
+                                        <h4 class="text-[11px] font-bold uppercase tracking-wider text-blue-600 leading-none">Регіональне відділення</h4>
+                                        <span class="text-[10px] text-slate-400 font-medium">NEOSERVICE.KS.UA</span>
+                                    </div>
+                                </div>
+                                <span class="relative flex h-2 w-2" title="Мережа активна">
+                                    <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                                    <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+                                </span>
+                            </div>
 
-          <!-- Footer Bar -->
-          <div class="bg-slate-100 px-6 py-3 border-t border-slate-200 text-xs text-slate-500 flex justify-between items-center">
-              <span>© NEOSERVICE.KS.UA — Національний інформаційно-сервісний хаб</span>
-              <span class="font-medium text-blue-600">Всі 24 області + АР Крим</span>
-          </div>
+                            <div class="h-7 flex items-center mb-2 relative overflow-hidden px-1">
+                                <div class="ticker-wrapper w-full">
+                                    <div class="ticker-item text-xs font-bold text-slate-800">Твори історію твого міста</div>
+                                    <div class="ticker-item text-xs font-bold text-blue-600">Координаційні центри підтримки</div>
+                                    <div class="ticker-item text-xs font-bold text-slate-800">Актуальні довідники та сервіси</div>
+                                </div>
+                            </div>
 
-      </div>
+                            <div class="pt-2 border-t border-slate-100 flex items-center justify-between">
+                                <span class="text-[10px] text-slate-500 font-medium">Статус: <strong class="text-emerald-600">Активно</strong></span>
+                                <a id="regionDetailsLink" href="city.html?region=rivne&name=%D0%A0%D1%96%D0%B2%D0%BD%D0%B5%D0%BD%D1%81%D1%8C%D0%BA%D0%B0%20%D0%BE%D0%B1%D0%BB%D0%B0%D1%81%D1%82%D1%8C&city=%D0%A0%D1%96%D0%B2%D0%BD%D0%B5" class="bg-blue-600 hover:bg-blue-700 text-white text-[11px] px-3 py-1 rounded-md font-semibold transition-all shadow-sm flex items-center space-x-1 no-underline">
+                                    <span>Деталі</span>
+                                    <i class="fa-solid fa-arrow-right text-[9px]"></i>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="bg-slate-100 px-6 py-3 border-t border-slate-200 text-xs text-slate-500 flex justify-between items-center">
+                <span>© NEOSERVICE.KS.UA — Національний інформаційно-сервісний хаб</span>
+                <span class="font-medium text-blue-600">Всі 24 області + АР Крим</span>
+            </div>
+
+        </div>
     </section>
 
-    <!-- ================= БЛОК MICROSOFT BING / СТРІЧКА ================= -->
+    <!-- ================= СТРІЧКА ПУБЛІКАЦІЙ ТА ОГЛЯДІВ ================= -->
     <section id="bing-discover-block" style="max-width: 1100px; width: 100%; margin: 20px auto; padding: 0 15px; box-sizing: border-box;">
-      <div id="bing-aligned-box" style="width: 100%; box-sizing: border-box;">
-        
-        <!-- Заголовок та фільтри стрічки -->
-        <div class="flex flex-col md:flex-row justify-between items-stretch md:items-center gap-3 mb-4 pb-3 border-b border-slate-200 w-full bg-white rounded-[10px] shadow-[0_4px_6px_rgba(0,0,0,0.05)] border-t-4 border-t-[#1e3a8a] px-4 py-3 box-border">
-          <div class="flex items-center gap-2.5 shrink-0">
-            <div class="w-8 h-8 rounded-lg bg-[#1e3a8a] text-white flex items-center justify-center shadow-sm shrink-0">
-              <i class="fa-solid fa-newspaper text-sm"></i>
+        <div id="bing-aligned-box" style="width: 100%; box-sizing: border-box;">
+            
+            <div class="flex flex-col md:flex-row justify-between items-stretch md:items-center gap-3 mb-4 pb-3 border-b border-slate-200 w-full bg-white rounded-[10px] shadow-[0_4px_6px_rgba(0,0,0,0.05)] border-t-4 border-t-[#1e3a8a] px-4 py-3 box-border">
+                <div class="flex items-center gap-2.5 shrink-0">
+                    <div class="w-8 h-8 rounded-lg bg-[#1e3a8a] text-white flex items-center justify-center shadow-sm shrink-0">
+                        <i class="fa-solid fa-newspaper text-sm"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-base sm:text-lg font-extrabold text-slate-800 leading-tight m-0 whitespace-nowrap">Стрічка публікацій та оглядів</h2>
+                        <p class="text-[11px] text-slate-500 m-0">Актуальні статті, розбори та відео</p>
+                    </div>
+                </div>
+
+                <div class="relative flex items-center gap-1 flex-1 min-w-0">
+                    <button type="button" onclick="scrollDiscoverTabs(-240)" aria-label="Прокрутити категорії вліво"
+                        class="w-7 h-7 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 flex items-center justify-center shrink-0 cursor-pointer transition-colors">
+                        <i class="fa-solid fa-chevron-left text-[10px]"></i>
+                    </button>
+
+                    <div class="flex items-center gap-1.5 overflow-x-auto scroll-smooth no-scrollbar flex-1 min-w-0 py-1 px-0.5" id="discoverTabs">
+                        <button type="button" onclick="filterDiscoverFeed('all', this)" class="discover-tab active px-3 py-1.5 rounded-full text-xs font-bold bg-[#1e3a8a] text-white transition-all cursor-pointer whitespace-nowrap border-0 shrink-0">
+                            Усі категорії (15)
+                        </button>
+                    </div>
+
+                    <button type="button" onclick="scrollDiscoverTabs(240)" aria-label="Прокрутити категорії вправо"
+                        class="w-7 h-7 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 flex items-center justify-center shrink-0 cursor-pointer transition-colors">
+                        <i class="fa-solid fa-chevron-right text-[10px]"></i>
+                    </button>
+                </div>
             </div>
-            <div>
-              <h2 class="text-base sm:text-lg font-extrabold text-slate-800 leading-tight m-0 whitespace-nowrap">Стрічка публікацій та оглядів</h2>
-              <p class="text-[11px] text-slate-500 m-0">Актуальні статті, розбори та відео</p>
-            </div>
-          </div>
 
-          <!-- Вкладки категорій з горизонтальною прокруткою та кнопками -->
-          <div class="relative flex items-center gap-1 flex-1 min-w-0">
-            <button type="button" onclick="scrollDiscoverTabs(-240)" aria-label="Прокрутити категорії вліво"
-              class="w-7 h-7 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 flex items-center justify-center shrink-0 cursor-pointer transition-colors">
-              <i class="fa-solid fa-chevron-left text-[10px]"></i>
-            </button>
+            <div id="discoverGridContainer" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 w-full"></div>
 
-            <div class="flex items-center gap-1.5 overflow-x-auto scroll-smooth no-scrollbar flex-1 min-w-0 py-1 px-0.5" id="discoverTabs">
-              <button type="button" onclick="filterDiscoverFeed('all', this)" class="discover-tab active px-3 py-1.5 rounded-full text-xs font-bold bg-[#1e3a8a] text-white transition-all cursor-pointer whitespace-nowrap border-0 shrink-0">
-                Усі категорії (15)
-              </button>
+            <div class="mt-5 text-center w-full">
+                <button type="button" onclick="loadMoreDiscoverItems()" id="loadMoreDiscoverBtn" class="bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 px-5 py-2 rounded-full text-xs font-bold shadow-sm transition-all cursor-pointer inline-flex items-center gap-2">
+                    <i class="fa-solid fa-rotate-right text-[#1e3a8a]"></i> Показати всі категорії
+                </button>
             </div>
 
-            <button type="button" onclick="scrollDiscoverTabs(240)" aria-label="Прокрутити категорії вправо"
-              class="w-7 h-7 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 flex items-center justify-center shrink-0 cursor-pointer transition-colors">
-              <i class="fa-solid fa-chevron-right text-[10px]"></i>
-            </button>
-          </div>
         </div>
-
-        <!-- 3-колонкова сітка: рівно від лівого краю «Слово на сьогодні» до правого краю «Особистий кабінет» -->
-        <div id="discoverGridContainer" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 w-full">
-          <!-- Картки рендеряться динамічно через JS -->
-        </div>
-
-        <!-- Кнопка завантаження додаткових публікацій -->
-        <div class="mt-5 text-center w-full">
-          <button type="button" onclick="loadMoreDiscoverItems()" id="loadMoreDiscoverBtn" class="bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 px-5 py-2 rounded-full text-xs font-bold shadow-sm transition-all cursor-pointer inline-flex items-center gap-2">
-            <i class="fa-solid fa-rotate-right text-[#1e3a8a]"></i> Показати всі категорії
-          </button>
-        </div>
-
-      </div>
     </section>
 
-    <!-- ================= МОДАЛЬНЕ ВІКНО «ПРИХОВАНІ З ГОЛОВНОЇ» (МАСШТАБОВАНЕ ДЛЯ 1 000 000+ ПУБЛІКАЦІЙ) ================= -->
+    <!-- ================= МОДАЛЬНЕ ВІКНО «ПРИХОВАНІ З ГОЛОВНОЇ» ================= -->
     <div id="hiddenPostsAdminModal" style="display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.85); backdrop-filter: blur(6px); z-index: 9999; align-items: center; justify-content: center; padding: 15px;">
-      <div class="bg-white rounded-2xl max-w-2xl w-full overflow-hidden shadow-2xl border border-slate-200 flex flex-col max-h-[90vh]">
-        <div class="bg-gradient-to-r from-[#0f172a] to-[#1e3a8a] text-white px-5 py-4 flex items-center justify-between gap-3">
-          <div>
-            <h3 class="text-base sm:text-lg font-extrabold m-0 flex items-center gap-2">
-              <i class="fa-solid fa-eye-slash text-blue-300"></i> Приховані з головної
-            </h3>
-            <p id="hiddenPostsScaleMeta" class="text-[11px] text-blue-200 m-0 mt-0.5">
-              Індексний запит Firestore по hideOnHome == true (безпечно для 1 000 000+ документів)
-            </p>
-          </div>
-          <button type="button" onclick="closeHiddenPostsModal()" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center cursor-pointer border-0">
-            <i class="fa-solid fa-xmark"></i>
-          </button>
-        </div>
+        <div class="bg-white rounded-2xl max-w-2xl w-full overflow-hidden shadow-2xl border border-slate-200 flex flex-col max-h-[90vh]">
+            <div class="bg-gradient-to-r from-[#0f172a] to-[#1e3a8a] text-white px-5 py-4 flex items-center justify-between gap-3">
+                <div>
+                    <h3 class="text-base sm:text-lg font-extrabold m-0 flex items-center gap-2">
+                        <i class="fa-solid fa-eye-slash text-blue-300"></i> Приховані з головної
+                    </h3>
+                    <p id="hiddenPostsScaleMeta" class="text-[11px] text-blue-200 m-0 mt-0.5">
+                        Індексний запит Firestore по hideOnHome == true
+                    </p>
+                </div>
+                <button type="button" onclick="closeHiddenPostsModal()" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center cursor-pointer border-0">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
 
-        <div class="px-5 py-3 bg-slate-50 border-b border-slate-200 flex flex-col sm:flex-row gap-2.5 items-stretch sm:items-center justify-between">
-          <div class="relative flex-1">
-            <i class="fa-solid fa-magnifying-glass text-slate-400 text-xs absolute left-3 top-1/2 -translate-y-1/2"></i>
-            <input type="text" id="hiddenPostsSearchInput" oninput="renderHiddenPostsModalList()" placeholder="Фільтр серед завантажених прихованих (назва, ID, категорія)..." class="w-full pl-8 pr-3 py-1.5 text-xs border border-slate-300 rounded-lg bg-white text-slate-800 outline-none focus:border-blue-600">
-          </div>
-          <div class="flex items-center gap-2 shrink-0">
-            <select id="hiddenPostsCollectionFilter" onchange="refreshHiddenPostsModal(true)" class="text-xs border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white text-slate-700 font-semibold outline-none">
-              <option value="all">Усі колекції</option>
-              <option value="articles">articles</option>
-              <option value="baza_posts">baza_posts</option>
-            </select>
-            <button type="button" onclick="refreshHiddenPostsModal(true)" class="bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-bold px-3 py-1.5 rounded-lg border-0 cursor-pointer flex items-center gap-1" title="Оновити вибірку з сервера">
-              <i class="fa-solid fa-rotate"></i> Оновити
-            </button>
-          </div>
-        </div>
+            <div class="px-5 py-3 bg-slate-50 border-b border-slate-200 flex flex-col sm:flex-row gap-2.5 items-stretch sm:items-center justify-between">
+                <div class="relative flex-1">
+                    <i class="fa-solid fa-magnifying-glass text-slate-400 text-xs absolute left-3 top-1/2 -translate-y-1/2"></i>
+                    <input type="text" id="hiddenPostsSearchInput" oninput="renderHiddenPostsModalList()" placeholder="Фільтр серед завантажених прихованих (назва, ID, категорія)..." class="w-full pl-8 pr-3 py-1.5 text-xs border border-slate-300 rounded-lg bg-white text-slate-800 outline-none focus:border-blue-600">
+                </div>
+                <div class="flex items-center gap-2 shrink-0">
+                    <select id="hiddenPostsCollectionFilter" onchange="refreshHiddenPostsModal(true)" class="text-xs border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white text-slate-700 font-semibold outline-none">
+                        <option value="all">Усі колекції</option>
+                        <option value="articles">articles</option>
+                        <option value="baza_posts">baza_posts</option>
+                    </select>
+                    <button type="button" onclick="refreshHiddenPostsModal(true)" class="bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-bold px-3 py-1.5 rounded-lg border-0 cursor-pointer flex items-center gap-1" title="Оновити вибірку з сервера">
+                        <i class="fa-solid fa-rotate"></i> Оновити
+                    </button>
+                </div>
+            </div>
 
-        <div id="hiddenPostsListContainer" class="p-4 overflow-y-auto flex-1 space-y-2.5">
-          <div class="text-center py-8 text-xs text-slate-500">Завантаження списку прихованих публікацій...</div>
-        </div>
+            <div id="hiddenPostsListContainer" class="p-4 overflow-y-auto flex-1 space-y-2.5">
+                <div class="text-center py-8 text-xs text-slate-500">Завантаження списку прихованих публікацій...</div>
+            </div>
 
-        <div class="px-5 py-3 bg-slate-50 border-t border-slate-200 flex items-center justify-between gap-2 flex-wrap">
-          <div id="hiddenPostsPaginationInfo" class="text-[11px] text-slate-500 font-medium"></div>
-          <div class="flex items-center gap-2">
-            <button type="button" id="loadMoreHiddenPostsBtn" onclick="refreshHiddenPostsModal(false)" style="display: none;" class="bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 text-xs font-bold px-3 py-1.5 rounded-lg cursor-pointer">
-              Завантажити ще 50
-            </button>
-            <button type="button" onclick="closeHiddenPostsModal()" class="bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold px-4 py-1.5 rounded-lg border-0 cursor-pointer">
-              Закрити
-            </button>
-          </div>
+            <div class="px-5 py-3 bg-slate-50 border-t border-slate-200 flex items-center justify-between gap-2 flex-wrap">
+                <div id="hiddenPostsPaginationInfo" class="text-[11px] text-slate-500 font-medium"></div>
+                <div class="flex items-center gap-2">
+                    <button type="button" id="loadMoreHiddenPostsBtn" onclick="refreshHiddenPostsModal(false)" style="display: none;" class="bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 text-xs font-bold px-3 py-1.5 rounded-lg cursor-pointer">
+                        Завантажити ще 50
+                    </button>
+                    <button type="button" onclick="closeHiddenPostsModal()" class="bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold px-4 py-1.5 rounded-lg border-0 cursor-pointer">
+                        Закрити
+                    </button>
+                </div>
+            </div>
         </div>
-      </div>
     </div>
 
     <!-- ================= МОДАЛЬНЕ ВІКНО ПЕРЕГЛЯДУ ПУБЛІКАЦІЇ ================= -->
     <div id="discoverArticleModal" style="display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.85); backdrop-filter: blur(6px); z-index: 9999; align-items: center; justify-content: center; padding: 15px;">
-      <div class="bg-white rounded-2xl max-w-2xl w-full overflow-hidden shadow-2xl border border-slate-200 flex flex-col max-h-[90vh]">
-        <div id="modalMediaHeader" class="relative h-56 sm:h-64 bg-slate-900">
-          <img id="modalArticleImg" src="" alt="" class="w-full h-full object-cover">
-          <div id="modalYouTubeWrapper" class="hidden w-full h-full bg-black">
-            <iframe id="modalYouTubeIframe" class="w-full h-full" src="" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
-          </div>
-          <button onclick="closeDiscoverModal()" class="absolute top-3 right-3 w-8 h-8 rounded-full bg-slate-900/70 text-white hover:bg-slate-900 flex items-center justify-center cursor-pointer border-none z-10">
-            <i class="fa-solid fa-xmark"></i>
-          </button>
-          <span id="modalArticleSource" class="absolute bottom-3 left-4 bg-blue-600 text-white text-[11px] font-bold px-2.5 py-1 rounded-md shadow z-10"></span>
+        <div class="bg-white rounded-2xl max-w-2xl w-full overflow-hidden shadow-2xl border border-slate-200 flex flex-col max-h-[90vh]">
+            <div id="modalMediaHeader" class="relative h-56 sm:h-64 bg-slate-900">
+                <img id="modalArticleImg" src="" alt="" class="w-full h-full object-cover">
+                <div id="modalYouTubeWrapper" class="hidden w-full h-full bg-black">
+                    <iframe id="modalYouTubeIframe" class="w-full h-full" src="" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+                </div>
+                <button onclick="closeDiscoverModal()" class="absolute top-3 right-3 w-8 h-8 rounded-full bg-slate-900/70 text-white hover:bg-slate-900 flex items-center justify-center cursor-pointer border-none z-10">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+                <span id="modalArticleSource" class="absolute bottom-3 left-4 bg-blue-600 text-white text-[11px] font-bold px-2.5 py-1 rounded-md shadow z-10"></span>
+            </div>
+            <div class="p-5 overflow-y-auto">
+                <div id="modalArticleDate" class="text-xs text-slate-400 mb-1"></div>
+                <h3 id="modalArticleTitle" class="text-xl font-extrabold text-slate-800 mb-3 leading-snug"></h3>
+                <div id="modalArticleContent" class="text-sm text-slate-600 leading-relaxed"></div>
+            </div>
+            <div class="px-5 py-3 bg-slate-50 border-t border-slate-200 flex justify-between items-center gap-2 flex-wrap">
+                <a id="modalArticleLink" href="baza.html" class="text-xs font-bold text-blue-600 hover:underline no-underline">Перейти до розділу &rarr;</a>
+                <div class="flex items-center gap-2">
+                    <button type="button" id="modalHidePostBtn" style="display: none;" class="bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 text-xs font-bold px-3 py-2 rounded-lg cursor-pointer">
+                        <i class="fa-solid fa-eye-slash"></i> Приховати з головної
+                    </button>
+                    <button onclick="closeDiscoverModal()" class="bg-slate-800 text-white text-xs font-bold px-4 py-2 rounded-lg cursor-pointer border-none">Закрити</button>
+                </div>
+            </div>
         </div>
-        <div class="p-5 overflow-y-auto">
-          <div id="modalArticleDate" class="text-xs text-slate-400 mb-1"></div>
-          <h3 id="modalArticleTitle" class="text-xl font-extrabold text-slate-800 mb-3 leading-snug"></h3>
-          <div id="modalArticleContent" class="text-sm text-slate-600 leading-relaxed"></div>
-        </div>
-        <div class="px-5 py-3 bg-slate-50 border-t border-slate-200 flex justify-between items-center gap-2 flex-wrap">
-          <a id="modalArticleLink" href="baza.html" class="text-xs font-bold text-blue-600 hover:underline no-underline">Перейти до розділу &rarr;</a>
-          <div class="flex items-center gap-2">
-            <button type="button" id="modalHidePostBtn" style="display: none;" class="bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 text-xs font-bold px-3 py-2 rounded-lg cursor-pointer">
-              <i class="fa-solid fa-eye-slash"></i> Приховати з головної
-            </button>
-            <button onclick="closeDiscoverModal()" class="bg-slate-800 text-white text-xs font-bold px-4 py-2 rounded-lg cursor-pointer border-none">Закрити</button>
-          </div>
-        </div>
-      </div>
     </div>
 
     <!-- ================= МОДАЛЬНЕ ВІКНО АДМІНІСТРУВАННЯ КОЛАЖУ ================= -->
     <div id="adminCollageModal" style="display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.85); backdrop-filter: blur(8px); z-index: 9999; align-items: center; justify-content: center; padding: 15px;">
-      <div style="background: white; border-radius: 12px; border-top: 5px solid #1e3a8a; max-width: 480px; width: 100%; padding: 20px; box-shadow: 0 10px 25px rgba(0,0,0,0.3); box-sizing: border-box; max-height: 90vh; overflow-y: auto;">
-        
-        <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #e2e8f0; padding-bottom: 10px; margin-bottom: 15px;">
-          <h3 style="margin: 0; color: #1e3a8a; font-size: 1.1rem;">🖼️ Керування колажем банерів</h3>
-          <button onClick="closeCollageAdmin()" style="background: none; border: none; font-size: 1.2rem; cursor: pointer; color: #64748b;">✕</button>
+        <div style="background: white; border-radius: 12px; border-top: 5px solid #1e3a8a; max-width: 480px; width: 100%; padding: 20px; box-shadow: 0 10px 25px rgba(0,0,0,0.3); box-sizing: border-box; max-height: 90vh; overflow-y: auto;">
+            
+            <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #e2e8f0; padding-bottom: 10px; margin-bottom: 15px;">
+                <h3 style="margin: 0; color: #1e3a8a; font-size: 1.1rem;">🖼️ Керування колажем банерів</h3>
+                <button type="button" onClick="closeCollageAdmin()" style="background: none; border: none; font-size: 1.2rem; cursor: pointer; color: #64748b;">✕</button>
+            </div>
+
+            <form id="collageAdminForm" style="display: flex; flex-direction: column; gap: 10px;">
+                <div>
+                    <label style="font-size: 0.8rem; font-weight: bold; color: #334155;">Категорія / Тег банера:</label>
+                    <input type="text" id="slideTag" placeholder="наприклад: 📢 Підтримка Web-ресурсу" style="width: 100%; padding: 8px; border: 1px solid #cbd5e1; border-radius: 6px; box-sizing: border-box; font-size: 0.85rem;" required>
+                </div>
+
+                <div>
+                    <label style="font-size: 0.8rem; font-weight: bold; color: #334155;">Заголовок банера:</label>
+                    <input type="text" id="slideTitle" placeholder="Заголовок банера..." style="width: 100%; padding: 8px; border: 1px solid #cbd5e1; border-radius: 6px; box-sizing: border-box; font-size: 0.85rem;" required>
+                </div>
+
+                <div>
+                    <label style="font-size: 0.8rem; font-weight: bold; color: #334155;">Опис (короткий текст):</label>
+                    <textarea id="slideDesc" rows="2" placeholder="Опис пропозиції..." style="width: 100%; padding: 8px; border: 1px solid #cbd5e1; border-radius: 6px; box-sizing: border-box; font-size: 0.85rem;" required></textarea>
+                </div>
+
+                <div>
+                    <label style="font-size: 0.8rem; font-weight: bold; color: #334155;">Посилання на фонове фото (URL або Google Drive ID шлях):</label>
+                    <input type="url" id="slideImage" placeholder="https://lh3.googleusercontent.com/d/..." style="width: 100%; padding: 8px; border: 1px solid #cbd5e1; border-radius: 6px; box-sizing: border-box; font-size: 0.85rem;" required>
+                </div>
+
+                <div>
+                    <label style="font-size: 0.8rem; font-weight: bold; color: #334155;">Режим відображення банера:</label>
+                    <select id="slideFitMode" style="width: 100%; padding: 8px; border: 1px solid #cbd5e1; border-radius: 6px; box-sizing: border-box; font-size: 0.85rem; background: white;">
+                        <option value="contain">Вмістити повністю (ідеально для готових банерів з QR-кодом)</option>
+                        <option value="cover">Заповнити весь блок (з обрізанням країв)</option>
+                    </select>
+                </div>
+
+                <div style="display: flex; gap: 10px; margin-top: 10px;">
+                    <button type="button" onClick="closeCollageAdmin()" style="flex: 1; padding: 10px; background: #94a3b8; color: white; border: none; border-radius: 6px; font-weight: bold; cursor: pointer;">Скасувати</button>
+                    <button type="submit" style="flex: 1; padding: 10px; background: #d97706; color: white; border: none; border-radius: 6px; font-weight: bold; cursor: pointer;">Опублікувати</button>
+                </div>
+            </form>
+
+            <div style="margin-top: 20px; border-top: 1px solid #e2e8f0; padding-top: 15px;">
+                <h4 style="font-size: 0.9rem; color: #1e3a8a; margin: 0 0 10px 0;">📋 Активні банери в базі:</h4>
+                <div id="adminBannersList" style="display: flex; flex-direction: column; gap: 8px; max-height: 150px; overflow-y: auto;">
+                    <span style="font-size: 0.75rem; color: #64748b;">Завантаження списку...</span>
+                </div>
+            </div>
+
         </div>
-
-        <form id="collageAdminForm" style="display: flex; flex-direction: column; gap: 10px;">
-          <div>
-            <label style="font-size: 0.8rem; font-weight: bold; color: #334155;">Категорія / Тег банера:</label>
-            <input type="text" id="slideTag" placeholder="наприклад: 📢 Підтримка Web-ресурсу" style="width: 100%; padding: 8px; border: 1px solid #cbd5e1; border-radius: 6px; box-sizing: border-box; font-size: 0.85rem;" required>
-          </div>
-
-          <div>
-            <label style="font-size: 0.8rem; font-weight: bold; color: #334155;">Заголовок банера:</label>
-            <input type="text" id="slideTitle" placeholder="Заголовок банера..." style="width: 100%; padding: 8px; border: 1px solid #cbd5e1; border-radius: 6px; box-sizing: border-box; font-size: 0.85rem;" required>
-          </div>
-
-          <div>
-            <label style="font-size: 0.8rem; font-weight: bold; color: #334155;">Опис (короткий текст):</label>
-            <textarea id="slideDesc" rows="2" placeholder="Опис пропозиції..." style="width: 100%; padding: 8px; border: 1px solid #cbd5e1; border-radius: 6px; box-sizing: border-box; font-size: 0.85rem;" required></textarea>
-          </div>
-
-          <div>
-            <label style="font-size: 0.8rem; font-weight: bold; color: #334155;">Посилання на фонове фото (URL або Google Drive ID шлях):</label>
-            <input type="url" id="slideImage" placeholder="https://lh3.googleusercontent.com/d/..." style="width: 100%; padding: 8px; border: 1px solid #cbd5e1; border-radius: 6px; box-sizing: border-box; font-size: 0.85rem;" required>
-          </div>
-
-          <div>
-            <label style="font-size: 0.8rem; font-weight: bold; color: #334155;">Режим відображення банера:</label>
-            <select id="slideFitMode" style="width: 100%; padding: 8px; border: 1px solid #cbd5e1; border-radius: 6px; box-sizing: border-box; font-size: 0.85rem; background: white;">
-              <option value="contain">Вмістити повністю (ідеально для готових банерів з QR-кодом)</option>
-              <option value="cover">Заповнити весь блок (з обрізанням країв)</option>
-            </select>
-          </div>
-
-          <div style="display: flex; gap: 10px; margin-top: 10px;">
-            <button type="button" onClick="closeCollageAdmin()" style="flex: 1; padding: 10px; background: #94a3b8; color: white; border: none; border-radius: 6px; font-weight: bold; cursor: pointer;">Скасувати</button>
-            <button type="submit" style="flex: 1; padding: 10px; background: #d97706; color: white; border: none; border-radius: 6px; font-weight: bold; cursor: pointer;">Опублікувати</button>
-          </div>
-        </form>
-
-        <div style="margin-top: 20px; border-top: 1px solid #e2e8f0; padding-top: 15px;">
-          <h4 style="font-size: 0.9rem; color: #1e3a8a; margin: 0 0 10px 0;">📋 Активні банери в базі:</h4>
-          <div id="adminBannersList" style="display: flex; flex-direction: column; gap: 8px; max-height: 150px; overflow-y: auto;">
-            <span style="font-size: 0.75rem; color: #64748b;">Завантаження списку...</span>
-          </div>
-        </div>
-
-      </div>
     </div>
 
-    <footer>
-        <p>&copy; 2026 Neoservice.ks.ua — Міський інформаційно-рекламний портал та нерухомість.</p>
+    <footer class="mt-8 py-5 bg-slate-900 text-slate-400 text-center text-xs">
+        <p class="m-0">&copy; 2026 Neoservice.ks.ua — Міський інформаційно-рекламний портал та нерухомість.</p>
     </footer>
 
     <!-- СКРИПТ СТРІЧКИ DISCOVER, ПОТОКУ ПОДІЙ ТА БАЗОВИХ ДАНИХ -->
@@ -1273,11 +972,11 @@
       let currentDiscoverFilter = 'all';
       let showAllDiscoverCards = false;
 
-      // Стан потоку подій порталу (activity_feed + резерв з публікацій)
       let liveStreamEvents = [];
       let olderStreamEvents = [];
       let streamLastDoc = null;
       let streamExhausted = false;
+      let streamShowHiddenOnly = false;
 
       const STREAM_BADGES = {
         listing: { icon: '📢', label: 'Подія / Оголошення', border: '#16a34a', bg: 'bg-emerald-50', text: 'text-emerald-700', url: 'baza.html' },
@@ -1306,10 +1005,45 @@
         });
       }
 
+      function syncStreamAdminControls() {
+        const canAdmin = typeof window.isCurrentUserHomeAdmin === 'function' && Boolean(window.isCurrentUserHomeAdmin());
+        const toggleBtn = document.getElementById('streamShowHiddenToggle');
+        const countSpan = document.getElementById('streamHiddenCount');
+
+        const merged = new Map();
+        [...liveStreamEvents, ...olderStreamEvents].forEach((ev) => merged.set(ev.id, ev));
+        const hiddenTotal = Array.from(merged.values()).filter((ev) => Boolean(ev.hidden)).length;
+
+        if (!canAdmin) {
+          streamShowHiddenOnly = false;
+        }
+        if (countSpan) {
+          countSpan.textContent = String(hiddenTotal);
+        }
+        if (toggleBtn) {
+          toggleBtn.style.display = canAdmin ? 'inline-flex' : 'none';
+          toggleBtn.className = streamShowHiddenOnly
+            ? 'px-2.5 py-1.5 text-xs font-bold border border-amber-500 bg-amber-200 text-amber-950 rounded-lg cursor-pointer transition-colors'
+            : 'px-2.5 py-1.5 text-xs font-bold border border-amber-300 bg-amber-50 text-amber-900 rounded-lg cursor-pointer hover:bg-amber-100 transition-colors';
+          toggleBtn.innerHTML = streamShowHiddenOnly
+            ? `<i class="fa-solid fa-eye mr-1"></i> Усі події (приховані: ${hiddenTotal})`
+            : `<i class="fa-solid fa-eye-slash mr-1"></i> Приховані: <span id="streamHiddenCount">${hiddenTotal}</span>`;
+        }
+      }
+
+      window.toggleStreamHiddenMode = function() {
+        if (typeof window.isCurrentUserHomeAdmin !== 'function' || !window.isCurrentUserHomeAdmin()) return;
+        streamShowHiddenOnly = !streamShowHiddenOnly;
+        renderPortalStream();
+      };
+
       function renderPortalStream() {
         const listEl = document.getElementById('portalStreamList');
         if (!listEl) return;
 
+        syncStreamAdminControls();
+
+        const canAdmin = typeof window.isCurrentUserHomeAdmin === 'function' && Boolean(window.isCurrentUserHomeAdmin());
         const qText = (document.getElementById('streamSearchInput')?.value || '').trim().toLowerCase();
         const typeVal = document.getElementById('streamTypeFilter')?.value || 'all';
         const periodVal = document.getElementById('streamPeriodFilter')?.value || 'all';
@@ -1319,7 +1053,6 @@
           merged.set(ev.id, ev);
         });
 
-        // Якщо activity_feed ще порожній, показуємо свіжі публікації з бази як живі події
         if (merged.size === 0) {
           const fromArticles = [...firestoreArticlesCollectionItems, ...firestoreBazaPostsCollectionItems].map((pub) => ({
             id: `pub-${pub.id}`,
@@ -1330,7 +1063,9 @@
             actionText: 'опублікував матеріал',
             title: pub.title,
             targetUrl: pub.link || 'baza.html',
-            createdAt: pub.sortTimestamp || Date.now()
+            createdAt: pub.sortTimestamp || Date.now(),
+            hidden: false,
+            isFallbackPub: true
           }));
           fromArticles.forEach((ev) => merged.set(ev.id, ev));
         }
@@ -1348,6 +1083,10 @@
         })();
 
         const filtered = sorted.filter((ev) => {
+          const isHidden = Boolean(ev.hidden);
+          if (!canAdmin && isHidden) return false;
+          if (canAdmin && streamShowHiddenOnly && !isHidden) return false;
+
           const typeOk = typeVal === 'all' || ev.type === typeVal;
           const evMs = getEventMillis(ev.createdAt);
 
@@ -1363,13 +1102,17 @@
         });
 
         if (filtered.length === 0) {
-          listEl.innerHTML = `<div class="text-center py-12 text-xs text-slate-500">За обраними параметрами подій поки немає. Додайте звернення або подію — ваш запис з'явиться зверху.</div>`;
+          const emptyMsg = streamShowHiddenOnly
+            ? 'Прихованих повідомлень у стрічці зараз немає.'
+            : "За обраними параметрами подій поки немає. Додайте звернення або подію — ваш запис з'явиться зверху.";
+          listEl.innerHTML = `<div class="text-center py-12 text-xs text-slate-500">${escapeHtmlSafe(emptyMsg)}</div>`;
           return;
         }
 
         listEl.innerHTML = filtered.map((ev, idx) => {
           const meta = STREAM_BADGES[ev.type] || STREAM_BADGES.listing;
-          const isFresh = idx === 0 || (nowMs - getEventMillis(ev.createdAt)) < 120000;
+          const isHidden = Boolean(ev.hidden);
+          const isFresh = !isHidden && (idx === 0 || (nowMs - getEventMillis(ev.createdAt)) < 120000);
           const safeIcon = escapeHtmlSafe(ev.icon || meta.icon);
           const safeBadge = escapeHtmlSafe(ev.badge || meta.label);
           const safeActor = escapeHtmlSafe(ev.actor || 'Учасник спільноти');
@@ -1377,17 +1120,43 @@
           const safeTitle = escapeHtmlSafe(ev.title || '');
           const safeTime = escapeHtmlSafe(formatStreamDateTime(ev.createdAt));
           const safeUrl = safeRelativeUrl(ev.targetUrl || meta.url, meta.url);
+          const safeIdAttr = String(ev.id || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+
+          const adminControlsHtml = (canAdmin && !ev.isFallbackPub) ? `
+            <div class="flex items-center gap-1.5">
+              <button
+                type="button"
+                onclick="onAdminToggleStreamEventHidden('${safeIdAttr}', ${!isHidden})"
+                class="px-2 py-0.5 text-[10px] font-bold rounded border border-amber-300 bg-amber-50 text-amber-900 hover:bg-amber-100 cursor-pointer transition-colors"
+                title="${isHidden ? 'Показати у стрічці' : 'Приховати повідомлення зі стрічки'}"
+              >
+                <i class="fa-solid ${isHidden ? 'fa-eye' : 'fa-eye-slash'} mr-0.5"></i>${isHidden ? 'Показати' : 'Скрить'}
+              </button>
+              <button
+                type="button"
+                onclick="onAdminDeleteStreamEvent('${safeIdAttr}')"
+                class="px-2 py-0.5 text-[10px] font-bold rounded border border-red-300 bg-red-50 text-red-700 hover:bg-red-100 cursor-pointer transition-colors"
+                title="Видалити повідомлення з бази"
+              >
+                <i class="fa-solid fa-trash mr-0.5"></i>Видалити з бази
+              </button>
+            </div>
+          ` : '';
 
           return `
-            <div style="border-left: 4px solid ${meta.border};" class="bg-white border border-slate-200 rounded-lg px-4 py-3 shadow-[0_1px_3px_rgba(0,0,0,0.04)] flex flex-col gap-1.5 transition-colors hover:border-blue-300">
+            <div style="border-left: 4px solid ${isHidden ? '#94a3b8' : meta.border};" class="${isHidden ? 'bg-slate-100/90 opacity-80' : 'bg-white'} border border-slate-200 rounded-lg px-4 py-3 shadow-[0_1px_3px_rgba(0,0,0,0.04)] flex flex-col gap-1.5 transition-colors hover:border-blue-300">
               <div class="flex items-center justify-between gap-2 flex-wrap text-[11px] text-slate-500">
                 <div class="flex items-center gap-1.5 flex-wrap">
                   <span class="${meta.bg} ${meta.text} font-bold px-2 py-0.5 rounded-full text-[10px]">${safeIcon} ${safeBadge}</span>
                   <strong class="text-slate-900 text-xs font-bold">${safeActor}</strong>
                   <span>${safeAction}</span>
+                  ${isHidden ? `<span class="bg-amber-100 text-amber-800 border border-amber-200 text-[10px] font-extrabold px-1.5 py-0.2 rounded-full">ПРИХОВАНО</span>` : ''}
                   ${isFresh ? `<span class="bg-emerald-100 text-emerald-700 text-[10px] font-extrabold px-1.5 py-0.2 rounded-full">СВІЖЕ</span>` : ''}
                 </div>
-                <span class="text-slate-400 font-medium whitespace-nowrap"><i class="fa-regular fa-clock mr-1"></i>${safeTime}</span>
+                <div class="flex items-center gap-2 flex-wrap">
+                  ${adminControlsHtml}
+                  <span class="text-slate-400 font-medium whitespace-nowrap"><i class="fa-regular fa-clock mr-1"></i>${safeTime}</span>
+                </div>
               </div>
               <div class="flex items-center justify-between gap-3 flex-wrap">
                 <div class="text-xs sm:text-sm font-semibold text-slate-800">${safeTitle || 'Оновлення на порталі'}</div>
@@ -1531,7 +1300,7 @@
             </div>
             <div class="px-3.5 py-2.5 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
               <div class="flex items-center gap-3">
-                <button type="button" onclick="event.stopPropagation(); toggleDiscoverLike(this, '${String(item.id).replace(/'/g, "\'")}', ${item.likes}, ${item.isFirestore ? 'true' : 'false'}, '${item.collectionName || ''}')" class="hover:text-[#1e3a8a] flex items-center gap-1 bg-transparent border-none text-slate-500 cursor-pointer p-0">
+                <button type="button" onclick="event.stopPropagation(); toggleDiscoverLike(this, '${String(item.id).replace(/'/g, "\\'")}', ${item.likes}, ${item.isFirestore ? 'true' : 'false'}, '${item.collectionName || ''}')" class="hover:text-[#1e3a8a] flex items-center gap-1 bg-transparent border-none text-slate-500 cursor-pointer p-0">
                   <i class="fa-regular fa-thumbs-up"></i> <span>${item.likes}</span>
                 </button>
                 <button type="button" onclick="event.stopPropagation()" class="hover:text-red-500 bg-transparent border-none text-slate-400 cursor-pointer p-0" title="Не цікавить">
@@ -1540,7 +1309,7 @@
               </div>
               <div class="flex items-center gap-2">
                 ${item.isFirestore ? `
-                  <button type="button" data-admin-hide-btn="1" style="display: none;" onclick="event.stopPropagation(); hidePostFromHome('${String(item.id).replace(/'/g, "\'")}', '${item.collectionName || ''}', '${String(item.rawDocId || '').replace(/'/g, "\'")}')" class="bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 px-2 py-0.5 rounded text-[10px] font-bold cursor-pointer transition-colors" title="Приховати публікацію лише з головної сторінки">
+                  <button type="button" data-admin-hide-btn="1" style="display: none;" onclick="event.stopPropagation(); hidePostFromHome('${String(item.id).replace(/'/g, "\\'")}', '${item.collectionName || ''}', '${String(item.rawDocId || '').replace(/'/g, "\\'")}')" class="bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 px-2 py-0.5 rounded text-[10px] font-bold cursor-pointer transition-colors" title="Приховати публікацію лише з головної сторінки">
                     <i class="fa-solid fa-eye-slash"></i> Скрити
                   </button>
                 ` : ''}
@@ -1680,7 +1449,6 @@
         }
       };
 
-      // Безпечна реєстрація Service Worker з примусовим оновленням
       if ('serviceWorker' in navigator) {
         window.addEventListener('load', () => {
           navigator.serviceWorker.register('./sw.js')
@@ -1718,7 +1486,9 @@
 
                   panelTitle.textContent = regionName;
                   panelCity.textContent = `Обласний центр: м. ${cityName}`;
-                  selectedBadge.innerHTML = `📍 <b>${cityName}</b> (${regionName})`;
+                  if (selectedBadge) {
+                      selectedBadge.innerHTML = `📍 <b>${cityName}</b> (${regionName})`;
+                  }
 
                   if (regionDetailsLink) {
                       regionDetailsLink.href = `city.html?region=${regionCode}&name=${encodeURIComponent(regionName)}&city=${encodeURIComponent(cityName)}`;
@@ -1745,7 +1515,7 @@
       });
     </script>
 
-    <!-- СКРИПТИ FIREBASE ТА ОСНОВНОЇ ЛОГІКИ (МАСШТАБОВАНІ ДЛЯ 1 000 000+ ПУБЛІКАЦІЙ) -->
+    <!-- СКРИПТИ FIREBASE ТА ОСНОВНОЇ ЛОГІКИ -->
     <script type="module">
       import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
       import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
@@ -1767,6 +1537,7 @@
 
       const ADMIN_EMAILS = [
           'kostopilservice@gmail.com',
+          'admin@neoservice.ks.ua',
           'olegdriganec@gmail.com'
       ];
 
@@ -1855,7 +1626,56 @@
           };
       }
 
-      // Живий потік подій порталу (activity_feed) з автоматичним сортуванням за датою/часом (свіжі зверху)
+      window.onAdminToggleStreamEventHidden = async function(eventId, nextHidden) {
+          if (!isAdminUser(auth.currentUser)) {
+              alert("Помилка доступу: керувати повідомленнями у стрічці можуть лише адміністратори!");
+              return;
+          }
+          if (!eventId) return;
+
+          try {
+              await updateDoc(doc(db, "activity_feed", eventId), {
+                  hidden: Boolean(nextHidden)
+              });
+          } catch (err) {
+              alert("Помилка оновлення статусу повідомлення: " + err.message);
+          }
+      };
+
+      window.onAdminDeleteStreamEvent = async function(eventId) {
+          if (!isAdminUser(auth.currentUser)) {
+              alert("Помилка доступу: видаляти повідомлення з бази можуть лише адміністратори!");
+              return;
+          }
+          if (!eventId) return;
+
+          const allEv = [...liveStreamEvents, ...olderStreamEvents];
+          const foundEv = allEv.find((item) => item.id === eventId);
+
+          if (!confirm("Видалити це повідомлення з бази activity_feed назавжди?")) {
+              return;
+          }
+
+          try {
+              await deleteDoc(doc(db, "activity_feed", eventId));
+
+              if (
+                  foundEv &&
+                  foundEv.sourceCollection &&
+                  foundEv.sourceId &&
+                  !String(foundEv.sourceId).includes("_edit_")
+              ) {
+                  try {
+                      await deleteDoc(doc(db, foundEv.sourceCollection, foundEv.sourceId));
+                  } catch (srcErr) {
+                      console.warn("Вихідний документ не видалено:", srcErr.message);
+                  }
+              }
+          } catch (err) {
+              alert("Помилка видалення з бази: " + err.message);
+          }
+      };
+
       function listenToPortalActivityStream() {
           const qStream = query(
               collection(db, "activity_feed"),
@@ -1876,7 +1696,10 @@
                       actionText: d.actionText || 'додав подію',
                       title: d.title || '',
                       targetUrl: d.targetUrl || 'baza.html',
-                      createdAt: d.createdAt || Date.now()
+                      createdAt: d.createdAt || Date.now(),
+                      hidden: Boolean(d.hidden),
+                      sourceCollection: d.sourceCollection || '',
+                      sourceId: d.sourceId || ''
                   });
               });
 
@@ -1925,7 +1748,10 @@
                       actionText: d.actionText || 'додав подію',
                       title: d.title || '',
                       targetUrl: d.targetUrl || 'baza.html',
-                      createdAt: d.createdAt || 0
+                      createdAt: d.createdAt || 0,
+                      hidden: Boolean(d.hidden),
+                      sourceCollection: d.sourceCollection || '',
+                      sourceId: d.sourceId || ''
                   });
               });
 
@@ -2168,9 +1994,9 @@
 
           container.innerHTML = '';
           filtered.forEach(item => {
-              const safeCompositeId = String(item.id).replace(/'/g, "\'");
-              const safeCol = String(item.collectionName || 'articles').replace(/'/g, "\'");
-              const safeDocId = String(item.rawDocId || '').replace(/'/g, "\'");
+              const safeCompositeId = String(item.id).replace(/'/g, "\\'");
+              const safeCol = String(item.collectionName || 'articles').replace(/'/g, "\\'");
+              const safeDocId = String(item.rawDocId || '').replace(/'/g, "\\'");
 
               const row = document.createElement('div');
               row.className = 'flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3 rounded-xl border border-slate-200 bg-slate-50/70 hover:bg-white transition-colors';
@@ -2433,6 +2259,9 @@
             actionText: "зареєструвався на порталі",
             title: "Новий учасник спільноти NEOSERVICE",
             targetUrl: "account.html",
+            userId: cred.user?.uid || '',
+            actorEmail: email,
+            hidden: false,
             createdAt: serverTimestamp()
           });
           alert('Реєстрація успішна!');
@@ -2477,6 +2306,7 @@
             window.syncAdminHideButtonsVisibility(false);
           }
         }
+        renderPortalStream();
       });
 
       newRequestForm?.addEventListener('submit', async (e) => {
@@ -2489,7 +2319,8 @@
           const customActor = (document.getElementById('reqActorName')?.value || '').trim();
           const publicActor = customActor || (user.displayName || user.email?.split('@')[0] || 'Учасник спільноти').trim();
 
-          await addDoc(collection(db, "requests"), {
+          const reqRef = await addDoc(collection(db, "requests"), {
+            userId: user.uid,
             userEmail: user.email,
             clientName: publicActor,
             category: categoryVal,
@@ -2507,6 +2338,11 @@
             actionText: `надіслав звернення (${categoryVal})`,
             title: descVal.length > 90 ? descVal.slice(0, 87).trim() + '...' : descVal,
             targetUrl: "account.html",
+            userId: user.uid,
+            actorEmail: user.email,
+            sourceCollection: "requests",
+            sourceId: reqRef.id,
+            hidden: false,
             createdAt: serverTimestamp()
           });
 
@@ -2548,7 +2384,6 @@
         });
       }
 
-      // АДМІНІСТРУВАННЯ КОЛАЖУ БАНЕРІВ
       document.getElementById('collageAdminForm')?.addEventListener('submit', async (e) => {
         e.preventDefault();
         const user = auth.currentUser;
@@ -2624,6 +2459,7 @@
             sliderContainer.appendChild(slideElement);
 
             const dotBtn = document.createElement('button');
+            dotBtn.type = 'button';
             dotBtn.className = 'slider-dot';
             dotBtn.style.cssText = `width: 10px; height: 10px; border-radius: 50%; border: none; background: ${count === 0 ? '#d97706' : '#cbd5e1'}; cursor: pointer;`;
             const index = count;

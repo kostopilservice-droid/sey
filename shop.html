@@ -992,6 +992,31 @@
         return ALLOWED_ADMINS.some(admin => admin.toLowerCase() === email.trim().toLowerCase());
       }
 
+      async function publishShopActivity({ actionType, title, category, subcategory, price, targetId, extra }) {
+        if (!currentUser) return;
+        try {
+          const payload = {
+            source: "shop",
+            page: "shop.html",
+            actionType: actionType || "updated",
+            title: title || "",
+            category: category || "",
+            subcategory: subcategory || "",
+            price: Number(price || 0),
+            targetId: targetId || "",
+            userId: currentUser.uid,
+            actorEmail: currentUser.email || "",
+            createdAt: serverTimestamp()
+          };
+          if (extra && typeof extra === "object") {
+            payload.extra = extra;
+          }
+          await addDoc(collection(db, "activity_feed"), payload);
+        } catch (err) {
+          console.warn("Не вдалося записати подію в activity_feed:", err);
+        }
+      }
+
       function stripHtmlTags(raw) {
         if (!raw) return '';
         const tmp = document.createElement('div');
@@ -1735,11 +1760,27 @@
 
           if (editingId) {
             await updateDoc(doc(db, "shop_listings", editingId), adData);
+            await publishShopActivity({
+              actionType: "updated",
+              title: adData.title,
+              category: adData.category,
+              subcategory: adData.subcategory,
+              price: adData.price,
+              targetId: editingId
+            });
             alert('Оновлено успішно!');
           } else {
             adData.createdAt = serverTimestamp();
             adData.views = 0;
-            await addDoc(collection(db, "shop_listings"), adData);
+            const docRef = await addDoc(collection(db, "shop_listings"), adData);
+            await publishShopActivity({
+              actionType: "created",
+              title: adData.title,
+              category: adData.category,
+              subcategory: adData.subcategory,
+              price: adData.price,
+              targetId: docRef.id
+            });
             alert('Опубліковано!');
           }
           addListingForm.reset();
@@ -1757,7 +1798,16 @@
       window.deleteProduct = async function(docId) {
         if (confirm('Видалити це оголошення?')) {
           try {
+            const existingItem = allProducts.find(p => p.id === docId);
             await deleteDoc(doc(db, "shop_listings", docId));
+            await publishShopActivity({
+              actionType: "deleted",
+              title: existingItem?.title || "",
+              category: existingItem?.category || "",
+              subcategory: existingItem?.subcategory || "",
+              price: existingItem?.price || 0,
+              targetId: docId
+            });
             document.getElementById('productDetailView').style.display = 'none';
             document.getElementById('mainCatalogWrapper').style.display = 'block';
             applySeoMetadata(null);
@@ -1815,6 +1865,7 @@
         }
 
         try {
+          const listingItem = allProducts.find(p => p.id === listingId);
           await addDoc(collection(db, "shop_reviews"), {
             listingId: listingId,
             sellerEmail: sellerEmail,
@@ -1822,6 +1873,19 @@
             rating: ratingType,
             comment: commentText || '',
             createdAt: serverTimestamp()
+          });
+
+          await publishShopActivity({
+            actionType: "review_added",
+            title: listingItem?.title || "",
+            category: listingItem?.category || "",
+            subcategory: listingItem?.subcategory || "",
+            price: listingItem?.price || 0,
+            targetId: listingId,
+            extra: {
+              sellerEmail: sellerEmail,
+              rating: ratingType
+            }
           });
 
           alert('Відгук успішно надіслано! Дякуємо за оцінку угоди.');

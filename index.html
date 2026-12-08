@@ -1284,10 +1284,27 @@
         register: { icon: '👤', label: 'Учасник', border: '#7c3aed', bg: 'bg-violet-50', text: 'text-violet-700', url: 'account.html' }
       };
 
+      function resolveRawEventTimestamp(d) {
+        if (!d || typeof d !== 'object') return Date.now();
+        return d.createdAt ?? d.createdAtMs ?? d.date ?? Date.now();
+      }
+
       function getEventMillis(ts) {
-        if (!ts) return Date.now();
-        if (typeof ts.toMillis === 'function') return ts.toMillis();
-        if (typeof ts.seconds === 'number') return ts.seconds * 1000;
+        if (ts === null || ts === undefined || ts === '') return 0;
+        if (typeof ts === 'number') {
+          return Number.isFinite(ts) ? ts : 0;
+        }
+        if (ts instanceof Date) {
+          const ms = ts.getTime();
+          return Number.isNaN(ms) ? 0 : ms;
+        }
+        if (typeof ts.toMillis === 'function') {
+          const ms = ts.toMillis();
+          return Number.isFinite(ms) ? ms : 0;
+        }
+        if (typeof ts.seconds === 'number') {
+          return ts.seconds * 1000 + (typeof ts.nanoseconds === 'number' ? Math.floor(ts.nanoseconds / 1e6) : 0);
+        }
         const parsed = new Date(ts).getTime();
         return Number.isNaN(parsed) ? 0 : parsed;
       }
@@ -1304,10 +1321,27 @@
         });
       }
 
+      function buildCityPortalUrl(ev) {
+        const cityKey = String(ev.cityKey || '').trim();
+        const cityName = String(ev.cityName || ev.category || '').trim();
+        const region = String(ev.region || '').trim();
+        const city = String(ev.city || '').trim();
+
+        const params = new URLSearchParams();
+        if (cityKey) params.set('cityKey', cityKey);
+        if (region) params.set('region', region);
+        if (city) params.set('city', city);
+        if (cityName) params.set('name', cityName);
+
+        const queryString = params.toString();
+        return queryString ? `city.html?${queryString}` : 'city.html';
+      }
+
       function resolveStreamEventDisplay(ev) {
         const meta = STREAM_BADGES[ev.type] || STREAM_BADGES.listing;
         const rawSource = String(ev.source || ev.module || ev.collection || '').toLowerCase().trim();
-        const rawBadge = String(ev.badge || '').toLowerCase().trim();
+        const rawBadge = String(ev.badge || '').trim();
+        const rawBadgeLower = rawBadge.toLowerCase();
         const rawAction = String(ev.actionText || '').toLowerCase().trim();
         const rawUrl = String(ev.targetUrl || '').trim();
         const targetId = String(ev.targetId || ev.listingId || ev.itemId || '').trim();
@@ -1315,11 +1349,19 @@
         const isShopEvent =
           rawSource === 'shop' ||
           rawSource === 'shop_listings' ||
-          rawBadge.includes('shop') ||
-          rawBadge.includes('магазин') ||
-          rawBadge.includes('дошка оголошень') ||
+          rawBadgeLower.includes('shop') ||
+          rawBadgeLower.includes('магазин') ||
+          rawBadgeLower.includes('дошка оголошень') ||
           rawUrl.toLowerCase().startsWith('shop.html') ||
           Boolean(ev.isShop);
+
+        const isCityEvent =
+          rawSource === 'city' ||
+          rawSource === 'city_portals' ||
+          rawBadge === 'НОВИНИ МІСТА' ||
+          rawBadgeLower.includes('новини міста') ||
+          Boolean(ev.cityKey) ||
+          Boolean(ev.cityName);
 
         const isDeletedEvent =
           ev.isDeleted === true ||
@@ -1340,11 +1382,14 @@
           } else {
             resolvedUrl = 'shop.html';
           }
+        } else if (isCityEvent && !rawUrl) {
+          resolvedUrl = buildCityPortalUrl(ev);
         }
 
         return {
           meta,
           isShopEvent,
+          isCityEvent,
           isDeletedEvent,
           targetId,
           resolvedUrl
@@ -1418,7 +1463,7 @@
           else if (periodVal === 'week') periodOk = evMs >= nowMs - 7 * dayMs;
           else if (periodVal === 'month') periodOk = evMs >= nowMs - 30 * dayMs;
 
-          const hay = `${ev.actor || ''} ${ev.badge || ''} ${ev.actionText || ''} ${ev.title || ''}`.toLowerCase();
+          const hay = `${ev.actor || ''} ${ev.badge || ''} ${ev.category || ''} ${ev.cityName || ''} ${ev.actionText || ''} ${ev.title || ''}`.toLowerCase();
           const searchOk = !qText || hay.includes(qText);
 
           return typeOk && periodOk && searchOk;
@@ -1435,13 +1480,14 @@
           const isDeleted = info.isDeletedEvent;
           const isFresh = !isDeleted && (idx === 0 || (nowMs - getEventMillis(ev.createdAt)) < 120000);
 
-          const safeIcon = escapeHtmlSafe(isDeleted ? '🗑️' : (ev.icon || meta.icon));
-          const safeBadge = escapeHtmlSafe(ev.badge || (info.isShopEvent ? 'Магазин / Оголошення' : meta.label));
-          const safeActor = escapeHtmlSafe(ev.actor || 'Учасник спільноти');
+          const safeIcon = escapeHtmlSafe(isDeleted ? '🗑️' : (ev.icon || (info.isCityEvent ? '🏙️' : meta.icon)));
+          const safeBadge = escapeHtmlSafe(ev.badge || (info.isCityEvent ? 'НОВИНИ МІСТА' : (info.isShopEvent ? 'Магазин / Оголошення' : meta.label)));
+          const safeActor = escapeHtmlSafe(ev.actor || ev.author || 'Учасник спільноти');
           const safeAction = escapeHtmlSafe(ev.actionText || (isDeleted ? 'видалив оголошення' : 'додав подію'));
-          const safeTitle = escapeHtmlSafe(ev.title || '');
+          const cityContext = escapeHtmlSafe(ev.cityName || ev.category || '');
+          const safeTitle = escapeHtmlSafe(ev.title || (cityContext ? `Новини міста: ${cityContext}` : 'Оновлення на порталі'));
           const safeTime = escapeHtmlSafe(formatStreamDateTime(ev.createdAt));
-          const safeUrl = safeRelativeUrl(info.resolvedUrl, info.isShopEvent ? 'shop.html' : meta.url);
+          const safeUrl = safeRelativeUrl(info.resolvedUrl, info.isCityEvent ? 'city.html' : (info.isShopEvent ? 'shop.html' : meta.url));
 
           const borderColor = isDeleted ? '#dc2626' : meta.border;
           const badgeBg = isDeleted ? 'bg-red-50' : meta.bg;
@@ -1456,13 +1502,14 @@
                   <span class="${badgeBg} ${badgeText} font-bold px-2 py-0.5 rounded-full text-[10px]">${safeIcon} ${safeBadge}</span>
                   <strong class="text-slate-900 text-xs font-bold">${safeActor}</strong>
                   <span>${safeAction}</span>
+                  ${cityContext ? `<span class="bg-slate-100 text-slate-700 border border-slate-200 text-[10px] font-semibold px-1.5 py-0.2 rounded-full">${cityContext}</span>` : ''}
                   ${isDeleted ? `<span class="bg-red-100 text-red-700 border border-red-200 text-[10px] font-extrabold px-1.5 py-0.2 rounded-full">ВИДАЛЕНО</span>` : ''}
                   ${isFresh ? `<span class="bg-emerald-100 text-emerald-700 text-[10px] font-extrabold px-1.5 py-0.2 rounded-full">СВІЖЕ</span>` : ''}
                 </div>
                 <span class="text-slate-400 font-medium whitespace-nowrap"><i class="fa-regular fa-clock mr-1"></i>${safeTime}</span>
               </div>
               <div class="flex items-center justify-between gap-3 flex-wrap">
-                <div class="text-xs sm:text-sm font-semibold ${titleClass}">${safeTitle || 'Оновлення на порталі'}</div>
+                <div class="text-xs sm:text-sm font-semibold ${titleClass}">${safeTitle}</div>
                 <a href="${safeUrl}" class="text-xs font-bold text-[#1e3a8a] hover:underline no-underline whitespace-nowrap">Перейти &rarr;</a>
               </div>
             </div>
@@ -1517,7 +1564,7 @@
         const totalCount = getCombinedDiscoverArticles().length;
         const allBtnClass = currentDiscoverFilter === 'all'
           ? 'discover-tab active px-3 py-1.5 rounded-full text-xs font-bold bg-[#1e3a8a] text-white transition-all cursor-pointer whitespace-nowrap border-0 shrink-0'
-          : 'discover-tab px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 border border-slate-200 hover:bg-slate-200 transition-all cursor-pointer whitespace-nowrap shrink-0';
+          : 'discover-tab px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 border border-slate-200 hover:bg-slate-200 transition-all cursor-pointer whitespace-nowrap border-0 shrink-0';
 
         let html = `<button type="button" data-filter="all" onclick="filterDiscoverFeed('all', this)" class="${allBtnClass}">Усі категорії (${totalCount})</button>`;
 
@@ -1525,7 +1572,7 @@
           const isActive = currentDiscoverFilter === cat.key;
           const cls = isActive
             ? 'discover-tab active px-3 py-1.5 rounded-full text-xs font-bold bg-[#1e3a8a] text-white transition-all cursor-pointer whitespace-nowrap border-0 shrink-0'
-            : 'discover-tab px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 border border-slate-200 hover:bg-slate-200 transition-all cursor-pointer whitespace-nowrap shrink-0';
+            : 'discover-tab px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 border border-slate-200 hover:bg-slate-200 transition-all cursor-pointer whitespace-nowrap border-0 shrink-0';
           html += `<button type="button" data-filter="${cat.key}" onclick="filterDiscoverFeed('${cat.key}', this)" class="${cls}">${cat.shortLabel}</button>`;
         });
 
@@ -1852,7 +1899,7 @@
 
       const HOME_FEED_LIMIT = 45;
       const HIDDEN_PAGE_SIZE = 50;
-      const STREAM_BATCH_SIZE = 30;
+      const STREAM_BATCH_SIZE = 60;
       let lastStreamFirestoreDoc = null;
 
       let hiddenPostsCursorMap = {
@@ -1927,35 +1974,54 @@
           };
       }
 
-      // Живий потік подій порталу (activity_feed) з автоматичним сортуванням за датою/часом (свіжі зверху)
+      function normalizeActivityStreamDoc(docSnap) {
+          const d = docSnap.data() || {};
+          const resolvedTimestamp = d.createdAt ?? d.createdAtMs ?? d.date ?? Date.now();
+          const hasCityMarker =
+              Boolean(d.cityKey) ||
+              Boolean(d.cityName) ||
+              String(d.badge || '').trim() === 'НОВИНИ МІСТА';
+
+          return {
+              id: docSnap.id,
+              type: d.type || (hasCityMarker ? 'news' : 'listing'),
+              source: d.source || d.module || (hasCityMarker ? 'city' : ''),
+              targetId: d.targetId || d.listingId || '',
+              isDeleted: d.isDeleted === true || d.status === 'deleted',
+              hidden: d.hidden === true,
+              icon: d.icon || '',
+              badge: d.badge || (hasCityMarker ? 'НОВИНИ МІСТА' : 'NEOSERVICE'),
+              category: d.category || '',
+              cityKey: d.cityKey || '',
+              cityName: d.cityName || '',
+              region: d.region || '',
+              city: d.city || '',
+              actor: d.actor || d.author || 'Учасник спільноти',
+              author: d.author || '',
+              actionText: d.actionText || 'додав подію',
+              title: d.title || '',
+              targetUrl: d.targetUrl || '',
+              createdAt: resolvedTimestamp,
+              sortMs: getEventMillis(resolvedTimestamp)
+          };
+      }
+
+      // Живий потік подій порталу (activity_feed) без відкидання документів без createdAt
       function listenToPortalActivityStream() {
           const qStream = query(
               collection(db, "activity_feed"),
-              orderBy("createdAt", "desc"),
               limit(STREAM_BATCH_SIZE)
           );
 
           onSnapshot(qStream, (snapshot) => {
               const items = [];
               snapshot.forEach((docSnap) => {
-                  const d = docSnap.data() || {};
-                  if (d.hidden === true) return;
-                  items.push({
-                      id: docSnap.id,
-                      type: d.type || 'listing',
-                      source: d.source || d.module || '',
-                      targetId: d.targetId || d.listingId || '',
-                      isDeleted: d.isDeleted === true || d.status === 'deleted',
-                      hidden: d.hidden === true,
-                      icon: d.icon || '',
-                      badge: d.badge || 'NEOSERVICE',
-                      actor: d.actor || 'Учасник спільноти',
-                      actionText: d.actionText || 'додав подію',
-                      title: d.title || '',
-                      targetUrl: d.targetUrl || '',
-                      createdAt: d.createdAt || Date.now()
-                  });
+                  const normalized = normalizeActivityStreamDoc(docSnap);
+                  if (normalized.hidden === true) return;
+                  items.push(normalized);
               });
+
+              items.sort((a, b) => b.sortMs - a.sortMs);
 
               if (!lastStreamFirestoreDoc && snapshot.docs.length > 0) {
                   lastStreamFirestoreDoc = snapshot.docs[snapshot.docs.length - 1];
@@ -1985,31 +2051,18 @@
           try {
               const nextQ = query(
                   collection(db, "activity_feed"),
-                  orderBy("createdAt", "desc"),
                   startAfter(lastStreamFirestoreDoc),
                   limit(STREAM_BATCH_SIZE)
               );
               const snap = await getDocs(nextQ);
               const older = [];
               snap.forEach((docSnap) => {
-                  const d = docSnap.data() || {};
-                  if (d.hidden === true) return;
-                  older.push({
-                      id: docSnap.id,
-                      type: d.type || 'listing',
-                      source: d.source || d.module || '',
-                      targetId: d.targetId || d.listingId || '',
-                      isDeleted: d.isDeleted === true || d.status === 'deleted',
-                      hidden: d.hidden === true,
-                      icon: d.icon || '',
-                      badge: d.badge || 'NEOSERVICE',
-                      actor: d.actor || 'Учасник спільноти',
-                      actionText: d.actionText || 'додав подію',
-                      title: d.title || '',
-                      targetUrl: d.targetUrl || '',
-                      createdAt: d.createdAt || 0
-                  });
+                  const normalized = normalizeActivityStreamDoc(docSnap);
+                  if (normalized.hidden === true) return;
+                  older.push(normalized);
               });
+
+              older.sort((a, b) => b.sortMs - a.sortMs);
 
               const nextCursor = snap.docs.length > 0 ? snap.docs[snap.docs.length - 1] : null;
               window.appendOlderStreamItems(older, nextCursor, snap.docs.length < STREAM_BATCH_SIZE);

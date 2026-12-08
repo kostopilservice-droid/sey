@@ -556,9 +556,6 @@
                     <button type="button" id="detailEditBusinessBtn" onclick="editCurrentBusiness()" style="display: none;" class="btn-slate-secondary px-3 py-1.5 rounded-lg text-xs flex items-center gap-1.5 cursor-pointer">
                         <i class="fa-solid fa-pen-to-square"></i> Редагувати
                     </button>
-                    <button type="button" id="detailDeleteBusinessBtn" onclick="deleteCurrentBusiness()" style="display: none;" class="px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 text-xs font-bold flex items-center gap-1.5 cursor-pointer">
-                        <i class="fa-solid fa-trash"></i> Видалити
-                    </button>
                     <button type="button" onclick="closeBusinessDetailModal()" class="w-8 h-8 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold cursor-pointer">✕</button>
                 </div>
             </div>
@@ -899,43 +896,45 @@
             }
         }
 
-        async function syncCityEventToActivityFeed(user, {
-            eventType = "news",
-            icon = "📰",
-            badge = "НОВИНИ МІСТА",
-            sourceCollection = "city_news",
-            sourceId = "",
-            title = "",
-            cityLabel = "",
-            rubric = "",
-            actionType = "created",
-            actionText = "опублікував новину міста",
-            targetUrl = ""
+        async function syncNewsToActivityFeed(user, {
+            savedCollection,
+            savedNewsId,
+            title,
+            cityLabel,
+            rubric,
+            isUpdate
         }) {
-            if (!user || !sourceId) return;
+            if (!user || !savedNewsId) return;
 
-            const resolvedTargetUrl = targetUrl || (
-                eventType === "news"
-                    ? `news.html?id=${encodeURIComponent(sourceId)}&channel=${encodeURIComponent(sourceCollection)}&region=${encodeURIComponent(currentRegionKey)}&city=${encodeURIComponent(currentCityKey)}`
-                    : `city.html?region=${encodeURIComponent(currentRegionKey)}&city=${encodeURIComponent(currentCityKey)}`
-            );
+            const targetUrl = `news.html?id=${encodeURIComponent(savedNewsId)}&channel=${encodeURIComponent(savedCollection)}&region=${encodeURIComponent(currentRegionKey)}&city=${encodeURIComponent(currentCityKey)}`;
+            const isGnews = savedCollection === 'google_news';
+            const badge = isGnews ? "GOOGLE НОВИНИ" : "НОВИНИ МІСТА";
+            const actionType = isUpdate ? "updated" : "created";
+            const actionText = isUpdate ? "оновив новину міста" : "опублікував новину міста";
+            const storageKey = `${currentRegionKey}_${currentCityKey}`;
+            const createdAtMs = Date.now();
 
             try {
                 const bridge = await getModularActivityBridge();
                 if (bridge && typeof bridge.mirrorFn === 'function') {
                     await bridge.mirrorFn(bridge.db, user, {
-                        type: eventType,
-                        icon,
+                        type: "news",
+                        icon: "📰",
                         badge,
-                        category: cityLabel || rubric || "Громада",
+                        category: cityLabel || rubric || "Новини міста",
                         actionType,
                         actionText,
                         title,
-                        targetUrl: resolvedTargetUrl,
-                        sourceCollection,
-                        sourceId: String(sourceId),
-                        targetId: String(sourceId),
-                        sourcePage: "city.html"
+                        targetUrl,
+                        sourceCollection: savedCollection,
+                        sourceId: savedNewsId,
+                        targetId: savedNewsId,
+                        sourcePage: "city.html",
+                        regionKey: currentRegionKey,
+                        cityKey: storageKey,
+                        cityName: cityLabel || getActiveCityData().name,
+                        rubric: rubric || "Громада та суспільство",
+                        createdAtMs
                     });
                     return;
                 }
@@ -943,7 +942,7 @@
                 console.warn("Помилка activity_feed.js, пишемо напряму в Firestore:", bridgeErr.message);
             }
 
-            const now = new Date();
+            const now = new Date(createdAtMs);
             const formattedDate = now.toLocaleString('uk-UA', {
                 day: 'numeric',
                 month: 'long',
@@ -953,95 +952,71 @@
             });
 
             await db.collection('activity_feed').add({
-                type: eventType,
-                icon,
+                type: "news",
+                icon: "📰",
                 badge,
-                category: cityLabel || "Громада",
+                category: cityLabel || "Новини міста",
                 rubric: rubric || "Громада та суспільство",
                 actionType,
                 actionText,
                 title,
-                targetUrl: resolvedTargetUrl,
-                sourceCollection,
-                sourceId: String(sourceId),
-                targetId: String(sourceId),
+                targetUrl,
+                sourceCollection: savedCollection,
+                sourceId: savedNewsId,
+                targetId: savedNewsId,
                 sourcePage: "city.html",
                 regionKey: currentRegionKey,
-                cityKey: `${currentRegionKey}_${currentCityKey}`,
+                cityKey: storageKey,
                 cityName: cityLabel || getActiveCityData().name,
                 userEmail: user.email || '',
                 author: user.email || '',
                 date: formattedDate,
-                createdAtMs: Date.now()
+                createdAtMs
             });
         }
 
-        async function syncNewsToActivityFeed(user, {
-            savedCollection,
-            savedNewsId,
-            title,
-            cityLabel,
-            rubric,
-            isUpdate
-        }) {
-            const isGnews = savedCollection === 'google_news';
-            await syncCityEventToActivityFeed(user, {
-                eventType: "news",
-                icon: "📰",
-                badge: isGnews ? "GOOGLE НОВИНИ" : "НОВИНИ МІСТА",
-                sourceCollection: savedCollection,
-                sourceId: savedNewsId,
-                title,
-                cityLabel,
-                rubric,
-                actionType: isUpdate ? "updated" : "created",
-                actionText: isUpdate ? "оновив новину міста" : "опублікував новину міста"
-            });
-        }
+        async function removeActivityFeedForItem(itemId, itemTitle = "", eventType = "news", sourceCollection = "city_news", itemData = {}) {
+            const refsToDelete = new Map();
+            const idStr = itemId ? String(itemId) : "";
+            const storageKey = itemData.cityKey || `${currentRegionKey}_${currentCityKey}`;
+            const cleanTitle = String(itemTitle || itemData.title || "").trim();
+            const itemAuthor = String(itemData.userEmail || itemData.author || "").trim().toLowerCase();
 
-        async function removeActivityFeedForItem(itemId, itemTitle = "", eventType = "news", sourceCollection = "city_news") {
-            if (!itemId) return;
-            const targetKey = String(itemId);
-            const docsToDelete = new Map();
+            if (idStr) {
+                for (const field of ["sourceId", "targetId"]) {
+                    try {
+                        const snap = await db.collection("activity_feed").where(field, "==", idStr).get();
+                        snap.forEach((d) => refsToDelete.set(d.id, d.ref));
+                    } catch (err) {
+                        console.warn(`Пошук у activity_feed за ${field} не вдався:`, err.message);
+                    }
+                }
+            }
 
             try {
-                const [bySource, byTarget] = await Promise.all([
-                    db.collection('activity_feed').where('sourceId', '==', targetKey).get(),
-                    db.collection('activity_feed').where('targetId', '==', targetKey).get()
-                ]);
+                const citySnap = await db.collection("activity_feed").where("cityKey", "==", storageKey).get();
+                citySnap.forEach((d) => {
+                    const data = d.data() || {};
+                    const docAuthor = String(data.author || data.userEmail || data.actorEmail || "").trim().toLowerCase();
+                    const sameAuthor = !itemAuthor || !docAuthor || docAuthor === itemAuthor;
+                    const sameTitle = cleanTitle && String(data.title || "").trim() === cleanTitle;
+                    const nearTime = typeof itemData.createdAtMs === "number" && typeof data.createdAtMs === "number"
+                        ? Math.abs(data.createdAtMs - itemData.createdAtMs) <= 15000
+                        : false;
 
-                bySource.forEach((docSnap) => docsToDelete.set(docSnap.id, docSnap.ref));
-                byTarget.forEach((docSnap) => docsToDelete.set(docSnap.id, docSnap.ref));
-
-                for (const ref of docsToDelete.values()) {
-                    await ref.delete();
-                }
+                    if (sameAuthor && (sameTitle || nearTime)) {
+                        refsToDelete.set(d.id, d.ref);
+                    }
+                });
             } catch (err) {
-                console.warn("Не вдалося видалити документ із activity_feed напряму, створюємо маркер видалення:", err.message);
-                const user = window.getCurrentUser ? window.getCurrentUser() : null;
-                if (!user) return;
+                console.warn("Пошук у activity_feed за cityKey не вдався:", err.message);
+            }
+
+            for (const ref of refsToDelete.values()) {
                 try {
-                    await db.collection('activity_feed').add({
-                        type: eventType,
-                        source: "city",
-                        sourcePage: "city.html",
-                        sourceCollection,
-                        sourceId: targetKey,
-                        targetId: targetKey,
-                        isDeleted: true,
-                        status: "deleted",
-                        actionType: "deleted",
-                        actionText: "видалив публікацію",
-                        title: itemTitle || "Публікацію видалено",
-                        regionKey: currentRegionKey,
-                        cityKey: `${currentRegionKey}_${currentCityKey}`,
-                        cityName: getActiveCityData().name,
-                        userEmail: user.email || '',
-                        author: user.email || '',
-                        createdAtMs: Date.now()
-                    });
-                } catch (e2) {
-                    console.warn("Не вдалося створити маркер видалення в activity_feed:", e2.message);
+                    await ref.delete();
+                } catch (err) {
+                    console.error("Не вдалося видалити документ із activity_feed:", err.message);
                 }
             }
         }
@@ -1161,7 +1136,6 @@
             const adminBackupTools = document.getElementById('adminBackupTools');
             const addCouncilItemBtn = document.getElementById('addCouncilItemBtn');
             const detailEditBusinessBtn = document.getElementById('detailEditBusinessBtn');
-            const detailDeleteBusinessBtn = document.getElementById('detailDeleteBusinessBtn');
 
             const isAdmin = !!(user && user.email && user.email.toLowerCase() === ADMIN_EMAIL);
 
@@ -1186,7 +1160,6 @@
             if (adminBackupTools) adminBackupTools.style.display = isAdmin ? 'flex' : 'none';
             if (addCouncilItemBtn) addCouncilItemBtn.style.display = isAdmin ? 'flex' : 'none';
             if (detailEditBusinessBtn) detailEditBusinessBtn.style.display = isAdmin ? 'flex' : 'none';
-            if (detailDeleteBusinessBtn) detailDeleteBusinessBtn.style.display = isAdmin ? 'flex' : 'none';
 
             renderBusinessGrid();
             renderNewsGrid();
@@ -1863,9 +1836,6 @@
                 notes: document.getElementById('inputCouncilNotes').value.trim()
             };
 
-            let recordId = editId;
-            const isUpdate = Boolean(editId);
-
             if (editId) {
                 const idx = data.councilRecords.findIndex(r => r.id === editId);
                 if (idx >= 0) {
@@ -1873,33 +1843,14 @@
                 }
             } else {
                 const now = new Date();
-                recordId = 'counc_' + Date.now();
                 data.councilRecords.unshift({
-                    id: recordId,
+                    id: 'counc_' + Date.now(),
                     ...payload,
                     dateTime: now.toLocaleString('uk-UA', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' })
                 });
             }
 
             await saveActiveCityDataToFirebase();
-
-            try {
-                await syncCityEventToActivityFeed(user, {
-                    eventType: "council",
-                    icon: "🏛️",
-                    badge: "ДЕПУТАТСЬКА ДІЯЛЬНІСТЬ",
-                    sourceCollection: "city_portals",
-                    sourceId: recordId,
-                    title: `${payload.code ? payload.code + ': ' : ''}${payload.title}`,
-                    cityLabel: data.name,
-                    rubric: payload.type,
-                    actionType: isUpdate ? "updated" : "created",
-                    actionText: isUpdate ? "оновив запис депутатської діяльності" : "додав запис депутатської діяльності"
-                });
-            } catch (feedErr) {
-                console.warn("Помилка синхронізації депутатської діяльності:", feedErr.message);
-            }
-
             closeAddCouncilModal();
             renderCouncilTable();
             updateStatsCounters();
@@ -1910,10 +1861,8 @@
             if (!user || !user.email || user.email.toLowerCase() !== ADMIN_EMAIL) return;
             if (!confirm("Видалити цей запис?")) return;
             const data = getActiveCityData();
-            const removedRecord = (data.councilRecords || []).find(r => r.id === id);
             data.councilRecords = (data.councilRecords || []).filter(r => r.id !== id);
             await saveActiveCityDataToFirebase();
-            await removeActivityFeedForItem(id, removedRecord?.title || "", "council", "city_portals");
             renderCouncilTable();
             updateStatsCounters();
         }
@@ -2086,23 +2035,6 @@
             modal.classList.add('flex');
         }
 
-        async function deleteCurrentBusiness() {
-            const user = window.getCurrentUser ? window.getCurrentUser() : null;
-            if (!user || !user.email || user.email.toLowerCase() !== ADMIN_EMAIL) return;
-            if (!currentActiveBusinessId) return;
-            if (!confirm("Видалити це підприємство з каталогу громади?")) return;
-
-            const data = getActiveCityData();
-            const removedBus = (data.businesses || []).find(b => b.id === currentActiveBusinessId);
-            const removedId = currentActiveBusinessId;
-            data.businesses = (data.businesses || []).filter(b => b.id !== removedId);
-
-            await saveActiveCityDataToFirebase();
-            await removeActivityFeedForItem(removedId, removedBus?.name || "", "business", "city_portals");
-            closeBusinessDetailModal();
-            updateStatsCounters();
-        }
-
         function closeAddBusinessModal() {
             const modal = document.getElementById('addBusinessModal');
             modal.classList.remove('flex');
@@ -2140,18 +2072,14 @@
                 isSponsor: document.getElementById('inputBusSponsor').checked
             };
 
-            let businessId = editId;
-            const isUpdate = Boolean(editId);
-
             if (editId) {
                 const idx = data.businesses.findIndex(b => b.id === editId);
                 if (idx >= 0) {
                     data.businesses[idx] = { ...data.businesses[idx], ...fields };
                 }
             } else {
-                businessId = 'bus_' + Date.now();
                 const item = {
-                    id: businessId,
+                    id: 'bus_' + Date.now(),
                     ...fields,
                     reviews: []
                 };
@@ -2160,24 +2088,6 @@
             }
 
             await saveActiveCityDataToFirebase();
-
-            try {
-                await syncCityEventToActivityFeed(user, {
-                    eventType: "business",
-                    icon: "🏢",
-                    badge: "КАТАЛОГ ГРОМАДИ",
-                    sourceCollection: "city_portals",
-                    sourceId: businessId,
-                    title: fields.name,
-                    cityLabel: data.name,
-                    rubric: fields.category,
-                    actionType: isUpdate ? "updated" : "created",
-                    actionText: isUpdate ? "оновив підприємство у каталозі громади" : "додав підприємство до каталогу громади"
-                });
-            } catch (feedErr) {
-                console.warn("Помилка синхронізації каталогу підприємств:", feedErr.message);
-            }
-
             closeAddBusinessModal();
             updateStatsCounters();
         }
@@ -2396,9 +2306,7 @@
             const user = window.getCurrentUser ? window.getCurrentUser() : null;
             const isAdmin = !!(user && user.email && user.email.toLowerCase() === ADMIN_EMAIL);
             const editBtn = document.getElementById('detailEditBusinessBtn');
-            const delBtn = document.getElementById('detailDeleteBusinessBtn');
             if (editBtn) editBtn.style.display = isAdmin ? 'flex' : 'none';
-            if (delBtn) delBtn.style.display = isAdmin ? 'flex' : 'none';
 
             document.getElementById('authRequiredForReview').classList.toggle('hidden', !!user);
             document.getElementById('reviewInputsContainer').classList.toggle('hidden', !user);
@@ -2679,17 +2587,19 @@
             }
             if (!confirm("Видалити цей матеріал?")) return;
 
+            const targetCol = col || item.collectionName || item.channel || 'city_news';
+            const targetKey = legacyIdx >= 0 ? `legacy_${legacyIdx}` : (docId || item.docId || '');
+
             try {
                 if (legacyIdx >= 0) {
                     const data = getActiveCityData();
                     data.news = (data.news || []).filter((_, idx) => idx !== legacyIdx);
                     await saveActiveCityDataToFirebase();
-                    await removeActivityFeedForItem(`legacy_${legacyIdx}`, item.title || "", "news", "city_portals");
                 } else if (docId) {
-                    const targetCol = col || item.collectionName || 'city_news';
                     await db.collection(targetCol).doc(docId).delete();
-                    await removeActivityFeedForItem(docId, item.title || "", "news", targetCol);
                 }
+
+                await removeActivityFeedForItem(targetKey, item.title || "", "news", targetCol, item);
             } catch (err) {
                 alert("Помилка видалення матеріалу: " + err.message);
             }
@@ -2780,8 +2690,6 @@
                         });
                         savedNewsId = movedRef?.id || '';
                         await db.collection(prevCollection).doc(editDocId).delete();
-                        await removeActivityFeedForItem(editDocId, title, "news", prevCollection);
-                        isUpdate = false;
                     } else {
                         await db.collection(targetChannel).doc(editDocId).update(updatedPayload);
                     }

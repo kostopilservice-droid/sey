@@ -975,49 +975,20 @@
             });
         }
 
-        async function removeActivityFeedForItem(itemId, itemTitle = "", eventType = "news", sourceCollection = "city_news", itemData = {}) {
-            const refsToDelete = new Map();
-            const idStr = itemId ? String(itemId) : "";
-            const storageKey = itemData.cityKey || `${currentRegionKey}_${currentCityKey}`;
-            const cleanTitle = String(itemTitle || itemData.title || "").trim();
-            const itemAuthor = String(itemData.userEmail || itemData.author || "").trim().toLowerCase();
-
-            if (idStr) {
-                for (const field of ["sourceId", "targetId"]) {
-                    try {
-                        const snap = await db.collection("activity_feed").where(field, "==", idStr).get();
-                        snap.forEach((d) => refsToDelete.set(d.id, d.ref));
-                    } catch (err) {
-                        console.warn(`Пошук у activity_feed за ${field} не вдався:`, err.message);
-                    }
-                }
-            }
-
+        // Видалення пов'язаних подій з activity_feed за targetId / sourceId (аналогічно shop.html)
+        async function removeShopActivityByTargetId(targetId) {
+            if (!targetId) return;
             try {
-                const citySnap = await db.collection("activity_feed").where("cityKey", "==", storageKey).get();
-                citySnap.forEach((d) => {
-                    const data = d.data() || {};
-                    const docAuthor = String(data.author || data.userEmail || data.actorEmail || "").trim().toLowerCase();
-                    const sameAuthor = !itemAuthor || !docAuthor || docAuthor === itemAuthor;
-                    const sameTitle = cleanTitle && String(data.title || "").trim() === cleanTitle;
-                    const nearTime = typeof itemData.createdAtMs === "number" && typeof data.createdAtMs === "number"
-                        ? Math.abs(data.createdAtMs - itemData.createdAtMs) <= 15000
-                        : false;
-
-                    if (sameAuthor && (sameTitle || nearTime)) {
-                        refsToDelete.set(d.id, d.ref);
-                    }
-                });
-            } catch (err) {
-                console.warn("Пошук у activity_feed за cityKey не вдався:", err.message);
-            }
-
-            for (const ref of refsToDelete.values()) {
-                try {
-                    await ref.delete();
-                } catch (err) {
-                    console.error("Не вдалося видалити документ із activity_feed:", err.message);
+                const refsToDelete = new Map();
+                for (const field of ["targetId", "sourceId"]) {
+                    const snap = await db.collection("activity_feed").where(field, "==", String(targetId)).get();
+                    snap.forEach((docSnap) => refsToDelete.set(docSnap.id, docSnap.ref));
                 }
+                if (refsToDelete.size > 0) {
+                    await Promise.all(Array.from(refsToDelete.values()).map((ref) => ref.delete()));
+                }
+            } catch (err) {
+                console.warn("Не вдалося видалити подію з activity_feed:", err);
             }
         }
 
@@ -2520,9 +2491,10 @@
         }
 
         function findArticleByKey(col, docId, legacyIdx) {
-            if (legacyIdx >= 0) {
-                const legacyItem = (getActiveCityData().news || [])[legacyIdx];
-                return legacyItem ? { ...legacyItem, isLegacy: true, legacyIdx, collectionName: 'city_portals' } : null;
+            const idxNum = Number(legacyIdx);
+            if (!Number.isNaN(idxNum) && idxNum >= 0) {
+                const legacyItem = (getActiveCityData().news || [])[idxNum];
+                return legacyItem ? { ...legacyItem, isLegacy: true, legacyIdx: idxNum, collectionName: 'city_portals' } : null;
             }
             if (col === 'google_news') {
                 return googleNewsList.find(item => item.docId === docId) || null;
@@ -2578,30 +2550,53 @@
             modal.classList.add('hidden');
         }
 
+        // Пряме видалення з Firestore + зачистка activity_feed (як у shop.html)
         async function deleteCityNews(col, docId, legacyIdx = -1) {
-            const item = findArticleByKey(col, docId, legacyIdx);
-            if (!item) return;
-            if (!canEditArticle(item)) {
+            const idxNum = Number(legacyIdx);
+            const targetCol = col || 'city_news';
+
+            if (!Number.isNaN(idxNum) && idxNum >= 0) {
+                const data = getActiveCityData();
+                const legacyItem = (data.news || [])[idxNum];
+                if (!legacyItem) return;
+                if (!canEditArticle(legacyItem)) {
+                    alert("Видалити цей матеріал може лише його автор або адміністратор.");
+                    return;
+                }
+                if (!confirm("Видалити цей матеріал?")) return;
+
+                try {
+                    data.news = (data.news || []).filter((_, idx) => idx !== idxNum);
+                    await saveActiveCityDataToFirebase();
+                    await removeShopActivityByTargetId(`legacy_${idxNum}`);
+                } catch (err) {
+                    alert("Помилка видалення: " + err.message);
+                }
+                return;
+            }
+
+            if (!docId) {
+                alert("Не знайдено ID документа.");
+                return;
+            }
+
+            const cachedItem =
+                communityNewsList.find(n => n.docId === docId) ||
+                googleNewsList.find(n => n.docId === docId) ||
+                null;
+
+            if (cachedItem && !canEditArticle(cachedItem)) {
                 alert("Видалити цей матеріал може лише його автор або адміністратор.");
                 return;
             }
+
             if (!confirm("Видалити цей матеріал?")) return;
 
-            const targetCol = col || item.collectionName || item.channel || 'city_news';
-            const targetKey = legacyIdx >= 0 ? `legacy_${legacyIdx}` : (docId || item.docId || '');
-
             try {
-                if (legacyIdx >= 0) {
-                    const data = getActiveCityData();
-                    data.news = (data.news || []).filter((_, idx) => idx !== legacyIdx);
-                    await saveActiveCityDataToFirebase();
-                } else if (docId) {
-                    await db.collection(targetCol).doc(docId).delete();
-                }
-
-                await removeActivityFeedForItem(targetKey, item.title || "", "news", targetCol, item);
+                await db.collection(targetCol).doc(docId).delete();
+                await removeShopActivityByTargetId(docId);
             } catch (err) {
-                alert("Помилка видалення матеріалу: " + err.message);
+                alert("Помилка видалення з Firestore: " + err.message);
             }
         }
 

@@ -495,6 +495,43 @@
         const paramRegion = (urlParams.get('region') || '').trim().toLowerCase();
         const paramCity = (urlParams.get('city') || '').trim().toLowerCase();
 
+        function buildMirroredDocId(sourceCollection, sourceId) {
+            return `${sourceCollection}_${sourceId}`.replace(/[^a-zA-Z0-9_-]/g, "_");
+        }
+
+        async function removeArticleFromActivityFeed(collections, articleId) {
+            const cleanId = String(articleId || '').trim();
+            if (!cleanId) return;
+
+            const colList = Array.isArray(collections) && collections.length
+                ? collections.filter(Boolean)
+                : ['city_news', 'google_news', 'city_portals'];
+
+            for (const col of colList) {
+                const fixedId = buildMirroredDocId(col, cleanId);
+                try {
+                    await db.collection('activity_feed').doc(fixedId).delete();
+                } catch (err) {
+                    console.warn("Не вдалося видалити запис activity_feed за ID:", fixedId, err.message);
+                }
+            }
+
+            try {
+                const [bySource, byTarget] = await Promise.all([
+                    db.collection('activity_feed').where('sourceId', '==', cleanId).get(),
+                    db.collection('activity_feed').where('targetId', '==', cleanId).get()
+                ]);
+                const refs = new Map();
+                bySource.forEach(d => refs.set(d.id, d.ref));
+                byTarget.forEach(d => refs.set(d.id, d.ref));
+                if (refs.size > 0) {
+                    await Promise.all(Array.from(refs.values()).map(ref => ref.delete()));
+                }
+            } catch (err) {
+                console.warn("Помилка пошуку пов'язаних подій у activity_feed:", err.message);
+            }
+        }
+
         function cleanDisplayText(rawStr) {
             return String(rawStr || '')
                 .replace(/Не нравится(?=[А-ЯІЇЄҐA-Z])/g, '')
@@ -959,6 +996,7 @@
                     } else {
                         await db.collection(nextCol).doc(currentDocId).set(updatedData);
                         await db.collection(currentCollection).doc(currentDocId).delete();
+                        await removeArticleFromActivityFeed([currentCollection], currentDocId);
                         currentCollection = nextCol;
                     }
                 } else if (currentLegacyIndex >= 0 && paramRegion && paramCity) {
@@ -1047,7 +1085,9 @@
             if (!confirm("Видалити цей матеріал назавжди?")) return;
             try {
                 if (currentDocId) {
+                    const cols = [currentCollection, 'city_news', 'google_news'];
                     await db.collection(currentCollection).doc(currentDocId).delete();
+                    await removeArticleFromActivityFeed(cols, currentDocId);
                     window.location.href = currentCollection === "google_news" ? "gnews.html" : "city.html";
                 } else if (currentLegacyIndex >= 0 && paramRegion && paramCity) {
                     const cityDocId = `${paramRegion}_${paramCity}`;
@@ -1056,6 +1096,7 @@
                     const newsList = snap.exists && Array.isArray(snap.data().news) ? [...snap.data().news] : [];
                     newsList.splice(currentLegacyIndex, 1);
                     await cityRef.set({ news: newsList }, { merge: true });
+                    await removeArticleFromActivityFeed(['city_portals'], `legacy_${currentLegacyIndex}`);
                     window.location.href = `city.html?region=${encodeURIComponent(paramRegion)}&city=${encodeURIComponent(paramCity)}`;
                 }
             } catch (err) {

@@ -2,12 +2,12 @@
 <html lang="uk">
 <head>
     <link rel="manifest" href="./manifest.json">
-    <meta name="theme-color" content="#94a3b8">
+    <meta name="theme-color" content="#64748b">
     <meta name="robots" content="index, follow, max-image-preview:large">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title id="pageTitle">Міський Портал — Резюме громади | Neoservice.ks.ua</title>
-    <meta id="metaDescription" name="description" content="Портал та резюме міста: локальні новини, матеріали для Google Новин, депутатська діяльність та каталог сервісів.">
+    <meta id="metaDescription" name="description" content="Портал та резюме міста: локальні новини, матеріали для Google Новин, депутатська діяльність, досьє сесій, звернень та каталог сервісів.">
 
     <!-- OpenGraph / Discover Meta -->
     <meta id="ogTitle" property="og:title" content="Міський Портал — Резюме громади | Neoservice.ks.ua">
@@ -23,7 +23,7 @@
     <!-- Font Awesome Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <!-- Google Fonts -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Newsreader:ital,opsz,wght@0,6..72,600;0,6..72,700;1,6..72,500&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&family=Newsreader:ital,opsz,wght@0,6..72,600;0,6..72,700;1,6..72,500&display=swap" rel="stylesheet">
 
     <!-- Firebase SDKs (Compat v9) -->
     <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
@@ -31,10 +31,23 @@
     <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
 
     <style>
+        :root {
+            --ink-main: #1e293b;
+            --ink-muted: #475569;
+            --contour-line: #64748b;
+            --contour-soft: #cbd5e1;
+            --paper-bg: #f8fafc;
+            --canvas-bg: #e5e7eb;
+        }
+
         body {
             font-family: 'Inter', sans-serif;
-            background-color: #e5e7eb;
-            color: #1f2937;
+            background-color: var(--canvas-bg);
+            background-image:
+                linear-gradient(to right, rgba(100, 116, 139, 0.06) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(100, 116, 139, 0.06) 1px, transparent 1px);
+            background-size: 24px 24px;
+            color: var(--ink-main);
             overflow-x: hidden;
         }
 
@@ -42,15 +55,48 @@
             font-family: 'Newsreader', Georgia, serif;
         }
 
+        .font-mono-doc {
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        /* Контурна панель досьє зі штрих-лініями нової епохи */
         .dossier-panel {
-            background: #f8fafc;
-            border: 1px solid #cbd5e1;
+            position: relative;
+            background: var(--paper-bg);
+            border: 1px solid #94a3b8;
+            outline: 1px dashed rgba(100, 116, 139, 0.45);
+            outline-offset: -5px;
             border-radius: 14px;
-            box-shadow: 0 4px 14px -4px rgba(71, 85, 105, 0.14);
+            box-shadow: 0 6px 18px -6px rgba(51, 65, 85, 0.16);
+        }
+
+        .dossier-panel::before {
+            content: "";
+            position: absolute;
+            top: 8px;
+            left: 8px;
+            width: 14px;
+            height: 14px;
+            border-top: 2px solid #64748b;
+            border-left: 2px solid #64748b;
+            pointer-events: none;
+        }
+
+        .dossier-panel::after {
+            content: "";
+            position: absolute;
+            bottom: 8px;
+            right: 8px;
+            width: 14px;
+            height: 14px;
+            border-bottom: 2px solid #64748b;
+            border-right: 2px solid #64748b;
+            pointer-events: none;
         }
 
         .dossier-card {
-            background: #f8fafc;
+            position: relative;
+            background: #ffffff;
             border: 1px solid #cbd5e1;
             border-radius: 12px;
             box-shadow: 0 2px 8px -2px rgba(71, 85, 105, 0.1);
@@ -58,47 +104,79 @@
         }
 
         .dossier-card:hover {
-            border-color: #64748b;
-            box-shadow: 0 12px 24px -8px rgba(71, 85, 105, 0.22);
+            border-color: #475569;
+            box-shadow: 0 12px 24px -8px rgba(51, 65, 85, 0.22);
             transform: translateY(-2px);
         }
 
+        .dash-divider {
+            border-top: 1px dashed #94a3b8;
+        }
+
+        .contour-badge {
+            border: 1px dashed #64748b;
+            background: #f1f5f9;
+            color: #1e293b;
+        }
+
+        /* Фірмовий бланк нової епохи століття */
+        .letterhead-sheet {
+            background: #ffffff;
+            border: 1px solid #475569;
+            outline: 1px dashed #94a3b8;
+            outline-offset: -6px;
+            position: relative;
+        }
+
+        .letterhead-top-rule {
+            border-top: 3px solid #1e293b;
+            border-bottom: 1px dashed #64748b;
+        }
+
+        .dossier-subtab.active {
+            background: #1e293b;
+            color: #ffffff;
+            border-color: #1e293b;
+            box-shadow: 0 2px 8px -2px rgba(30, 41, 59, 0.35);
+        }
+
         .btn-slate-primary {
-            background: #64748b;
+            background: #334155;
             color: #ffffff;
             font-weight: 700;
-            box-shadow: 0 2px 6px -1px rgba(71, 85, 105, 0.3);
+            border: 1px solid #1e293b;
+            box-shadow: 0 2px 6px -1px rgba(51, 65, 85, 0.28);
             transition: background-color 0.2s ease, box-shadow 0.2s ease;
         }
         .btn-slate-primary:hover {
-            background: #475569;
-            box-shadow: 0 4px 10px -2px rgba(71, 85, 105, 0.38);
+            background: #1e293b;
+            box-shadow: 0 4px 10px -2px rgba(30, 41, 59, 0.38);
         }
 
         .btn-slate-secondary {
             background: #e2e8f0;
             color: #1e293b;
-            border: 1px solid #cbd5e1;
+            border: 1px dashed #64748b;
             font-weight: 600;
             box-shadow: 0 1px 3px rgba(71, 85, 105, 0.12);
             transition: background-color 0.2s ease, border-color 0.2s ease;
         }
         .btn-slate-secondary:hover {
             background: #cbd5e1;
-            border-color: #94a3b8;
+            border-style: solid;
         }
 
         .nav-tab-btn.active {
-            background: #64748b;
+            background: #334155;
             color: #ffffff;
-            border-color: #64748b;
+            border-color: #1e293b;
             box-shadow: 0 2px 6px -1px rgba(71, 85, 105, 0.28);
         }
 
         .rubric-pill.active {
-            background: #64748b;
+            background: #334155;
             color: #ffffff;
-            border-color: #64748b;
+            border-color: #1e293b;
             box-shadow: 0 2px 6px -1px rgba(71, 85, 105, 0.28);
         }
 
@@ -125,7 +203,7 @@
             margin: 0.45rem 0;
         }
         .rich-news-content blockquote {
-            border-left: 3px solid #64748b;
+            border-left: 3px dashed #475569;
             padding: 0.45rem 0.9rem;
             margin: 0.65rem 0;
             font-style: italic;
@@ -150,30 +228,55 @@
             transition: all 0.15s;
         }
         .editor-tool-btn:hover {
-            background: #64748b;
+            background: #334155;
             color: #ffffff;
-            border-color: #64748b;
+            border-color: #1e293b;
+        }
+
+        @media print {
+            body {
+                background: #ffffff !important;
+                background-image: none !important;
+            }
+            body > :not(#letterheadPrintModal) {
+                display: none !important;
+            }
+            #letterheadPrintModal {
+                position: static !important;
+                background: #ffffff !important;
+                padding: 0 !important;
+                display: block !important;
+            }
+            .no-print {
+                display: none !important;
+            }
+            .letterhead-sheet {
+                box-shadow: none !important;
+                max-width: 100% !important;
+                max-height: none !important;
+                overflow: visible !important;
+            }
         }
     </style>
 </head>
-<body class="min-h-screen flex flex-col justify-between bg-gray-200 text-gray-800">
+<body class="min-h-screen flex flex-col justify-between text-gray-800">
 
     <!-- ВЕРХНЯ НАВІГАЦІЯ -->
-    <header class="bg-slate-50 border-b border-slate-300 shadow-[0_4px_14px_-4px_rgba(71,85,105,0.14)] sticky top-0 z-40">
+    <header class="bg-slate-50 border-b border-slate-400 shadow-[0_4px_14px_-4px_rgba(71,85,105,0.16)] sticky top-0 z-40">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="flex flex-wrap items-center justify-between min-h-14 py-2 gap-3">
                 <div class="flex items-center gap-4">
                     <a href="index.html" class="flex items-center gap-2.5 group">
-                        <div class="w-8 h-8 rounded-lg bg-slate-600 text-white flex items-center justify-center font-extrabold text-sm shadow-xs">
+                        <div class="w-8 h-8 rounded-lg bg-slate-700 text-white border border-dashed border-slate-300 flex items-center justify-center font-extrabold text-sm shadow-xs">
                             NS
                         </div>
                         <div>
                             <div class="font-extrabold text-sm tracking-tight text-slate-800 uppercase">NEOSERVICE<span class="text-slate-500">.KS.UA</span></div>
-                            <div class="text-[10px] text-slate-500 font-medium">Міський аналітичний портал</div>
+                            <div class="text-[10px] text-slate-500 font-mono-doc font-medium">ДОСЬЄ НОВОЇ ЕПОХИ • XXI СТ.</div>
                         </div>
                     </a>
 
-                    <button type="button" onclick="openCityPickerModal()" class="px-3 py-1.5 bg-slate-200/80 hover:bg-slate-300/80 border border-slate-300 shadow-2xs rounded-lg text-slate-800 text-xs font-bold transition-colors flex items-center gap-2 cursor-pointer">
+                    <button type="button" onclick="openCityPickerModal()" class="px-3 py-1.5 bg-slate-200/80 hover:bg-slate-300/80 border border-dashed border-slate-500 shadow-2xs rounded-lg text-slate-800 text-xs font-bold transition-colors flex items-center gap-2 cursor-pointer">
                         <i class="fa-solid fa-location-dot text-slate-600"></i>
                         <span id="currentCityBtnText">Завантаження...</span>
                         <i class="fa-solid fa-chevron-down text-[10px] text-slate-500"></i>
@@ -181,7 +284,7 @@
                 </div>
 
                 <div class="flex items-center gap-2 sm:gap-3 text-xs font-semibold text-slate-700">
-                    <div id="adminBackupTools" class="hidden items-center gap-1.5 pr-2 border-r border-slate-300">
+                    <div id="adminBackupTools" class="hidden items-center gap-1.5 pr-2 border-r border-dashed border-slate-400">
                         <button type="button" onclick="exportDatabaseJson()" class="px-2.5 py-1 bg-slate-200/80 hover:bg-slate-300/80 border border-slate-300 shadow-2xs text-slate-800 rounded-lg text-[11px] font-bold flex items-center gap-1 cursor-pointer" title="Експортувати базу даних JSON">
                             <i class="fa-solid fa-download"></i> Експорт
                         </button>
@@ -202,7 +305,7 @@
             </div>
 
             <!-- Хлібні крихти та швидкі розділи -->
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 py-2 border-t border-slate-200 text-xs">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 py-2 dash-divider text-xs">
                 <nav aria-label="Breadcrumb" class="flex items-center flex-wrap gap-1.5 text-slate-500 font-medium">
                     <a href="index.html" class="hover:text-slate-800">Портал</a>
                     <span>/</span>
@@ -210,7 +313,7 @@
                     <span>/</span>
                     <span id="breadcrumbCity" class="font-bold text-slate-800">Місто</span>
                     <span>/</span>
-                    <span id="breadcrumbSection" class="px-2 py-0.5 rounded bg-slate-200/80 border border-slate-300 text-slate-700 font-semibold text-[11px]">Резюме міста</span>
+                    <span id="breadcrumbSection" class="px-2 py-0.5 rounded contour-badge font-semibold text-[11px]">Резюме міста</span>
                 </nav>
 
                 <div class="flex items-center gap-1.5 overflow-x-auto">
@@ -241,28 +344,31 @@
         <section class="dossier-panel p-5 sm:p-6">
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
                 <div class="lg:col-span-7 space-y-4">
-                    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-3">
+                    <div class="flex flex-wrap items-center justify-between gap-2 pb-3 dash-divider" style="border-top: none; border-bottom: 1px dashed #94a3b8;">
                         <div class="flex items-center flex-wrap gap-2">
-                            <span id="cityRegion" class="px-2.5 py-0.5 rounded bg-slate-200/80 border border-slate-300 text-slate-700 text-[11px] font-bold uppercase tracking-wide">Завантаження...</span>
+                            <span id="cityRegion" class="px-2.5 py-0.5 rounded contour-badge text-[11px] font-bold uppercase tracking-wide">Завантаження...</span>
                             <span class="px-2.5 py-0.5 rounded bg-slate-200/80 border border-slate-300 text-slate-700 text-[11px] font-semibold">Профіль громади</span>
-                            <span id="cityWeatherBadge" class="px-2.5 py-0.5 rounded bg-white border border-slate-300 text-slate-700 text-[11px] font-bold shadow-2xs flex items-center gap-1.5">
+                            <span id="cityWeatherBadge" class="px-2.5 py-0.5 rounded bg-white border border-dashed border-slate-400 text-slate-700 text-[11px] font-bold shadow-2xs flex items-center gap-1.5">
                                 <i class="fa-solid fa-cloud-sun text-slate-500"></i>
                                 <span>Погода завантажується...</span>
                             </span>
                         </div>
-                        <span id="cityLastSync" class="text-[11px] text-slate-500 font-medium">Оновлено: сьогодні</span>
+                        <span id="cityLastSync" class="text-[11px] text-slate-500 font-mono-doc">Оновлено: сьогодні</span>
                     </div>
 
                     <div>
+                        <div class="text-[10px] font-mono-doc uppercase tracking-[0.2em] text-slate-500 mb-1">
+                            --- АРХІВНИЙ КОНТУР • РЕЗЮМЕ ГРОМАДИ ---
+                        </div>
                         <h1 id="cityName" class="font-editorial text-3xl sm:text-4xl font-bold text-slate-800 tracking-tight">Завантаження...</h1>
                         <p id="cityDescription" class="mt-2 text-xs sm:text-sm text-slate-600 leading-relaxed whitespace-pre-wrap">
                             Резюме громади: місцеві новини, матеріали для Google Новин, депутатська діяльність та каталог сервісів міста.
                         </p>
                     </div>
 
-                    <div class="overflow-x-auto border border-slate-300 rounded-xl shadow-2xs">
+                    <div class="overflow-x-auto border border-dashed border-slate-500 rounded-xl shadow-2xs">
                         <table class="w-full text-left text-xs border-collapse">
-                            <tbody class="divide-y divide-slate-200 bg-white">
+                            <tbody class="divide-y divide-dashed divide-slate-300 bg-white">
                                 <tr>
                                     <th class="py-2 px-3 font-semibold text-slate-600 w-40 bg-slate-100">Погода зараз</th>
                                     <td class="py-2 px-3 text-slate-700">
@@ -295,7 +401,7 @@
                                 <tr>
                                     <th class="py-2 px-3 font-semibold text-slate-600 bg-slate-100">Показники розділів</th>
                                     <td class="py-2 px-3 text-slate-700">
-                                        Новини міста: <strong id="statNewsTotal">0</strong> • Google Новини: <strong id="statGoogleNewsTotal">0</strong> • Депутатська діяльність: <strong id="statCouncilTotal">0</strong> • Підприємств: <strong id="statBusinessTotal">0</strong>
+                                        Новини міста: <strong id="statNewsTotal">0</strong> • Google Новини: <strong id="statGoogleNewsTotal">0</strong> • Досьє та акти: <strong id="statCouncilTotal">0</strong> • Підприємств: <strong id="statBusinessTotal">0</strong>
                                     </td>
                                 </tr>
                             </tbody>
@@ -304,7 +410,7 @@
                 </div>
 
                 <!-- Панорама міста -->
-                <div class="lg:col-span-5 bg-slate-100 border border-slate-300 shadow-xs rounded-xl p-4 flex flex-col justify-between space-y-3">
+                <div class="lg:col-span-5 bg-slate-100 border border-dashed border-slate-500 shadow-xs rounded-xl p-4 flex flex-col justify-between space-y-3">
                     <div class="flex items-center justify-between">
                         <h2 class="text-xs font-extrabold uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
                             <i class="fa-solid fa-panorama text-slate-500"></i> Панорама міста
@@ -314,13 +420,13 @@
                         </button>
                     </div>
 
-                    <div onclick="openPanoramaLightbox()" class="w-full h-48 sm:h-52 rounded-lg overflow-hidden border border-slate-300 bg-slate-200 shadow-inner cursor-pointer group relative">
+                    <div onclick="openPanoramaLightbox()" class="w-full h-48 sm:h-52 rounded-lg overflow-hidden border border-slate-400 bg-slate-200 shadow-inner cursor-pointer group relative">
                         <img id="cityPhoto" src="https://images.unsplash.com/photo-1513635269975-59663e0ac1ad?w=1200" alt="Панорама міста" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
                     </div>
 
                     <div class="flex items-center justify-between gap-2 pt-1">
                         <span class="text-[11px] text-slate-500">Натисніть на фото для детального перегляду</span>
-                        <button type="button" id="adminPanoramaBtn" onclick="changePhotoAdmin()" style="display: none;" class="px-3 py-1.5 bg-slate-600 hover:bg-slate-700 text-white rounded-lg text-[11px] font-bold shadow-2xs transition-colors flex items-center gap-1.5 cursor-pointer">
+                        <button type="button" id="adminPanoramaBtn" onclick="changePhotoAdmin()" style="display: none;" class="px-3 py-1.5 bg-slate-700 hover:bg-slate-800 text-white rounded-lg text-[11px] font-bold shadow-2xs transition-colors flex items-center gap-1.5 cursor-pointer">
                             <i class="fa-solid fa-pen-to-square"></i> Оновити панораму
                         </button>
                     </div>
@@ -331,7 +437,7 @@
         <!-- ПАРТНЕРСЬКИЙ БЛОК -->
         <section class="dossier-panel px-5 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div class="flex items-center gap-3">
-                <span class="px-2 py-0.5 rounded bg-slate-200/80 border border-slate-300 text-[10px] font-extrabold uppercase text-slate-700">
+                <span class="px-2 py-0.5 rounded contour-badge text-[10px] font-extrabold uppercase">
                     Партнерство
                 </span>
                 <p class="text-xs text-slate-600">
@@ -344,13 +450,117 @@
         </section>
 
         <!-- ========================================================= -->
+        <!-- РОЗДІЛ 3: ДЕПУТАТСЬКА ДІЯЛЬНІСТЬ (ДОСЬЄ СЕСІЇ, ЗВЕРНЕННЯ, ІНФО + ФІРМОВИЙ БЛАНК) -->
+        <!-- ========================================================= -->
+        <section id="sectionCouncilBlock" class="dossier-panel p-5 sm:p-6 space-y-5">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pb-4" style="border-bottom: 1px dashed #94a3b8;">
+                <div>
+                    <div class="flex items-center flex-wrap gap-2">
+                        <span class="px-2.5 py-0.5 rounded contour-badge text-[10px] font-extrabold uppercase tracking-wider">
+                            Громада та самоврядування • Нова епоха
+                        </span>
+                        <span class="text-[11px] font-mono-doc text-slate-500">КОНТУРНЕ ДОСЬЄ • ШТРИХ-РЕЄСТР</span>
+                    </div>
+                    <h2 class="font-editorial text-2xl sm:text-3xl font-bold text-slate-800 mt-1">
+                        Депутатська діяльність та архів досьє
+                    </h2>
+                    <p class="text-xs text-slate-600 mt-0.5">
+                        Ознайомлення з матеріалами <strong>Досьє сесії</strong>, <strong>Досьє звернення</strong>, <strong>Досьє інфо</strong> та формування <strong>Фірмового бланка</strong>.
+                    </p>
+                </div>
+
+                <div class="flex items-center flex-wrap gap-2">
+                    <button type="button" onclick="openLetterheadModal()" class="btn-slate-secondary px-3.5 py-2 rounded-lg text-xs flex items-center gap-1.5 cursor-pointer" title="Відкрити фірмовий бланк нової епохи">
+                        <i class="fa-solid fa-file-lines"></i> Фірмовий бланк
+                    </button>
+                    <button type="button" onclick="exportCouncilCsv()" class="btn-slate-secondary px-3 py-2 rounded-lg text-xs flex items-center gap-1.5 cursor-pointer" title="Експортувати дані у CSV">
+                        <i class="fa-solid fa-file-csv"></i> CSV
+                    </button>
+                    <button type="button" id="addCouncilItemBtn" onclick="openAddCouncilModal()" style="display: none;" class="btn-slate-primary px-4 py-2 rounded-lg text-xs flex items-center gap-1.5 cursor-pointer">
+                        <i class="fa-solid fa-plus"></i> Додати у досьє
+                    </button>
+                </div>
+            </div>
+
+            <!-- Вкладки трьох досьє + лічильники -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+                <button type="button" id="dossierTabAll" onclick="selectDossierTab('all')" class="dossier-subtab active px-3.5 py-2.5 rounded-xl border border-dashed border-slate-400 text-left transition-all cursor-pointer">
+                    <div class="text-[10px] font-mono-doc uppercase opacity-80">Загальний реєстр</div>
+                    <div class="flex items-center justify-between mt-0.5">
+                        <span class="text-xs font-extrabold">Усі досьє</span>
+                        <span id="countDossierAll" class="px-2 py-0.5 rounded bg-white/15 text-[11px] font-mono-doc font-bold">0</span>
+                    </div>
+                </button>
+
+                <button type="button" id="dossierTabSession" onclick="selectDossierTab('session')" class="dossier-subtab px-3.5 py-2.5 rounded-xl border border-dashed border-slate-400 bg-white text-slate-800 text-left transition-all cursor-pointer">
+                    <div class="text-[10px] font-mono-doc uppercase text-slate-500">Пленарні засідання та акти</div>
+                    <div class="flex items-center justify-between mt-0.5">
+                        <span class="text-xs font-extrabold">Досьє сесії</span>
+                        <span id="countDossierSession" class="px-2 py-0.5 rounded bg-slate-200 text-slate-800 text-[11px] font-mono-doc font-bold">0</span>
+                    </div>
+                </button>
+
+                <button type="button" id="dossierTabAppeal" onclick="selectDossierTab('appeal')" class="dossier-subtab px-3.5 py-2.5 rounded-xl border border-dashed border-slate-400 bg-white text-slate-800 text-left transition-all cursor-pointer">
+                    <div class="text-[10px] font-mono-doc uppercase text-slate-500">Запити та звернення громадян</div>
+                    <div class="flex items-center justify-between mt-0.5">
+                        <span class="text-xs font-extrabold">Досьє звернення</span>
+                        <span id="countDossierAppeal" class="px-2 py-0.5 rounded bg-slate-200 text-slate-800 text-[11px] font-mono-doc font-bold">0</span>
+                    </div>
+                </button>
+
+                <button type="button" id="dossierTabInfo" onclick="selectDossierTab('info')" class="dossier-subtab px-3.5 py-2.5 rounded-xl border border-dashed border-slate-400 bg-white text-slate-800 text-left transition-all cursor-pointer">
+                    <div class="text-[10px] font-mono-doc uppercase text-slate-500">Довідки, звіти та аналітика</div>
+                    <div class="flex items-center justify-between mt-0.5">
+                        <span class="text-xs font-extrabold">Досьє інфо</span>
+                        <span id="countDossierInfo" class="px-2 py-0.5 rounded bg-slate-200 text-slate-800 text-[11px] font-mono-doc font-bold">0</span>
+                    </div>
+                </button>
+            </div>
+
+            <!-- Фільтри та пошук -->
+            <div class="flex flex-col sm:flex-row gap-3">
+                <select id="councilTypeFilter" onchange="renderCouncilTable()" class="px-3 py-2 text-xs bg-white border border-dashed border-slate-400 rounded-lg text-slate-800 font-semibold shadow-2xs focus:outline-none cursor-pointer">
+                    <option value="all">Усі статуси / підтипи</option>
+                    <option value="Ухвалено">Статус: Ухвалено</option>
+                    <option value="Направлено запит">Статус: Направлено запит</option>
+                    <option value="В опрацюванні">Статус: В опрацюванні</option>
+                    <option value="Виконано">Статус: Виконано</option>
+                </select>
+                <div class="relative flex-grow">
+                    <i class="fa-solid fa-search absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+                    <input type="text" id="councilSearchInput" oninput="renderCouncilTable()" placeholder="Пошук у досьє за темою, номером справи, заявником, комісією чи статусом..." class="w-full pl-8 pr-3 py-2 text-xs bg-white border border-dashed border-slate-400 rounded-lg text-slate-800 shadow-inner focus:outline-none focus:border-slate-600">
+                </div>
+            </div>
+
+            <!-- Таблиця реєстру досьє зі штрих-лініями -->
+            <div class="overflow-x-auto border border-dashed border-slate-500 rounded-xl shadow-2xs">
+                <table class="w-full text-left text-xs border-collapse">
+                    <thead>
+                        <tr class="bg-slate-700 text-white uppercase text-[10px] tracking-wider font-mono-doc">
+                            <th class="p-3 border-r border-dashed border-slate-500">Дата / № справи</th>
+                            <th class="p-3 border-r border-dashed border-slate-500">Досьє / Напрямок</th>
+                            <th class="p-3 border-r border-dashed border-slate-500">Тема, реквізити та зміст</th>
+                            <th class="p-3 border-r border-dashed border-slate-500">Статус</th>
+                            <th class="p-3 text-right">Ознайомлення / Дії</th>
+                        </tr>
+                    </thead>
+                    <tbody id="councilTableBody" class="divide-y divide-dashed divide-slate-300 bg-white">
+                        <tr>
+                            <td colspan="5" class="p-6 text-center text-slate-500">Завантаження даних...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
         <!-- РОЗДІЛ 1: ЛОКАЛЬНІ НОВИНИ КОНКРЕТНОГО МІСТА                -->
         <!-- ========================================================= -->
         <section id="sectionNewsBlock" class="dossier-panel p-5 sm:p-6 space-y-5">
-            <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-slate-200 pb-4">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 pb-4" style="border-bottom: 1px dashed #94a3b8;">
                 <div>
                     <div class="flex items-center gap-2">
-                        <span class="px-2 py-0.5 rounded bg-slate-200/80 border border-slate-300 text-slate-700 text-[10px] font-bold uppercase tracking-wider">Локальна стрічка</span>
+                        <span class="px-2 py-0.5 rounded contour-badge text-slate-700 text-[10px] font-bold uppercase tracking-wider">Локальна стрічка</span>
                         <span id="localNewsCityLabel" class="text-[11px] text-slate-500 font-semibold">Місто</span>
                     </div>
                     <h2 id="localNewsHeading" class="font-editorial text-2xl sm:text-3xl font-bold text-slate-800 mt-1">
@@ -384,17 +594,17 @@
             </div>
 
             <div id="cityNewsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
-            <div id="newsPagination" class="flex justify-center items-center gap-2 pt-3 border-t border-slate-200"></div>
+            <div id="newsPagination" class="flex justify-center items-center gap-2 pt-3 dash-divider"></div>
         </section>
 
         <!-- ========================================================= -->
         <!-- РОЗДІЛ 2: ВІДОКРЕМЛЕНИЙ ПОТІК «GOOGLE НОВИНИ»              -->
         <!-- ========================================================= -->
         <section id="sectionGoogleNewsBlock" class="dossier-panel p-5 sm:p-6 space-y-5">
-            <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-slate-200 pb-4">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 pb-4" style="border-bottom: 1px dashed #94a3b8;">
                 <div>
                     <div class="flex items-center flex-wrap gap-2">
-                        <span class="px-2 py-0.5 rounded bg-slate-600 text-white text-[10px] font-bold uppercase tracking-wider shadow-2xs">Google Новини</span>
+                        <span class="px-2 py-0.5 rounded bg-slate-700 text-white text-[10px] font-bold uppercase tracking-wider shadow-2xs">Google Новини</span>
                         <span class="text-[11px] text-slate-500 font-medium">Сторінка статті: <code class="text-slate-700">news.html</code> • Загальна стрічка: <a href="gnews.html" class="text-slate-700 underline font-semibold">gnews.html</a></span>
                     </div>
                     <h2 class="font-editorial text-2xl sm:text-3xl font-bold text-slate-800 mt-1">
@@ -403,7 +613,7 @@
                 </div>
 
                 <div class="flex items-center flex-wrap gap-2">
-                    <button type="button" id="gnewsScopeAllBtn" onclick="setGoogleNewsScope('all')" class="px-3 py-1.5 rounded-lg bg-slate-600 text-white text-xs font-bold shadow-2xs cursor-pointer">
+                    <button type="button" id="gnewsScopeAllBtn" onclick="setGoogleNewsScope('all')" class="px-3 py-1.5 rounded-lg bg-slate-700 text-white text-xs font-bold shadow-2xs cursor-pointer">
                         Усі Google Новини
                     </button>
                     <a href="gnews.html" class="btn-slate-secondary px-3 py-1.5 rounded-lg text-xs flex items-center gap-1" title="Перейти до загальної стрічки публікацій">
@@ -419,68 +629,10 @@
         </section>
 
         <!-- ========================================================= -->
-        <!-- РОЗДІЛ 3: ДЕПУТАТСЬКА ДІЯЛЬНІСТЬ                           -->
-        <!-- ========================================================= -->
-        <section id="sectionCouncilBlock" class="dossier-panel p-5 sm:p-6 space-y-5">
-            <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-slate-200 pb-4">
-                <div>
-                    <div class="flex items-center gap-2">
-                        <span class="px-2 py-0.5 rounded bg-slate-200/80 border border-slate-300 text-slate-700 text-[10px] font-extrabold uppercase tracking-wider">Громада та самоврядування</span>
-                    </div>
-                    <h2 class="font-editorial text-2xl sm:text-3xl font-bold text-slate-800 mt-1">
-                        Депутатська діяльність
-                    </h2>
-                </div>
-
-                <div class="flex items-center gap-2">
-                    <button type="button" onclick="exportCouncilCsv()" class="btn-slate-secondary px-3 py-2 rounded-lg text-xs flex items-center gap-1.5 cursor-pointer" title="Експортувати дані у CSV">
-                        <i class="fa-solid fa-file-csv"></i> CSV
-                    </button>
-                    <button type="button" id="addCouncilItemBtn" onclick="openAddCouncilModal()" style="display: none;" class="btn-slate-primary px-4 py-2 rounded-lg text-xs flex items-center gap-1.5 cursor-pointer">
-                        <i class="fa-solid fa-plus"></i> Додати запис
-                    </button>
-                </div>
-            </div>
-
-            <div class="flex flex-col sm:flex-row gap-3">
-                <select id="councilTypeFilter" onchange="renderCouncilTable()" class="px-3 py-2 text-xs bg-white border border-slate-300 rounded-lg text-slate-800 font-semibold shadow-2xs focus:outline-none cursor-pointer">
-                    <option value="all">Усі напрямки</option>
-                    <option value="Сесія та рішення">Сесії та рішення</option>
-                    <option value="Депутатський запит">Депутатські запити</option>
-                    <option value="Звернення громадян">Звернення громадян</option>
-                    <option value="Звіт про роботу">Звіти про роботу</option>
-                </select>
-                <div class="relative flex-grow">
-                    <i class="fa-solid fa-search absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
-                    <input type="text" id="councilSearchInput" oninput="renderCouncilTable()" placeholder="Пошук за темою, номером, зверненням чи статусом..." class="w-full pl-8 pr-3 py-2 text-xs bg-white border border-slate-300 rounded-lg text-slate-800 shadow-inner focus:outline-none focus:border-slate-500">
-                </div>
-            </div>
-
-            <div class="overflow-x-auto border border-slate-300 rounded-xl shadow-2xs">
-                <table class="w-full text-left text-xs border-collapse">
-                    <thead>
-                        <tr class="bg-slate-600 text-white uppercase text-[10px] tracking-wider">
-                            <th class="p-3">Дата / Час</th>
-                            <th class="p-3">Напрямок / №</th>
-                            <th class="p-3">Тема та зміст</th>
-                            <th class="p-3">Статус</th>
-                            <th class="p-3 text-right">Дії</th>
-                        </tr>
-                    </thead>
-                    <tbody id="councilTableBody" class="divide-y divide-slate-200 bg-white">
-                        <tr>
-                            <td colspan="5" class="p-6 text-center text-slate-500">Завантаження даних...</td>
-                        </tr>
-                    </tbody>
-                </table>
-            </div>
-        </section>
-
-        <!-- ========================================================= -->
         <!-- РОЗДІЛ 4: КАТАЛОГ ПІДПРИЄМСТВ ТА СЕРВІСІВ ГРОМАДИ         -->
         <!-- ========================================================= -->
         <section id="sectionBusinessBlock" class="dossier-panel p-5 sm:p-6 space-y-5">
-            <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-4">
+            <div class="flex flex-wrap items-center justify-between gap-3 pb-4" style="border-bottom: 1px dashed #94a3b8;">
                 <div>
                     <h2 class="font-editorial text-2xl sm:text-3xl font-bold text-slate-800">
                         Каталог підприємств та сервісів громади
@@ -503,10 +655,160 @@
             </div>
 
             <div id="cityBusinessGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
-            <div id="businessPagination" class="flex justify-center items-center gap-2 pt-3 border-t border-slate-200"></div>
+            <div id="businessPagination" class="flex justify-center items-center gap-2 pt-3 dash-divider"></div>
         </section>
 
     </main>
+
+    <!-- МОДАЛЬНЕ ВІКНО ОЗНАЙОМЛЕННЯ З ДОСЬЄ -->
+    <div id="dossierInspectModal" class="fixed inset-0 bg-slate-700/60 backdrop-blur-xs hidden items-center justify-center p-3 sm:p-6 z-50 overflow-y-auto" onclick="closeDossierInspectModal()">
+        <div class="letterhead-sheet rounded-2xl p-6 sm:p-8 max-w-3xl w-full my-auto shadow-[0_24px_50px_-12px_rgba(30,41,59,0.4)] space-y-5 max-h-[92vh] overflow-y-auto" onclick="event.stopPropagation()">
+            <div class="letterhead-top-rule py-3 flex flex-wrap items-center justify-between gap-2">
+                <div>
+                    <div class="text-[10px] font-mono-doc uppercase tracking-[0.22em] text-slate-500">
+                        ОФІЦІЙНЕ ДОСЬЄ • НОВА ЕПОХА XXI СТОЛІТТЯ
+                    </div>
+                    <div id="inspectDossierCategoryLabel" class="text-xs font-extrabold uppercase tracking-wider text-slate-800 mt-0.5">
+                        ДОСЬЄ СЕСІЇ
+                    </div>
+                </div>
+                <div class="text-right font-mono-doc text-[11px] text-slate-600">
+                    <div>№ Справи: <strong id="inspectDossierCode" class="text-slate-900">—</strong></div>
+                    <div>Дата: <span id="inspectDossierDate">—</span></div>
+                </div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+                <span id="inspectDossierCity" class="px-2.5 py-1 rounded contour-badge font-semibold">Місто</span>
+                <span id="inspectDossierStatus" class="px-3 py-1 rounded-md bg-slate-800 text-white font-mono-doc text-[11px] font-bold">СТАТУС</span>
+            </div>
+
+            <div>
+                <h3 id="inspectDossierTitle" class="font-editorial text-2xl sm:text-3xl font-bold text-slate-900 leading-snug"></h3>
+                <div id="inspectDossierMetaLine" class="mt-2 py-2 px-3 bg-slate-50 border border-dashed border-slate-400 rounded-lg text-[11px] font-mono-doc text-slate-600 flex flex-wrap gap-x-5 gap-y-1"></div>
+            </div>
+
+            <div class="p-4 sm:p-5 bg-slate-50/80 border border-dashed border-slate-400 rounded-xl space-y-2">
+                <div class="text-[10px] font-mono-doc uppercase tracking-wider text-slate-500">
+                    ЗМІСТ МАТЕРІАЛУ, ОБҐРУНТУВАННЯ ТА ВИСНОВКИ
+                </div>
+                <p id="inspectDossierNotes" class="text-xs sm:text-sm text-slate-800 leading-relaxed whitespace-pre-wrap"></p>
+            </div>
+
+            <div class="pt-3 dash-divider flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                    <button type="button" id="inspectUseLetterheadBtn" class="btn-slate-secondary px-3.5 py-2 rounded-lg text-xs flex items-center gap-1.5 cursor-pointer">
+                        <i class="fa-solid fa-stamp"></i> Перенести у фірмовий бланк
+                    </button>
+                    <button type="button" id="inspectEditBtn" style="display: none;" class="btn-slate-secondary px-3.5 py-2 rounded-lg text-xs flex items-center gap-1.5 cursor-pointer">
+                        <i class="fa-solid fa-pen"></i> Редагувати
+                    </button>
+                </div>
+                <button type="button" onclick="closeDossierInspectModal()" class="btn-slate-primary px-5 py-2 rounded-lg text-xs cursor-pointer">
+                    Закрити
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- МОДАЛЬНЕ ВІКНО «ФІРМОВИЙ БЛАНК НОВОЇ ЕПОХИ СТОЛІТТЯ» -->
+    <div id="letterheadPrintModal" class="fixed inset-0 bg-slate-800/70 backdrop-blur-xs hidden items-center justify-center p-3 sm:p-6 z-50 overflow-y-auto" onclick="closeLetterheadModal()">
+        <div class="letterhead-sheet rounded-2xl p-6 sm:p-10 max-w-4xl w-full my-auto shadow-[0_25px_60px_-15px_rgba(15,23,42,0.5)] space-y-6 max-h-[94vh] overflow-y-auto" onclick="event.stopPropagation()">
+            <!-- Панель керування (ховається при друці) -->
+            <div class="no-print flex flex-wrap items-center justify-between gap-2 pb-3" style="border-bottom: 1px dashed #94a3b8;">
+                <span class="text-xs font-mono-doc font-bold text-slate-700 uppercase">
+                    <i class="fa-solid fa-layer-group mr-1"></i> Фірмовий бланк • Нова епоха століття
+                </span>
+                <div class="flex items-center gap-2">
+                    <button type="button" onclick="window.print()" class="btn-slate-primary px-4 py-1.5 rounded-lg text-xs flex items-center gap-1.5 cursor-pointer">
+                        <i class="fa-solid fa-print"></i> Друк / PDF
+                    </button>
+                    <button type="button" onclick="closeLetterheadModal()" class="btn-slate-secondary px-3.5 py-1.5 rounded-lg text-xs font-bold cursor-pointer">
+                        ✕ Закрити
+                    </button>
+                </div>
+            </div>
+
+            <!-- Шапка фірмового бланка зі штриховими контурами -->
+            <div class="letterhead-top-rule py-4">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div class="flex items-start gap-3.5">
+                        <div class="w-12 h-12 rounded-xl border-2 border-slate-800 border-dashed bg-slate-50 flex flex-col items-center justify-center shrink-0">
+                            <span class="font-extrabold text-sm text-slate-900 leading-none">NS</span>
+                            <span class="text-[8px] font-mono-doc text-slate-600 mt-0.5">XXI СТ.</span>
+                        </div>
+                        <div>
+                            <div class="text-[10px] font-mono-doc uppercase tracking-[0.24em] text-slate-500">
+                                --- КОНТУР НОВОЇ ЕПОХИ • ОФІЦІЙНИЙ БЛАНК ---
+                            </div>
+                            <div class="font-editorial text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
+                                ДЕПУТАТСЬКЕ ДОСЬЄ • <span id="lhCityTitle">ГРОМАДА</span>
+                            </div>
+                            <div id="lhRegionSub" class="text-xs text-slate-600">
+                                Регіональний аналітичний та громадський контур • Neoservice.ks.ua
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="text-left sm:text-right font-mono-doc text-[11px] text-slate-700 border-l sm:border-l-0 sm:border-r border-dashed border-slate-400 pl-3 sm:pl-0 sm:pr-3">
+                        <div>БЛАНК №: <span id="lhDocNumber" class="font-bold text-slate-900">NE-2026-001</span></div>
+                        <div>ДАТА: <span id="lhDocDate" class="font-bold text-slate-900"></span></div>
+                        <div>ДОСЬЄ: <span id="lhDocSection" class="font-bold text-slate-900">ДОСЬЄ СЕСІЇ</span></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Штриховий блок реквізитів бланка -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 p-3.5 bg-slate-50 border border-dashed border-slate-500 rounded-xl text-xs">
+                <div>
+                    <label class="no-print block text-[10px] font-mono-doc uppercase text-slate-500 mb-1">Тип досьє</label>
+                    <select id="lhTypeSelect" onchange="syncLetterheadFromControls()" class="no-print w-full px-2.5 py-1.5 bg-white border border-slate-300 rounded-lg text-xs font-bold text-slate-800">
+                        <option value="Досьє сесії">Досьє сесії</option>
+                        <option value="Досьє звернення">Досьє звернення</option>
+                        <option value="Досьє інфо">Досьє інфо</option>
+                    </select>
+                    <div class="hidden print:block font-bold text-slate-900" id="lhTypePrintText">Досьє сесії</div>
+                </div>
+                <div>
+                    <label class="no-print block text-[10px] font-mono-doc uppercase text-slate-500 mb-1">Реєстраційний індекс / Округ</label>
+                    <input type="text" id="lhRefInput" oninput="syncLetterheadFromControls()" placeholder="Напр.: Округ № 4 / Спр. № 12" class="no-print w-full px-2.5 py-1.5 bg-white border border-slate-300 rounded-lg text-xs text-slate-800">
+                    <div class="hidden print:block font-mono-doc text-slate-800" id="lhRefPrintText"></div>
+                </div>
+                <div>
+                    <label class="no-print block text-[10px] font-mono-doc uppercase text-slate-500 mb-1">Статус / Відмітка</label>
+                    <input type="text" id="lhStatusInput" oninput="syncLetterheadFromControls()" placeholder="Напр.: До розгляду / Ознайомлено" class="no-print w-full px-2.5 py-1.5 bg-white border border-slate-300 rounded-lg text-xs text-slate-800">
+                    <div class="hidden print:block font-bold text-slate-800" id="lhStatusPrintText"></div>
+                </div>
+            </div>
+
+            <!-- Тіло бланка -->
+            <div class="space-y-3">
+                <div>
+                    <label class="no-print block text-[10px] font-mono-doc uppercase text-slate-500 mb-1">Заголовок документа на бланку</label>
+                    <input type="text" id="lhSubjectInput" oninput="syncLetterheadFromControls()" placeholder="Вкажіть тему сесії, звернення або інформаційної довідки..." class="no-print w-full px-3 py-2 bg-white border border-dashed border-slate-400 rounded-lg text-sm font-bold text-slate-900">
+                    <h4 id="lhSubjectPrintHeading" class="font-editorial text-xl font-bold text-slate-900 py-1" style="border-bottom: 1px dashed #cbd5e1;"></h4>
+                </div>
+
+                <div>
+                    <label class="no-print block text-[10px] font-mono-doc uppercase text-slate-500 mb-1">Текст документа / витяг з досьє</label>
+                    <textarea id="lhBodyTextarea" rows="6" oninput="syncLetterheadFromControls()" placeholder="Введіть текст запиту, проєкту рішення сесії або інформаційної довідки..." class="no-print w-full px-3.5 py-2.5 bg-slate-50 border border-dashed border-slate-400 rounded-xl text-xs sm:text-sm text-slate-800 leading-relaxed"></textarea>
+                    <div id="lhBodyPrintView" class="p-4 bg-slate-50/70 border border-dashed border-slate-400 rounded-xl text-xs sm:text-sm text-slate-800 leading-relaxed whitespace-pre-wrap min-h-[120px]"></div>
+                </div>
+            </div>
+
+            <!-- Нижній колонтитул бланка зі штрих-лінією -->
+            <div class="pt-4 dash-divider flex flex-col sm:flex-row sm:items-end justify-between gap-4 text-[11px] font-mono-doc text-slate-600">
+                <div>
+                    <div>КОНТУР НОВОЇ ЕПОХИ • ВІДКРИТИЙ РЕЄСТР ГРОМАДИ</div>
+                    <div class="text-slate-500">kostopilservice@gmail.com • neoservice.ks.ua</div>
+                </div>
+                <div class="text-left sm:text-right">
+                    <div class="border-b border-dashed border-slate-600 w-44 sm:ml-auto mb-1 h-5"></div>
+                    <div>Підпис / Позначка досьє</div>
+                </div>
+            </div>
+        </div>
+    </div>
 
     <!-- МОДАЛЬНЕ ВІКНО ВИБОРУ РЕГІОНУ ТА МІСТА -->
     <div id="cityPickerModal" class="fixed inset-0 bg-slate-600/50 backdrop-blur-xs hidden items-center justify-center p-4 z-50">
@@ -794,11 +1096,11 @@
         </div>
     </div>
 
-    <!-- ДОДАВАННЯ / РЕДАГУВАННЯ ЗАПИСУ ДО БЛОКУ «ДЕПУТАТСЬКА ДІЯЛЬНІСТЬ» -->
+    <!-- ДОДАВАННЯ / РЕДАГУВАННЯ ЗАПИСУ ДО ДОСЬЄ «ДЕПУТАТСЬКА ДІЯЛЬНІСТЬ» -->
     <div id="addCouncilModal" class="fixed inset-0 bg-slate-600/50 backdrop-blur-xs hidden items-center justify-center p-4 z-50">
         <div class="bg-slate-50 border border-slate-300 rounded-2xl p-6 max-w-xl w-full shadow-[0_20px_45px_-12px_rgba(71,85,105,0.3)] space-y-4 max-h-[90vh] overflow-y-auto">
             <div class="flex items-center justify-between border-b border-slate-200 pb-3">
-                <h3 id="addCouncilModalTitle" class="text-base font-bold text-slate-800">Новий запис — Депутатська діяльність</h3>
+                <h3 id="addCouncilModalTitle" class="text-base font-bold text-slate-800">Новий запис — Досьє депутатської діяльності</h3>
                 <button type="button" onclick="closeAddCouncilModal()" class="text-slate-400 hover:text-slate-800 font-bold cursor-pointer">✕</button>
             </div>
 
@@ -806,38 +1108,60 @@
                 <input type="hidden" id="editCouncilId" value="">
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
-                        <label class="block text-xs font-bold text-slate-700 mb-1">Напрямок *</label>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Розділ досьє *</label>
+                        <select id="inputCouncilDossierKind" onchange="syncCouncilTypeByKind()" class="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-lg text-slate-800 font-semibold shadow-2xs">
+                            <option value="session">Досьє сесії</option>
+                            <option value="appeal">Досьє звернення</option>
+                            <option value="info">Досьє інфо</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Напрямок / Підтип *</label>
                         <select id="inputCouncilType" class="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-lg text-slate-800 font-semibold shadow-2xs">
                             <option value="Сесія та рішення">Сесія та рішення</option>
                             <option value="Депутатський запит">Депутатський запит</option>
                             <option value="Звернення громадян">Звернення громадян</option>
                             <option value="Звіт про роботу">Звіт про роботу</option>
+                            <option value="Інформаційна довідка">Інформаційна довідка</option>
                         </select>
                     </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
-                        <label class="block text-xs font-bold text-slate-700 mb-1">Номер / Код *</label>
-                        <input type="text" id="inputCouncilCode" required placeholder="Наприклад: № 142 / Зв-08" class="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-lg text-slate-800 shadow-inner">
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Номер / Код справи *</label>
+                        <input type="text" id="inputCouncilCode" required placeholder="Наприклад: СЕС-24/142 або ЗВ-08" class="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-lg text-slate-800 shadow-inner">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Статус</label>
+                        <select id="inputCouncilStatus" class="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-lg text-slate-800 font-semibold shadow-2xs">
+                            <option value="Ухвалено">Ухвалено</option>
+                            <option value="Направлено запит">Направлено запит</option>
+                            <option value="В опрацюванні">В опрацюванні</option>
+                            <option value="Виконано">Виконано</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Комісія / Округ / Заявник</label>
+                        <input type="text" id="inputCouncilApplicant" placeholder="Наприклад: Постійна комісія з ЖКГ / Округ № 3" class="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-lg text-slate-800 shadow-inner">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Документ / Підстава</label>
+                        <input type="text" id="inputCouncilBasis" placeholder="Наприклад: Протокол № 12, Регламент" class="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-lg text-slate-800 shadow-inner">
                     </div>
                 </div>
 
                 <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1">Тема *</label>
-                    <input type="text" id="inputCouncilTitle" required placeholder="Коротке формулювання питання чи звернення..." class="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-lg text-slate-800 shadow-inner">
+                    <input type="text" id="inputCouncilTitle" required placeholder="Коротке формулювання питання сесії, звернення чи довідки..." class="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-lg text-slate-800 shadow-inner">
                 </div>
 
                 <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1">Статус</label>
-                    <select id="inputCouncilStatus" class="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-lg text-slate-800 font-semibold shadow-2xs">
-                        <option value="Ухвалено">Ухвалено</option>
-                        <option value="Направлено запит">Направлено запит</option>
-                        <option value="В опрацюванні">В опрацюванні</option>
-                        <option value="Виконано">Виконано</option>
-                    </select>
-                </div>
-
-                <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1">Деталі та результат *</label>
-                    <textarea id="inputCouncilNotes" rows="4" required placeholder="Факти, локація/округ, комісія, строковість та висновки..." class="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-lg text-slate-800 shadow-inner"></textarea>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Деталі, обґрунтування та результат *</label>
+                    <textarea id="inputCouncilNotes" rows="4" required placeholder="Факти, локація/округ, комісія, строковість та висновки для ознайомлення..." class="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-lg text-slate-800 shadow-inner"></textarea>
                 </div>
 
                 <div class="flex justify-end gap-2 pt-2">
@@ -849,8 +1173,9 @@
     </div>
 
     <!-- FOOTER -->
-    <footer class="bg-slate-50 border-t border-slate-300 shadow-[0_-4px_12px_-4px_rgba(71,85,105,0.1)] text-slate-600 text-xs py-4 text-center">
-        <p>© 2026 Neoservice.ks.ua — Портал громади та міський довідник.</p>
+    <footer class="bg-slate-50 border-t border-slate-400 shadow-[0_-4px_12px_-4px_rgba(71,85,105,0.12)] text-slate-600 text-xs py-4 text-center">
+        <p class="font-mono-doc text-[11px]">--- КОНТУР НОВОЇ ЕПОХИ • XXI СТОЛІТТЯ ---</p>
+        <p class="mt-0.5">© 2026 Neoservice.ks.ua — Портал громади, депутатське досьє та міський довідник.</p>
     </footer>
 
     <script>
@@ -872,18 +1197,13 @@
 
         let modularActivityDb = null;
         let modularMirrorActivityEvent = null;
-        let modularRemoveActivityEvent = null;
 
         async function getModularActivityBridge() {
             if (typeof window.mirrorActivityEvent === 'function') {
-                return {
-                    db: window.activityFeedDb || db,
-                    mirrorFn: window.mirrorActivityEvent,
-                    removeFn: typeof window.removeMirroredActivityEvent === 'function' ? window.removeMirroredActivityEvent : null
-                };
+                return { db: window.activityFeedDb || db, mirrorFn: window.mirrorActivityEvent };
             }
             if (modularMirrorActivityEvent && modularActivityDb) {
-                return { db: modularActivityDb, mirrorFn: modularMirrorActivityEvent, removeFn: modularRemoveActivityEvent };
+                return { db: modularActivityDb, mirrorFn: modularMirrorActivityEvent };
             }
             try {
                 const [{ initializeApp, getApps }, { getFirestore }, mod] = await Promise.all([
@@ -894,62 +1214,10 @@
                 const app10 = getApps().length ? getApps()[0] : initializeApp(firebaseConfig);
                 modularActivityDb = getFirestore(app10);
                 modularMirrorActivityEvent = mod.mirrorActivityEvent;
-                modularRemoveActivityEvent = mod.removeMirroredActivityEvent || null;
-                return { db: modularActivityDb, mirrorFn: modularMirrorActivityEvent, removeFn: modularRemoveActivityEvent };
+                return { db: modularActivityDb, mirrorFn: modularMirrorActivityEvent };
             } catch (err) {
                 console.warn("Модуль activity_feed.js недоступний, використовується прямий запис:", err.message);
                 return null;
-            }
-        }
-
-        function buildMirroredDocId(sourceCollection, sourceId) {
-            return `${sourceCollection}_${sourceId}`.replace(/[^a-zA-Z0-9_-]/g, "_");
-        }
-
-        async function removeNewsFromActivityFeed(sourceCollection, newsId) {
-            const cleanId = String(newsId || '').trim();
-            if (!cleanId) return;
-
-            const collectionsToCheck = sourceCollection
-                ? [String(sourceCollection).trim()]
-                : ['city_news', 'google_news', 'city_portals'];
-
-            try {
-                const bridge = await getModularActivityBridge();
-                if (bridge && typeof bridge.removeFn === 'function') {
-                    for (const col of collectionsToCheck) {
-                        await bridge.removeFn(bridge.db, col, cleanId);
-                    }
-                }
-            } catch (_) {}
-
-            const docsToDelete = new Map();
-
-            for (const col of collectionsToCheck) {
-                const fixedId = buildMirroredDocId(col, cleanId);
-                try {
-                    const snap = await db.collection('activity_feed').doc(fixedId).get();
-                    if (snap.exists) {
-                        docsToDelete.set(snap.id, snap.ref);
-                    }
-                } catch (_) {}
-            }
-
-            try {
-                const [bySourceId, byTargetId] = await Promise.all([
-                    db.collection('activity_feed').where('sourceId', '==', cleanId).get(),
-                    db.collection('activity_feed').where('targetId', '==', cleanId).get()
-                ]);
-                bySourceId.forEach(docSnap => docsToDelete.set(docSnap.id, docSnap.ref));
-                byTargetId.forEach(docSnap => docsToDelete.set(docSnap.id, docSnap.ref));
-            } catch (err) {
-                console.warn("Помилка пошуку подій у activity_feed за ID:", err.message);
-            }
-
-            if (docsToDelete.size > 0) {
-                await Promise.all(
-                    Array.from(docsToDelete.values()).map(ref => ref.delete())
-                );
             }
         }
 
@@ -1000,9 +1268,7 @@
                 minute: '2-digit'
             });
 
-            const mirroredDocId = buildMirroredDocId(savedCollection, savedNewsId);
-
-            await db.collection('activity_feed').doc(mirroredDocId).set({
+            await db.collection('activity_feed').add({
                 type: "news",
                 icon: "📰",
                 badge,
@@ -1014,19 +1280,15 @@
                 targetUrl,
                 sourceCollection: savedCollection,
                 sourceId: savedNewsId,
-                targetId: savedNewsId,
                 sourcePage: "city.html",
                 regionKey: currentRegionKey,
                 cityKey: `${currentRegionKey}_${currentCityKey}`,
                 cityName: cityLabel || getActiveCityData().name,
-                userId: user.uid || '',
                 userEmail: user.email || '',
-                actorEmail: user.email || '',
                 author: user.email || '',
                 date: formattedDate,
-                createdAt: firebase.firestore.FieldValue.serverTimestamp(),
                 createdAtMs: Date.now()
-            }, { merge: true });
+            });
         }
 
         let currentUser = null;
@@ -1119,6 +1381,7 @@
         let currentBusinessPage = 1;
         let currentNewsPage = 1;
         let selectedNewsRubric = 'all';
+        let selectedDossierTab = 'all';
         let googleNewsScope = 'all';
         const ITEMS_PER_PAGE = 6;
         let activeCityData = null;
@@ -1150,7 +1413,7 @@
             if (badge) {
                 if (user && user.email) {
                     badge.textContent = user.email.split('@')[0];
-                    badge.className = "text-[11px] px-2.5 py-1 rounded-md bg-slate-600 text-white font-bold shadow-2xs";
+                    badge.className = "text-[11px] px-2.5 py-1 rounded-md bg-slate-700 text-white font-bold shadow-2xs";
                     if (userAddNewsBtn) userAddNewsBtn.style.display = 'flex';
                     if (addGoogleNewsBtn) addGoogleNewsBtn.style.display = 'flex';
                     if (guestLoginNewsHint) guestLoginNewsHint.style.display = 'none';
@@ -1390,7 +1653,7 @@
                 if (breadcrumbSection) breadcrumbSection.textContent = 'Підприємства';
             } else {
                 document.getElementById('tabOverviewBtn')?.classList.add('active');
-                [newsBlock, gnewsBlock, councilBlock, businessBlock].forEach(el => el?.classList.remove('hidden'));
+                [councilBlock, newsBlock, gnewsBlock, businessBlock].forEach(el => el?.classList.remove('hidden'));
                 if (breadcrumbSection) breadcrumbSection.textContent = 'Резюме міста';
             }
         }
@@ -1785,18 +2048,98 @@
         }
 
         // =========================================================
-        // ДЕПУТАТСЬКА ДІЯЛЬНІСТЬ
+        // ДЕПУТАТСЬКА ДІЯЛЬНІСТЬ: ДОСЬЄ СЕСІЇ, ЗВЕРНЕННЯ, ІНФО + БЛАНК
         // =========================================================
-        function openAddCouncilModal() {
+        const DOSSIER_KIND_META = {
+            session: {
+                label: "Досьє сесії",
+                shortLabel: "СЕСІЯ",
+                defaultType: "Сесія та рішення"
+            },
+            appeal: {
+                label: "Досьє звернення",
+                shortLabel: "ЗВЕРНЕННЯ",
+                defaultType: "Депутатський запит"
+            },
+            info: {
+                label: "Досьє інфо",
+                shortLabel: "ІНФО",
+                defaultType: "Інформаційна довідка"
+            }
+        };
+
+        function resolveDossierKind(record) {
+            if (record && ['session', 'appeal', 'info'].includes(record.dossierKind)) {
+                return record.dossierKind;
+            }
+            const t = (record?.type || '').toLowerCase();
+            if (t.includes('сес') || t.includes('рішен')) return 'session';
+            if (t.includes('зверн') || t.includes('запит')) return 'appeal';
+            return 'info';
+        }
+
+        function syncCouncilTypeByKind() {
+            const kind = document.getElementById('inputCouncilDossierKind')?.value || 'session';
+            const typeSelect = document.getElementById('inputCouncilType');
+            if (!typeSelect) return;
+            if (kind === 'session') typeSelect.value = 'Сесія та рішення';
+            else if (kind === 'appeal') typeSelect.value = 'Депутатський запит';
+            else typeSelect.value = 'Інформаційна довідка';
+        }
+
+        function selectDossierTab(kind) {
+            selectedDossierTab = kind || 'all';
+            const map = {
+                all: 'dossierTabAll',
+                session: 'dossierTabSession',
+                appeal: 'dossierTabAppeal',
+                info: 'dossierTabInfo'
+            };
+            document.querySelectorAll('.dossier-subtab').forEach(btn => {
+                btn.classList.remove('active');
+                btn.classList.add('bg-white', 'text-slate-800');
+            });
+            const activeBtn = document.getElementById(map[selectedDossierTab] || 'dossierTabAll');
+            if (activeBtn) {
+                activeBtn.classList.remove('bg-white', 'text-slate-800');
+                activeBtn.classList.add('active');
+            }
+            renderCouncilTable();
+        }
+
+        function updateDossierCounters(records) {
+            const list = Array.isArray(records) ? records : [];
+            const sessionCount = list.filter(r => resolveDossierKind(r) === 'session').length;
+            const appealCount = list.filter(r => resolveDossierKind(r) === 'appeal').length;
+            const infoCount = list.filter(r => resolveDossierKind(r) === 'info').length;
+
+            const allEl = document.getElementById('countDossierAll');
+            const sesEl = document.getElementById('countDossierSession');
+            const appEl = document.getElementById('countDossierAppeal');
+            const infEl = document.getElementById('countDossierInfo');
+
+            if (allEl) allEl.textContent = String(list.length);
+            if (sesEl) sesEl.textContent = String(sessionCount);
+            if (appEl) appEl.textContent = String(appealCount);
+            if (infEl) infEl.textContent = String(infoCount);
+        }
+
+        function openAddCouncilModal(presetKind = null) {
             const user = window.getCurrentUser ? window.getCurrentUser() : null;
             if (!user || !user.email || user.email.toLowerCase() !== ADMIN_EMAIL) return;
+            const kindToUse = presetKind || (selectedDossierTab !== 'all' ? selectedDossierTab : 'session');
+
             document.getElementById('editCouncilId').value = '';
-            document.getElementById('addCouncilModalTitle').textContent = 'Новий запис — Депутатська діяльність';
-            document.getElementById('inputCouncilType').value = 'Сесія та рішення';
+            document.getElementById('addCouncilModalTitle').textContent = 'Новий запис — Депутатське досьє';
+            document.getElementById('inputCouncilDossierKind').value = kindToUse;
+            syncCouncilTypeByKind();
             document.getElementById('inputCouncilCode').value = '';
-            document.getElementById('inputCouncilTitle').value = '';
             document.getElementById('inputCouncilStatus').value = 'Ухвалено';
+            document.getElementById('inputCouncilApplicant').value = '';
+            document.getElementById('inputCouncilBasis').value = '';
+            document.getElementById('inputCouncilTitle').value = '';
             document.getElementById('inputCouncilNotes').value = '';
+
             const modal = document.getElementById('addCouncilModal');
             modal.classList.remove('hidden');
             modal.classList.add('flex');
@@ -1809,11 +2152,14 @@
             if (!rec) return;
 
             document.getElementById('editCouncilId').value = rec.id;
-            document.getElementById('addCouncilModalTitle').textContent = 'Редагувати запис — Депутатська діяльність';
+            document.getElementById('addCouncilModalTitle').textContent = 'Редагувати запис — Депутатське досьє';
+            document.getElementById('inputCouncilDossierKind').value = resolveDossierKind(rec);
             document.getElementById('inputCouncilType').value = rec.type || 'Сесія та рішення';
             document.getElementById('inputCouncilCode').value = rec.code || '';
-            document.getElementById('inputCouncilTitle').value = rec.title || '';
             document.getElementById('inputCouncilStatus').value = rec.status || 'Ухвалено';
+            document.getElementById('inputCouncilApplicant').value = rec.applicant || '';
+            document.getElementById('inputCouncilBasis').value = rec.basis || '';
+            document.getElementById('inputCouncilTitle').value = rec.title || '';
             document.getElementById('inputCouncilNotes').value = rec.notes || '';
 
             const modal = document.getElementById('addCouncilModal');
@@ -1836,11 +2182,15 @@
             if (!Array.isArray(data.councilRecords)) data.councilRecords = [];
 
             const editId = document.getElementById('editCouncilId').value.trim();
+            const dossierKind = document.getElementById('inputCouncilDossierKind').value || 'session';
             const payload = {
+                dossierKind,
                 type: document.getElementById('inputCouncilType').value,
                 code: document.getElementById('inputCouncilCode').value.trim(),
-                title: document.getElementById('inputCouncilTitle').value.trim(),
                 status: document.getElementById('inputCouncilStatus').value,
+                applicant: document.getElementById('inputCouncilApplicant').value.trim(),
+                basis: document.getElementById('inputCouncilBasis').value.trim(),
+                title: document.getElementById('inputCouncilTitle').value.trim(),
                 notes: document.getElementById('inputCouncilNotes').value.trim()
             };
 
@@ -1867,12 +2217,122 @@
         async function deleteCouncilRecord(id) {
             const user = window.getCurrentUser ? window.getCurrentUser() : null;
             if (!user || !user.email || user.email.toLowerCase() !== ADMIN_EMAIL) return;
-            if (!confirm("Видалити цей запис?")) return;
+            if (!confirm("Видалити цей запис із досьє?")) return;
             const data = getActiveCityData();
             data.councilRecords = (data.councilRecords || []).filter(r => r.id !== id);
             await saveActiveCityDataToFirebase();
             renderCouncilTable();
             updateStatsCounters();
+        }
+
+        function openDossierInspectModal(id) {
+            const rec = (getActiveCityData().councilRecords || []).find(r => r.id === id);
+            if (!rec) return;
+
+            const kind = resolveDossierKind(rec);
+            const meta = DOSSIER_KIND_META[kind] || DOSSIER_KIND_META.session;
+            const cityName = getActiveCityData().name;
+            const regionName = getActiveCityData().regionName;
+
+            document.getElementById('inspectDossierCategoryLabel').textContent = `${meta.label} • ${rec.type || ''}`;
+            document.getElementById('inspectDossierCode').textContent = rec.code || 'Б/Н';
+            document.getElementById('inspectDossierDate').textContent = rec.dateTime || '—';
+            document.getElementById('inspectDossierCity').textContent = `${cityName} (${regionName})`;
+            document.getElementById('inspectDossierStatus').textContent = rec.status || 'В опрацюванні';
+            document.getElementById('inspectDossierTitle').textContent = rec.title || '';
+            document.getElementById('inspectDossierNotes').textContent = rec.notes || '';
+
+            const metaParts = [];
+            if (rec.applicant) metaParts.push(`<span><strong>Суб'єкт / Округ:</strong> ${escapeHtml(rec.applicant)}</span>`);
+            if (rec.basis) metaParts.push(`<span><strong>Підстава / Документ:</strong> ${escapeHtml(rec.basis)}</span>`);
+            if (!metaParts.length) metaParts.push(`<span><strong>Реєстр:</strong> Відкритий контур громади</span>`);
+            document.getElementById('inspectDossierMetaLine').innerHTML = metaParts.join('');
+
+            const useBtn = document.getElementById('inspectUseLetterheadBtn');
+            if (useBtn) {
+                useBtn.onclick = () => {
+                    closeDossierInspectModal();
+                    openLetterheadModal(rec);
+                };
+            }
+
+            const user = window.getCurrentUser ? window.getCurrentUser() : null;
+            const isAdmin = !!(user && user.email && user.email.toLowerCase() === ADMIN_EMAIL);
+            const editBtn = document.getElementById('inspectEditBtn');
+            if (editBtn) {
+                editBtn.style.display = isAdmin ? 'flex' : 'none';
+                editBtn.onclick = () => {
+                    closeDossierInspectModal();
+                    openEditCouncilModal(rec.id);
+                };
+            }
+
+            const modal = document.getElementById('dossierInspectModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeDossierInspectModal() {
+            const modal = document.getElementById('dossierInspectModal');
+            modal.classList.remove('flex');
+            modal.classList.add('hidden');
+        }
+
+        function openLetterheadModal(rec = null) {
+            const cityData = getActiveCityData();
+            const now = new Date();
+            const dateStr = now.toLocaleDateString('uk-UA');
+            const kind = rec ? resolveDossierKind(rec) : (selectedDossierTab !== 'all' ? selectedDossierTab : 'session');
+            const meta = DOSSIER_KIND_META[kind] || DOSSIER_KIND_META.session;
+
+            document.getElementById('lhCityTitle').textContent = (cityData.name || 'ГРОМАДА').toUpperCase();
+            document.getElementById('lhRegionSub').textContent = `${cityData.regionName} • Контур нової епохи XXI століття • Neoservice.ks.ua`;
+            document.getElementById('lhDocNumber').textContent = rec?.code ? String(rec.code) : `NE-${now.getFullYear()}-${String(now.getHours()).padStart(2, '0')}${String(now.getMinutes()).padStart(2, '0')}`;
+            document.getElementById('lhDocDate').textContent = rec?.dateTime || dateStr;
+
+            document.getElementById('lhTypeSelect').value = meta.label;
+            document.getElementById('lhRefInput').value = rec?.applicant || rec?.basis || `${cityData.name}, ${cityData.regionName}`;
+            document.getElementById('lhStatusInput').value = rec?.status || 'Ознайомлено';
+            document.getElementById('lhSubjectInput').value = rec?.title || `Матеріал до розділу «${meta.label}» (${cityData.name})`;
+
+            const defaultBody = rec
+                ? `${rec.notes || ''}${rec.applicant ? `\n\nСуб'єкт / Округ / Заявник: ${rec.applicant}` : ''}${rec.basis ? `\nПідстава / Документ: ${rec.basis}` : ''}`
+                : `Офіційний витяг та проєкт формулювання для досьє «${meta.label}» по громаді м. ${cityData.name}.`;
+
+            document.getElementById('lhBodyTextarea').value = defaultBody;
+            syncLetterheadFromControls();
+
+            const modal = document.getElementById('letterheadPrintModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function syncLetterheadFromControls() {
+            const typeVal = document.getElementById('lhTypeSelect')?.value || 'Досьє сесії';
+            const refVal = document.getElementById('lhRefInput')?.value || '';
+            const statusVal = document.getElementById('lhStatusInput')?.value || '';
+            const subjectVal = document.getElementById('lhSubjectInput')?.value || '';
+            const bodyVal = document.getElementById('lhBodyTextarea')?.value || '';
+
+            const secEl = document.getElementById('lhDocSection');
+            const typePrint = document.getElementById('lhTypePrintText');
+            const refPrint = document.getElementById('lhRefPrintText');
+            const statusPrint = document.getElementById('lhStatusPrintText');
+            const subjHeading = document.getElementById('lhSubjectPrintHeading');
+            const bodyView = document.getElementById('lhBodyPrintView');
+
+            if (secEl) secEl.textContent = typeVal.toUpperCase();
+            if (typePrint) typePrint.textContent = typeVal;
+            if (refPrint) refPrint.textContent = refVal;
+            if (statusPrint) statusPrint.textContent = statusVal;
+            if (subjHeading) subjHeading.textContent = subjectVal || 'Без заголовка';
+            if (bodyView) bodyView.textContent = bodyVal;
+        }
+
+        function closeLetterheadModal() {
+            const modal = document.getElementById('letterheadPrintModal');
+            modal.classList.remove('flex');
+            modal.classList.add('hidden');
         }
 
         function renderCouncilTable() {
@@ -1881,17 +2341,24 @@
 
             const data = getActiveCityData();
             const records = Array.isArray(data.councilRecords) ? data.councilRecords : [];
-            const typeFilter = document.getElementById('councilTypeFilter')?.value || 'all';
+            updateDossierCounters(records);
+
+            const statusFilter = document.getElementById('councilTypeFilter')?.value || 'all';
             const query = (document.getElementById('councilSearchInput')?.value || '').trim().toLowerCase();
 
             const filtered = records.filter(r => {
-                const matchType = typeFilter === 'all' || r.type === typeFilter;
+                const kind = resolveDossierKind(r);
+                const matchDossierTab = selectedDossierTab === 'all' || kind === selectedDossierTab;
+                const matchStatus = statusFilter === 'all' || r.status === statusFilter || r.type === statusFilter;
                 const matchQuery = !query ||
                     (r.code || '').toLowerCase().includes(query) ||
+                    (r.type || '').toLowerCase().includes(query) ||
                     (r.title || '').toLowerCase().includes(query) ||
                     (r.notes || '').toLowerCase().includes(query) ||
+                    (r.applicant || '').toLowerCase().includes(query) ||
+                    (r.basis || '').toLowerCase().includes(query) ||
                     (r.status || '').toLowerCase().includes(query);
-                return matchType && matchQuery;
+                return matchDossierTab && matchStatus && matchQuery;
             });
 
             const user = window.getCurrentUser ? window.getCurrentUser() : null;
@@ -1901,7 +2368,7 @@
                 tbody.innerHTML = `
                     <tr>
                         <td colspan="5" class="p-6 text-center text-slate-500">
-                            Записів у блоці депутатської діяльності за обраним фільтром поки немає.
+                            Записів у обраному досьє за заданими параметрами поки немає.
                         </td>
                     </tr>`;
                 return;
@@ -1909,29 +2376,40 @@
 
             tbody.innerHTML = '';
             filtered.forEach(r => {
+                const kind = resolveDossierKind(r);
+                const meta = DOSSIER_KIND_META[kind] || DOSSIER_KIND_META.session;
                 const tr = document.createElement('tr');
-                tr.className = "hover:bg-slate-100/70 transition-colors";
+                tr.className = "hover:bg-slate-50/90 transition-colors";
                 const safeId = escapeAttr(r.id);
+
                 tr.innerHTML = `
-                    <td class="p-3 text-[11px] font-medium text-slate-500 whitespace-nowrap">${escapeHtml(r.dateTime || '')}</td>
-                    <td class="p-3">
-                        <div class="font-bold text-slate-800">${escapeHtml(r.type || '')}</div>
-                        <div class="text-[11px] text-slate-500 font-mono">${escapeHtml(r.code || '')}</div>
+                    <td class="p-3 border-r border-dashed border-slate-200 align-top">
+                        <div class="font-mono-doc font-bold text-slate-800 text-[11px]">${escapeHtml(r.code || 'Б/Н')}</div>
+                        <div class="text-[11px] font-medium text-slate-500 mt-0.5">${escapeHtml(r.dateTime || '')}</div>
                     </td>
-                    <td class="p-3">
-                        <div class="font-bold text-slate-800">${escapeHtml(r.title || '')}</div>
-                        <div class="text-xs text-slate-600 mt-0.5 whitespace-pre-wrap">${escapeHtml(r.notes || '')}</div>
+                    <td class="p-3 border-r border-dashed border-slate-200 align-top">
+                        <span class="inline-block px-2 py-0.5 rounded contour-badge font-mono-doc text-[10px] font-extrabold uppercase">${escapeHtml(meta.label)}</span>
+                        <div class="font-bold text-slate-800 mt-1">${escapeHtml(r.type || '')}</div>
+                        ${r.applicant ? `<div class="text-[11px] text-slate-500 mt-0.5">${escapeHtml(r.applicant)}</div>` : ''}
                     </td>
-                    <td class="p-3 whitespace-nowrap">
-                        <span class="px-2.5 py-1 rounded-md bg-slate-200/80 border border-slate-300 text-slate-700 text-[11px] font-bold">${escapeHtml(r.status || '')}</span>
+                    <td class="p-3 border-r border-dashed border-slate-200 align-top">
+                        <div class="font-bold text-slate-800 text-xs sm:text-sm">${escapeHtml(r.title || '')}</div>
+                        <div class="text-xs text-slate-600 mt-1 line-clamp-2 whitespace-pre-wrap">${escapeHtml(r.notes || '')}</div>
+                        ${r.basis ? `<div class="text-[10px] font-mono-doc text-slate-500 mt-1">Підстава: ${escapeHtml(r.basis)}</div>` : ''}
                     </td>
-                    <td class="p-3 text-right whitespace-nowrap">
-                        ${isAdmin ? `
-                            <div class="inline-flex items-center gap-1">
+                    <td class="p-3 border-r border-dashed border-slate-200 whitespace-nowrap align-top">
+                        <span class="px-2.5 py-1 rounded-md bg-slate-200/80 border border-dashed border-slate-500 text-slate-800 text-[11px] font-bold">${escapeHtml(r.status || '')}</span>
+                    </td>
+                    <td class="p-3 text-right whitespace-nowrap align-top">
+                        <div class="inline-flex items-center gap-1.5">
+                            <button type="button" onclick="openDossierInspectModal('${safeId}')" class="btn-slate-secondary px-2.5 py-1 rounded text-[11px] font-bold cursor-pointer" title="Ознайомитися з досьє">
+                                <i class="fa-solid fa-folder-open mr-1"></i>Ознайомитись
+                            </button>
+                            ${isAdmin ? `
                                 <button type="button" onclick="openEditCouncilModal('${safeId}')" class="px-2 py-1 text-slate-700 hover:bg-slate-200 rounded text-xs font-bold cursor-pointer" title="Редагувати"><i class="fa-solid fa-pen"></i></button>
                                 <button type="button" onclick="deleteCouncilRecord('${safeId}')" class="px-2 py-1 text-rose-600 hover:bg-rose-50 rounded text-xs font-bold cursor-pointer" title="Видалити">✕</button>
-                            </div>
-                        ` : '<span class="text-slate-400 text-[11px]">—</span>'}
+                            ` : ''}
+                        </div>
                     </td>
                 `;
                 tbody.appendChild(tr);
@@ -1945,14 +2423,16 @@
                 alert("Немає записів для експорту.");
                 return;
             }
-            let csv = "data:text/csv;charset=utf-8,DateTime,Type,Code,Title,Status,Notes\n";
+            let csv = "data:text/csv;charset=utf-8,DateTime,Dossier,Type,Code,Applicant,Basis,Title,Status,Notes\n";
             records.forEach(r => {
+                const kind = resolveDossierKind(r);
+                const dLabel = (DOSSIER_KIND_META[kind] || DOSSIER_KIND_META.session).label;
                 const esc = v => `"${String(v || '').replace(/"/g, '""')}"`;
-                csv += `${esc(r.dateTime)},${esc(r.type)},${esc(r.code)},${esc(r.title)},${esc(r.status)},${esc(r.notes)}\n`;
+                csv += `${esc(r.dateTime)},${esc(dLabel)},${esc(r.type)},${esc(r.code)},${esc(r.applicant)},${esc(r.basis)},${esc(r.title)},${esc(r.status)},${esc(r.notes)}\n`;
             });
             const link = document.createElement("a");
             link.setAttribute("href", encodeURI(csv));
-            link.setAttribute("download", `deputy_activity_${currentRegionKey}_${currentCityKey}.csv`);
+            link.setAttribute("download", `deputy_dossier_${currentRegionKey}_${currentCityKey}.csv`);
             document.body.appendChild(link);
             link.click();
             link.remove();
@@ -2131,7 +2611,7 @@
                 btn.type = 'button';
                 btn.textContent = String(p);
                 btn.className = p === currentPage
-                    ? 'px-3 py-1 rounded-lg bg-slate-600 text-white text-xs font-bold shadow-2xs cursor-pointer'
+                    ? 'px-3 py-1 rounded-lg bg-slate-700 text-white text-xs font-bold shadow-2xs cursor-pointer'
                     : 'btn-slate-secondary px-3 py-1 rounded-lg text-xs cursor-pointer';
                 btn.onclick = () => onPageSelect(p);
                 container.appendChild(btn);
@@ -2180,7 +2660,7 @@
                     <div>
                         <div class="w-full h-40 overflow-hidden bg-slate-200 border-b border-slate-200 relative">
                             <img src="${escapeAttr(cover)}" alt="${escapeAttr(item.name)}" class="w-full h-full object-cover">
-                            ${item.isSponsor ? '<span class="absolute top-2 right-2 px-2 py-0.5 bg-slate-600 text-white text-[10px] font-bold rounded shadow-2xs">Партнер</span>' : ''}
+                            ${item.isSponsor ? '<span class="absolute top-2 right-2 px-2 py-0.5 bg-slate-700 text-white text-[10px] font-bold rounded shadow-2xs">Партнер</span>' : ''}
                             ${photoCount > 1 ? `<span class="absolute bottom-2 left-2 px-2 py-0.5 bg-slate-800/80 text-white text-[10px] font-bold rounded shadow-2xs"><i class="fa-solid fa-images mr-1"></i>${photoCount} фото</span>` : ''}
                         </div>
                         <div class="p-4 space-y-1.5">
@@ -2196,7 +2676,7 @@
                             </div>
                         </div>
                     </div>
-                    <div class="p-4 pt-2 border-t border-slate-200 bg-slate-50/70">
+                    <div class="p-4 pt-2 border-t border-dashed border-slate-300 bg-slate-50/70">
                         <button type="button" onclick="openBusinessDetail('${escapeAttr(item.id)}')" class="btn-slate-secondary w-full py-2 rounded-lg text-xs cursor-pointer">
                             Деталі та відгуки
                         </button>
@@ -2489,7 +2969,7 @@
             const allBtn = document.getElementById('gnewsScopeAllBtn');
             if (allBtn) {
                 allBtn.className = googleNewsScope === 'all'
-                    ? "px-3 py-1.5 rounded-lg bg-slate-600 text-white text-xs font-bold shadow-2xs cursor-pointer"
+                    ? "px-3 py-1.5 rounded-lg bg-slate-700 text-white text-xs font-bold shadow-2xs cursor-pointer"
                     : "px-3 py-1.5 rounded-lg bg-white text-slate-700 border border-slate-300 shadow-2xs text-xs font-bold cursor-pointer";
             }
             renderGoogleNewsGrid();
@@ -2600,11 +3080,8 @@
                     const data = getActiveCityData();
                     data.news = (data.news || []).filter((_, idx) => idx !== legacyIdx);
                     await saveActiveCityDataToFirebase();
-                    await removeNewsFromActivityFeed('city_portals', `legacy_${legacyIdx}`);
                 } else if (docId) {
-                    const targetCol = col || item.collectionName || 'city_news';
-                    await db.collection(targetCol).doc(docId).delete();
-                    await removeNewsFromActivityFeed(targetCol, docId);
+                    await db.collection(col || item.collectionName || 'city_news').doc(docId).delete();
                 }
             } catch (err) {
                 alert("Помилка видалення матеріалу: " + err.message);
@@ -2696,7 +3173,6 @@
                         });
                         savedNewsId = movedRef?.id || '';
                         await db.collection(prevCollection).doc(editDocId).delete();
-                        await removeNewsFromActivityFeed(prevCollection, editDocId);
                     } else {
                         await db.collection(targetChannel).doc(editDocId).update(updatedPayload);
                     }
@@ -2790,7 +3266,7 @@
                     </a>
                     <div class="p-4 space-y-2">
                         <div class="flex items-center justify-between gap-2 text-[11px] text-slate-500 font-medium">
-                            <span class="px-2 py-0.5 rounded bg-slate-200/80 border border-slate-200 text-slate-700 font-bold text-[10px]">${escapeHtml(rubricLabel)}</span>
+                            <span class="px-2 py-0.5 rounded contour-badge text-slate-700 font-bold text-[10px]">${escapeHtml(rubricLabel)}</span>
                             <span>${escapeHtml(item.date || '')}</span>
                         </div>
                         <h3 class="font-editorial text-xl font-bold text-slate-800 line-clamp-2 leading-snug">
@@ -2799,7 +3275,7 @@
                         <p class="text-xs text-slate-600 line-clamp-2">${escapeHtml(previewText)}</p>
                     </div>
                 </div>
-                <div class="px-4 py-3 border-t border-slate-200 bg-slate-50/70 flex items-center justify-between gap-2 text-[11px]">
+                <div class="px-4 py-3 border-t border-dashed border-slate-300 bg-slate-50/70 flex items-center justify-between gap-2 text-[11px]">
                     <span class="text-slate-500 truncate">${escapeHtml(authorEmail ? authorEmail.split('@')[0] : 'Редакція')}</span>
                     <div class="flex items-center gap-2.5 shrink-0">
                         ${editable ? `<button type="button" onclick="openEditNewsModal('${escapeAttr(col)}', '${docIdSafe}', ${legacyIdxSafe})" class="font-bold text-slate-600 hover:text-slate-900 flex items-center gap-1 cursor-pointer"><i class="fa-solid fa-pen"></i> Редагувати</button>` : ''}

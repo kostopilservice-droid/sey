@@ -167,7 +167,7 @@
         </p>
 
         <div class="flex items-center gap-4">
-          <button type="button" onclick="openHeroModal()" class="px-5 py-2.5 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs rounded-xl shadow transition-colors flex items-center gap-2">
+          <button onclick="openHeroModal()" class="px-5 py-2.5 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs rounded-xl shadow transition-colors flex items-center gap-2">
             Читати повністю <i class="fa-solid fa-arrow-right text-[10px]"></i>
           </button>
           <span class="text-[11px] text-slate-400"><i class="fa-regular fa-clock mr-1"></i> 20 жовтня, 2026</span>
@@ -196,52 +196,52 @@
 
     <!-- КАТЕГОРІЇ -->
     <div class="flex flex-wrap items-center gap-2 pb-2">
-      <button type="button" data-cat="all" onclick="filterCategory('all', this)" class="cat-btn px-3.5 py-1.5 bg-blue-600 text-white text-xs font-bold rounded-xl shadow-sm transition-colors">
+      <button data-cat="all" onclick="filterCategory('all', this)" class="cat-btn px-3.5 py-1.5 bg-blue-600 text-white text-xs font-bold rounded-xl shadow-sm transition-colors">
         🔥 Всі
       </button>
-      <button type="button" data-cat="auto" onclick="filterCategory('auto', this)" class="cat-btn px-3.5 py-1.5 bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 text-xs font-semibold rounded-xl transition-colors">
+      <button data-cat="auto" onclick="filterCategory('auto', this)" class="cat-btn px-3.5 py-1.5 bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 text-xs font-semibold rounded-xl transition-colors">
         🚗 Автодіагностика & ECU
       </button>
-      <button type="button" data-cat="computers" onclick="filterCategory('computers', this)" class="cat-btn px-3.5 py-1.5 bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 text-xs font-semibold rounded-xl transition-colors">
+      <button data-cat="computers" onclick="filterCategory('computers', this)" class="cat-btn px-3.5 py-1.5 bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 text-xs font-semibold rounded-xl transition-colors">
         💻 Комп'ютери
       </button>
-      <button type="button" data-cat="printers" onclick="filterCategory('printers', this)" class="cat-btn px-3.5 py-1.5 bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 text-xs font-semibold rounded-xl transition-colors">
+      <button data-cat="printers" onclick="filterCategory('printers', this)" class="cat-btn px-3.5 py-1.5 bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 text-xs font-semibold rounded-xl transition-colors">
         🖨️ Оргтехніка
       </button>
-      <button type="button" data-cat="engineering" onclick="filterCategory('engineering', this)" class="cat-btn px-3.5 py-1.5 bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 text-xs font-semibold rounded-xl transition-colors">
+      <button data-cat="engineering" onclick="filterCategory('engineering', this)" class="cat-btn px-3.5 py-1.5 bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 text-xs font-semibold rounded-xl transition-colors">
         ⚙️ Інженерія & Схеми
       </button>
-      <button type="button" data-cat="radio" onclick="filterCategory('radio', this)" class="cat-btn px-3.5 py-1.5 bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 text-xs font-semibold rounded-xl transition-colors">
+      <button data-cat="radio" onclick="filterCategory('radio', this)" class="cat-btn px-3.5 py-1.5 bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 text-xs font-semibold rounded-xl transition-colors">
         📻 Радіозв'язок
       </button>
-      <button type="button" data-cat="ev_battery" onclick="filterCategory('ev_battery', this)" class="cat-btn px-3.5 py-1.5 bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 text-xs font-semibold rounded-xl transition-colors">
+      <button data-cat="ev_battery" onclick="filterCategory('ev_battery', this)" class="cat-btn px-3.5 py-1.5 bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 text-xs font-semibold rounded-xl transition-colors">
         🔋 Електротранспорт & АКБ
       </button>
-      <button type="button" data-cat="law" onclick="filterCategory('law', this)" class="cat-btn px-3.5 py-1.5 bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 text-xs font-semibold rounded-xl transition-colors">
+      <button data-cat="law" onclick="filterCategory('law', this)" class="cat-btn px-3.5 py-1.5 bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 text-xs font-semibold rounded-xl transition-colors">
         ⚖️ Законодавство & Юриспруденція
       </button>
-      <button type="button" data-cat="paperwork" onclick="filterCategory('paperwork', this)" class="cat-btn px-3.5 py-1.5 bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 text-xs font-semibold rounded-xl transition-colors">
+      <button data-cat="paperwork" onclick="filterCategory('paperwork', this)" class="cat-btn px-3.5 py-1.5 bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 text-xs font-semibold rounded-xl transition-colors">
         📑 Діловодство & Документи
       </button>
-      <button type="button" data-cat="local_biz" onclick="filterCategory('local_biz', this)" class="cat-btn px-3.5 py-1.5 bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 text-xs font-semibold rounded-xl transition-colors">
+      <button data-cat="local_biz" onclick="filterCategory('local_biz', this)" class="cat-btn px-3.5 py-1.5 bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 text-xs font-semibold rounded-xl transition-colors">
         🏪 Місцевий бізнес & Послуги
       </button>
-      <button type="button" data-cat="construction" onclick="filterCategory('construction', this)" class="cat-btn px-3.5 py-1.5 bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 text-xs font-semibold rounded-xl transition-colors">
+      <button data-cat="construction" onclick="filterCategory('construction', this)" class="cat-btn px-3.5 py-1.5 bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 text-xs font-semibold rounded-xl transition-colors">
         🏗️ Будівництво & Ремонт
       </button>
-      <button type="button" data-cat="cybersecurity" onclick="filterCategory('cybersecurity', this)" class="cat-btn px-3.5 py-1.5 bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 text-xs font-semibold rounded-xl transition-colors">
+      <button data-cat="cybersecurity" onclick="filterCategory('cybersecurity', this)" class="cat-btn px-3.5 py-1.5 bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 text-xs font-semibold rounded-xl transition-colors">
         🛡️ Цифрова безпека & IT
       </button>
-      <button type="button" data-cat="education" onclick="filterCategory('education', this)" class="cat-btn px-3.5 py-1.5 bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 text-xs font-semibold rounded-xl transition-colors">
+      <button data-cat="education" onclick="filterCategory('education', this)" class="cat-btn px-3.5 py-1.5 bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 text-xs font-semibold rounded-xl transition-colors">
         🎓 Навчання & Освіта
       </button>
-      <button type="button" data-cat="energy" onclick="filterCategory('energy', this)" class="cat-btn px-3.5 py-1.5 bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 text-xs font-semibold rounded-xl transition-colors">
+      <button data-cat="energy" onclick="filterCategory('energy', this)" class="cat-btn px-3.5 py-1.5 bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 text-xs font-semibold rounded-xl transition-colors">
         💡 Енергонезалежність & ДБЖ
       </button>
-      <button type="button" data-cat="youtube" onclick="filterCategory('youtube', this)" class="cat-btn px-3.5 py-1.5 bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 text-xs font-semibold rounded-xl transition-colors">
+      <button data-cat="youtube" onclick="filterCategory('youtube', this)" class="cat-btn px-3.5 py-1.5 bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 text-xs font-semibold rounded-xl transition-colors">
         ▶️ YouTube Відео
       </button>
-      <button type="button" data-cat="sponsored" onclick="filterCategory('sponsored', this)" class="cat-btn px-3.5 py-1.5 bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 text-xs font-semibold rounded-xl transition-colors">
+      <button data-cat="sponsored" onclick="filterCategory('sponsored', this)" class="cat-btn px-3.5 py-1.5 bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 text-xs font-semibold rounded-xl transition-colors">
         📢 Спонсоровано
       </button>
     </div>
@@ -263,13 +263,13 @@
         <span id="modalCategory" class="text-[10px] font-bold px-2.5 py-1 rounded-full bg-blue-100 text-blue-700">Категорія</span>
         <div class="flex items-center gap-2">
           <!-- Кнопки швидкого керування у вікні перегляду (тільки для Адміна) -->
-          <button type="button" id="modalEditBtn" class="hidden px-3 py-1 bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs font-bold rounded-lg transition-colors">
+          <button id="modalEditBtn" class="hidden px-3 py-1 bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs font-bold rounded-lg transition-colors">
             <i class="fa-solid fa-pen mr-1"></i> Редагувати
           </button>
-          <button type="button" id="modalDeleteBtn" class="hidden px-3 py-1 bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold rounded-lg transition-colors">
+          <button id="modalDeleteBtn" class="hidden px-3 py-1 bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold rounded-lg transition-colors">
             <i class="fa-solid fa-trash-can mr-1"></i> Видалити
           </button>
-          <button type="button" onclick="closeModal()" class="w-8 h-8 rounded-full bg-slate-200 hover:bg-slate-300 text-slate-700 flex items-center justify-center transition-colors">
+          <button onclick="closeModal()" class="w-8 h-8 rounded-full bg-slate-200 hover:bg-slate-300 text-slate-700 flex items-center justify-center transition-colors">
             <i class="fa-solid fa-xmark"></i>
           </button>
         </div>
@@ -282,12 +282,12 @@
         </div>
         
         <div id="modalYouTubeContainer" class="w-full aspect-video rounded-xl overflow-hidden bg-black hidden">
-          <iframe id="modalYouTubeIframe" class="w-full h-full" src="" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+          <iframe id="modalYouTubeIframe" class="w-full h-full" src="" frameborder="0" allowfullscreen></iframe>
         </div>
 
         <!-- Галерея або зображення у модалці -->
         <div id="modalImageContainer" class="w-full rounded-xl overflow-hidden bg-slate-900 hidden space-y-2">
-          <div id="modalMainImageBox" class="relative w-full h-64 bg-slate-950 flex items-center justify-center group cursor-zoom-in">
+          <div class="relative w-full h-64 bg-slate-950 flex items-center justify-center group cursor-zoom-in" onclick="openLightbox(document.getElementById('modalImage').src)">
             <img id="modalImage" src="" alt="" class="w-full h-full object-contain">
             <span class="absolute bottom-2.5 right-2.5 px-2.5 py-1 rounded-lg bg-slate-950/80 text-white text-[10px] font-bold flex items-center gap-1.5 shadow pointer-events-none">
               <i class="fa-solid fa-magnifying-glass-plus"></i> Реальний розмір
@@ -340,7 +340,7 @@
         <span class="text-xs font-extrabold flex items-center gap-2">
           <i class="fa-solid fa-pen-to-square text-amber-400"></i> Швидке редагування картки знань
         </span>
-        <button type="button" onclick="closeEditModal()" class="w-7 h-7 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center">
+        <button onclick="closeEditModal()" class="w-7 h-7 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center">
           <i class="fa-solid fa-xmark"></i>
         </button>
       </div>
@@ -431,78 +431,6 @@
   <!-- SCRIPTS                                    -->
   <!-- ========================================== -->
   <script>
-    const FALLBACK_ARTICLE_IMAGE = 'https://images.unsplash.com/photo-1581092160607-ee22621dd758?auto=format&fit=crop&w=600&q=80';
-    const HERO_IMAGE = 'https://images.unsplash.com/photo-1581092160607-ee22621dd758?auto=format&fit=crop&w=1400&q=80';
-
-    function escapeHtml(value) {
-      return String(value ?? '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#39;');
-    }
-
-    function safeUrl(rawUrl, fallback = '') {
-      if (typeof window.safeUrl === 'function') {
-        return window.safeUrl(rawUrl, fallback);
-      }
-      const trimmed = String(rawUrl ?? '').trim();
-      if (!trimmed) return fallback;
-      if (/^(https?:\/\/|\/|\.\/|\.\.\/)/i.test(trimmed)) {
-        return trimmed;
-      }
-      return fallback;
-    }
-
-    function sanitizeYouTubeId(rawId) {
-      const cleaned = String(rawId ?? '').trim();
-      return /^[A-Za-z0-9_-]{11}$/.test(cleaned) ? cleaned : '';
-    }
-
-    function extractYouTubeID(url) {
-      if (!url) return null;
-      const regExp = /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|\&v=)([^#\&\?]*).*/;
-      const match = String(url).match(regExp);
-      return (match && /^[A-Za-z0-9_-]{11}$/.test(match[2])) ? match[2] : null;
-    }
-
-    function sanitizeRichHtml(rawHtml) {
-      const allowedTags = new Set(['P', 'DIV', 'BR', 'B', 'STRONG', 'I', 'EM', 'U', 'UL', 'OL', 'LI']);
-      const template = document.createElement('template');
-      template.innerHTML = String(rawHtml ?? '');
-
-      function walk(node) {
-        Array.from(node.childNodes).forEach(child => {
-          if (child.nodeType === Node.ELEMENT_NODE) {
-            const tag = child.tagName.toUpperCase();
-            if (!allowedTags.has(tag)) {
-              const textReplacement = document.createTextNode(child.textContent || '');
-              child.replaceWith(textReplacement);
-              return;
-            }
-            Array.from(child.attributes).forEach(attr => {
-              const name = attr.name.toLowerCase();
-              if (tag === 'P' && name === 'class') {
-                const allowedClasses = ['section-heading', 'list-item-line'].filter(c => child.classList.contains(c));
-                if (allowedClasses.length) {
-                  child.setAttribute('class', allowedClasses.join(' '));
-                } else {
-                  child.removeAttribute('class');
-                }
-              } else {
-                child.removeAttribute(attr.name);
-              }
-            });
-            walk(child);
-          }
-        });
-      }
-
-      walk(template.content);
-      return template.innerHTML;
-    }
-
     // СПИСОК ДОЗВОЛЕНИХ АДМІНІСТРАТОРІВ
     const ALLOWED_ADMINS = [
       "kostopilservice@gmail.com",
@@ -574,8 +502,7 @@
     }
 
     function openLightbox(src) {
-      const validSrc = safeUrl(src, '');
-      if (!validSrc) return;
+      if (!src) return;
       const lightbox = document.getElementById('imageLightbox');
       const img = document.getElementById('lightboxImg');
       const origLink = document.getElementById('lightboxOriginalLink');
@@ -583,11 +510,11 @@
 
       lightboxMode = 'actual';
       lightboxZoomFactor = 1;
-      origLink.href = validSrc;
+      origLink.href = src;
       img.onload = () => {
         updateLightboxLayout();
       };
-      img.src = validSrc;
+      img.src = src;
       updateLightboxLayout();
       scrollArea.scrollTop = 0;
       scrollArea.scrollLeft = 0;
@@ -612,12 +539,10 @@
     function closeLightbox() {
       const lightbox = document.getElementById('imageLightbox');
       const img = document.getElementById('lightboxImg');
-      const origLink = document.getElementById('lightboxOriginalLink');
       lightbox.classList.remove('flex');
       lightbox.classList.add('hidden');
       img.style.width = '';
       img.src = '';
-      origLink.href = '#';
     }
 
     document.addEventListener('DOMContentLoaded', () => {
@@ -652,16 +577,6 @@
           scrollArea.scrollTop = Math.max(0, offsetY * ratio - (e.clientY - rect.top));
         }, { passive: false });
       }
-
-      const mainImgBox = document.getElementById('modalMainImageBox');
-      if (mainImgBox) {
-        mainImgBox.addEventListener('click', () => {
-          const modalImg = document.getElementById('modalImage');
-          if (modalImg && modalImg.src) {
-            openLightbox(modalImg.src);
-          }
-        });
-      }
     });
 
     document.addEventListener('keydown', (e) => {
@@ -675,14 +590,13 @@
 
     function parseGalleryUrls(rawInput, coverUrl) {
       const list = [];
-      const cleanCover = safeUrl(coverUrl, '');
-      if (cleanCover) {
-        list.push(cleanCover);
+      if (coverUrl && coverUrl.trim()) {
+        list.push(coverUrl.trim());
       }
       if (rawInput && String(rawInput).trim()) {
         String(rawInput)
           .split(/[\n,]+/)
-          .map(item => safeUrl(item, ''))
+          .map(item => item.trim())
           .filter(Boolean)
           .forEach(url => {
             if (!list.includes(url)) {
@@ -723,13 +637,10 @@
 
       if (lines.length === 0) return '';
 
-      const formatted = lines.map(line => {
+      return lines.map(line => {
         const cls = classifyLineClass(line);
-        const safeLine = sanitizeRichHtml(line);
-        return cls ? `<p class="${cls}">${safeLine}</p>` : `<p>${safeLine}</p>`;
+        return cls ? `<p class="${cls}">${line}</p>` : `<p>${line}</p>`;
       }).join('');
-
-      return sanitizeRichHtml(formatted);
     }
 
     function formatArticleTextForDisplay(rawText) {
@@ -826,6 +737,13 @@
       document.getElementById('editEditor').focus();
     }
 
+    function extractYouTubeID(url) {
+      if (!url) return null;
+      const regExp = /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|\&v=)([^#\&\?]*).*/;
+      const match = url.match(regExp);
+      return (match && match[2].length === 11) ? match[2] : null;
+    }
+
     // Реальне оновлення з Firebase
     function listenToArticles() {
       db.collection('articles').orderBy('createdAt', 'desc').onSnapshot(snapshot => {
@@ -851,7 +769,7 @@
       }
 
       data.forEach(art => {
-        let catName = art.category || 'Інше';
+        let catName = art.category;
         let badgeColor = "bg-blue-600 text-white";
 
         if (art.category === 'auto') { catName = 'Автодіагностика'; badgeColor = "bg-amber-500 text-slate-950"; }
@@ -870,117 +788,52 @@
         else if (art.category === 'youtube') { catName = 'YouTube'; badgeColor = "bg-red-600 text-white"; }
         else if (art.category === 'sponsored') { catName = 'Спонсоровано'; badgeColor = "bg-amber-500 text-slate-950"; }
 
-        const validYtId = sanitizeYouTubeId(art.youtubeId) || extractYouTubeID(art.youtubeUrl);
-        const hasYoutube = Boolean(validYtId);
+        const hasYoutube = (art.youtubeId && art.youtubeId.trim() !== '') || (art.youtubeUrl && art.youtubeUrl.trim() !== '');
 
-        const firstGalleryImg = Array.isArray(art.images) && art.images.length > 0
-          ? safeUrl(art.images[0], '')
-          : '';
-        const ytThumb = validYtId ? `https://img.youtube.com/vi/${validYtId}/hqdefault.jpg` : '';
-        const coverImg = safeUrl(art.imageUrl, '') || firstGalleryImg || ytThumb || FALLBACK_ARTICLE_IMAGE;
+        const adminControls = (isAdmin && !art.isStatic) ? `
+          <div class="absolute top-3 right-3 flex items-center gap-1.5 z-10">
+            <button onclick="event.stopPropagation(); openEditModal('${art.id}')" class="w-7 h-7 bg-amber-500 hover:bg-amber-400 text-slate-950 rounded-lg shadow flex items-center justify-center transition-colors" title="Редагувати картку">
+              <i class="fa-solid fa-pen text-[11px]"></i>
+            </button>
+            <button onclick="event.stopPropagation(); deleteArticle('${art.id}')" class="w-7 h-7 bg-rose-600 hover:bg-rose-500 text-white rounded-lg shadow flex items-center justify-center transition-colors" title="Видалити картку">
+              <i class="fa-solid fa-trash-can text-[11px]"></i>
+            </button>
+          </div>
+        ` : '';
 
-        const articleEl = document.createElement('article');
-        articleEl.className = "bg-white rounded-2xl border border-slate-200 overflow-hidden flex flex-col justify-between shadow-sm hover:shadow-md transition-shadow";
+        const coverImg = art.imageUrl || (art.images && art.images.length > 0 ? art.images[0] : (art.youtubeId ? `https://img.youtube.com/vi/${art.youtubeId}/hqdefault.jpg` : 'https://images.unsplash.com/photo-1581092160607-ee22621dd758?auto=format&fit=crop&w=600&q=80'));
 
-        const mediaBox = document.createElement('div');
-        mediaBox.className = "h-40 w-full overflow-hidden relative bg-slate-900 cursor-pointer";
-        mediaBox.addEventListener('click', () => openModal(art.id));
+        const card = `
+          <article class="bg-white rounded-2xl border border-slate-200 overflow-hidden flex flex-col justify-between shadow-sm hover:shadow-md transition-shadow">
+            <div>
+              <div class="h-40 w-full overflow-hidden relative bg-slate-900 cursor-pointer" onclick="openModal('${art.id}')">
+                <img src="${coverImg}" alt="" class="w-full h-full object-cover" onerror="this.src='https://images.unsplash.com/photo-1581092160607-ee22621dd758?auto=format&fit=crop&w=600&q=80'">
+                <span class="absolute top-3 left-3 ${badgeColor} text-[10px] font-bold px-2.5 py-0.5 rounded-full shadow">
+                  ${catName}
+                </span>
+                ${adminControls}
+                ${hasYoutube ? `<div class="absolute inset-0 flex items-center justify-center bg-black/30 pointer-events-none"><div class="w-12 h-12 bg-red-600 text-white rounded-xl flex items-center justify-center shadow-lg"><i class="fa-solid fa-play text-base pl-0.5"></i></div></div>` : ''}
+              </div>
+              <div class="p-4">
+                <span class="text-[10px] text-slate-400 block mb-1"><i class="fa-regular fa-clock mr-1"></i> ${art.date || 'Нещодавно'}</span>
+                <h3 class="font-bold text-slate-900 text-sm leading-snug hover:text-blue-600 cursor-pointer mb-1.5 line-clamp-2" onclick="openModal('${art.id}')">
+                  ${art.title}
+                </h3>
+                <p class="text-slate-600 text-xs line-clamp-2">
+                  ${art.summary}
+                </p>
+              </div>
+            </div>
 
-        const imgEl = document.createElement('img');
-        imgEl.src = coverImg;
-        imgEl.alt = art.title || '';
-        imgEl.className = "w-full h-full object-cover";
-        imgEl.addEventListener('error', () => {
-          imgEl.src = FALLBACK_ARTICLE_IMAGE;
-        });
-        mediaBox.appendChild(imgEl);
-
-        const catBadge = document.createElement('span');
-        catBadge.className = `absolute top-3 left-3 ${badgeColor} text-[10px] font-bold px-2.5 py-0.5 rounded-full shadow`;
-        catBadge.textContent = catName;
-        mediaBox.appendChild(catBadge);
-
-        if (isAdmin && !art.isStatic) {
-          const adminControls = document.createElement('div');
-          adminControls.className = "absolute top-3 right-3 flex items-center gap-1.5 z-10";
-
-          const editBtn = document.createElement('button');
-          editBtn.type = 'button';
-          editBtn.className = "w-7 h-7 bg-amber-500 hover:bg-amber-400 text-slate-950 rounded-lg shadow flex items-center justify-center transition-colors";
-          editBtn.title = "Редагувати картку";
-          editBtn.innerHTML = '<i class="fa-solid fa-pen text-[11px]"></i>';
-          editBtn.addEventListener('click', (e) => {
-            e.stopPropagation();
-            openEditModal(art.id);
-          });
-
-          const delBtn = document.createElement('button');
-          delBtn.type = 'button';
-          delBtn.className = "w-7 h-7 bg-rose-600 hover:bg-rose-500 text-white rounded-lg shadow flex items-center justify-center transition-colors";
-          delBtn.title = "Видалити картку";
-          delBtn.innerHTML = '<i class="fa-solid fa-trash-can text-[11px]"></i>';
-          delBtn.addEventListener('click', (e) => {
-            e.stopPropagation();
-            deleteArticle(art.id);
-          });
-
-          adminControls.appendChild(editBtn);
-          adminControls.appendChild(delBtn);
-          mediaBox.appendChild(adminControls);
-        }
-
-        if (hasYoutube) {
-          const playOverlay = document.createElement('div');
-          playOverlay.className = "absolute inset-0 flex items-center justify-center bg-black/30 pointer-events-none";
-          playOverlay.innerHTML = '<div class="w-12 h-12 bg-red-600 text-white rounded-xl flex items-center justify-center shadow-lg"><i class="fa-solid fa-play text-base pl-0.5"></i></div>';
-          mediaBox.appendChild(playOverlay);
-        }
-
-        const bodyBox = document.createElement('div');
-        bodyBox.className = "p-4";
-
-        const dateSpan = document.createElement('span');
-        dateSpan.className = "text-[10px] text-slate-400 block mb-1";
-        dateSpan.innerHTML = '<i class="fa-regular fa-clock mr-1"></i> ';
-        dateSpan.appendChild(document.createTextNode(art.date || 'Нещодавно'));
-
-        const titleEl = document.createElement('h3');
-        titleEl.className = "font-bold text-slate-900 text-sm leading-snug hover:text-blue-600 cursor-pointer mb-1.5 line-clamp-2";
-        titleEl.textContent = art.title || '';
-        titleEl.addEventListener('click', () => openModal(art.id));
-
-        const summaryEl = document.createElement('p');
-        summaryEl.className = "text-slate-600 text-xs line-clamp-2";
-        summaryEl.textContent = art.summary || '';
-
-        bodyBox.appendChild(dateSpan);
-        bodyBox.appendChild(titleEl);
-        bodyBox.appendChild(summaryEl);
-
-        const topSection = document.createElement('div');
-        topSection.appendChild(mediaBox);
-        topSection.appendChild(bodyBox);
-
-        const footerBox = document.createElement('div');
-        footerBox.className = "p-4 pt-0 border-t border-slate-100 mt-2 flex items-center justify-between";
-
-        const authorSpan = document.createElement('span');
-        authorSpan.className = "text-[10px] text-slate-400";
-        authorSpan.innerHTML = '<i class="fa-regular fa-user mr-1"></i> ';
-        authorSpan.appendChild(document.createTextNode(art.author || 'Admin'));
-
-        const readBtn = document.createElement('button');
-        readBtn.type = 'button';
-        readBtn.className = "text-xs font-bold text-blue-600 hover:text-blue-800 flex items-center gap-1";
-        readBtn.innerHTML = 'Читати <i class="fa-solid fa-chevron-right text-[10px]"></i>';
-        readBtn.addEventListener('click', () => openModal(art.id));
-
-        footerBox.appendChild(authorSpan);
-        footerBox.appendChild(readBtn);
-
-        articleEl.appendChild(topSection);
-        articleEl.appendChild(footerBox);
-        grid.appendChild(articleEl);
+            <div class="p-4 pt-0 border-t border-slate-100 mt-2 flex items-center justify-between">
+              <span class="text-[10px] text-slate-400"><i class="fa-regular fa-user mr-1"></i> ${art.author || 'Admin'}</span>
+              <button onclick="openModal('${art.id}')" class="text-xs font-bold text-blue-600 hover:text-blue-800 flex items-center gap-1">
+                Читати <i class="fa-solid fa-chevron-right text-[10px]"></i>
+              </button>
+            </div>
+          </article>
+        `;
+        grid.insertAdjacentHTML('beforeend', card);
       });
     }
 
@@ -1046,12 +899,10 @@
     }
 
     function filterArticles() {
-      const query = (document.getElementById('searchInput').value || '').toLowerCase();
+      const query = document.getElementById('searchInput').value.toLowerCase();
       const filtered = allArticles.filter(art => {
         const matchesCat = (activeCategory === 'all' || art.category === activeCategory);
-        const title = String(art.title || '').toLowerCase();
-        const summary = String(art.summary || '').toLowerCase();
-        const matchesQuery = title.includes(query) || summary.includes(query);
+        const matchesQuery = art.title.toLowerCase().includes(query) || art.summary.toLowerCase().includes(query);
         return matchesCat && matchesQuery;
       });
       renderGrid(filtered);
@@ -1078,11 +929,9 @@
 
       closeModal();
 
-      const coverVal = safeUrl(art.imageUrl, '');
+      const coverVal = art.imageUrl || '';
       const extraImages = Array.isArray(art.images)
-        ? art.images
-            .map(url => safeUrl(url, ''))
-            .filter(url => url && url !== coverVal)
+        ? art.images.filter(url => url && url.trim() !== coverVal.trim())
         : [];
 
       document.getElementById('editArticleId').value = art.id;
@@ -1090,7 +939,7 @@
       document.getElementById('editCategory').value = art.category || 'auto';
       document.getElementById('editImageUrl').value = coverVal;
       document.getElementById('editGalleryUrls').value = extraImages.join('\n');
-      document.getElementById('editYoutubeUrl').value = safeUrl(art.youtubeUrl, '');
+      document.getElementById('editYoutubeUrl').value = art.youtubeUrl || '';
       document.getElementById('editSummary').value = art.summary || '';
       document.getElementById('editEditor').innerHTML = formatArticleTextForDisplay(art.text || '');
 
@@ -1115,11 +964,11 @@
       btn.disabled = true;
       btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Збереження...';
 
-      const coverUrl = safeUrl(document.getElementById('editImageUrl').value.trim(), '');
+      const coverUrl = document.getElementById('editImageUrl').value.trim();
       const galleryInput = document.getElementById('editGalleryUrls').value;
       const imagesList = parseGalleryUrls(galleryInput, coverUrl);
       const finalCover = coverUrl || (imagesList.length > 0 ? imagesList[0] : '');
-      const youtubeUrl = safeUrl(document.getElementById('editYoutubeUrl').value.trim(), '');
+      const youtubeUrl = document.getElementById('editYoutubeUrl').value.trim();
       const youtubeId = extractYouTubeID(youtubeUrl);
       const formattedText = serializeEditorContent(document.getElementById('editEditor'));
 
@@ -1157,8 +1006,7 @@
 
       const imgContainer = document.getElementById('modalImageContainer');
       const modalImg = document.getElementById('modalImage');
-      modalImg.alt = "Пошук витоку струму акумулятора";
-      modalImg.src = HERO_IMAGE;
+      modalImg.src = "https://images.unsplash.com/photo-1581092160607-ee22621dd758?auto=format&fit=crop&w=1400&q=80";
       document.getElementById('modalThumbnails').innerHTML = '';
       imgContainer.classList.remove('hidden');
 
@@ -1171,10 +1019,10 @@
       const art = allArticles.find(a => a.id === id);
       if (!art) return;
 
-      document.getElementById('modalTitle').textContent = art.title || '';
+      document.getElementById('modalTitle').textContent = art.title;
       document.getElementById('modalDate').textContent = art.date || 'Нещодавно';
       document.getElementById('modalAuthor').textContent = art.author || 'Admin';
-      document.getElementById('modalCategory').textContent = String(art.category || '').toUpperCase();
+      document.getElementById('modalCategory').textContent = (art.category || '').toUpperCase();
       document.getElementById('modalText').innerHTML = formatArticleTextForDisplay(art.text ? art.text : art.summary);
 
       const editBtn = document.getElementById('modalEditBtn');
@@ -1196,7 +1044,7 @@
       const modalImg = document.getElementById('modalImage');
       const thumbsContainer = document.getElementById('modalThumbnails');
 
-      const ytId = sanitizeYouTubeId(art.youtubeId) || extractYouTubeID(art.youtubeUrl);
+      const ytId = art.youtubeId || (art.youtubeUrl ? extractYouTubeID(art.youtubeUrl) : null);
 
       if (ytId) {
         ytIframe.src = `https://www.youtube.com/embed/${ytId}?autoplay=1`;
@@ -1206,16 +1054,12 @@
         ytContainer.classList.add('hidden');
       }
 
-      const rawList = Array.isArray(art.images) && art.images.length > 0
-        ? art.images
-        : (art.imageUrl ? [art.imageUrl] : []);
-      const imagesList = rawList.map(u => safeUrl(u, '')).filter(Boolean);
+      const imagesList = art.images && art.images.length > 0 ? art.images : (art.imageUrl ? [art.imageUrl] : []);
 
       if (imagesList.length > 0) {
         modalImg.onerror = () => {
           imgContainer.classList.add('hidden');
         };
-        modalImg.alt = art.title || '';
         modalImg.src = imagesList[0];
         imgContainer.classList.remove('hidden');
         thumbsContainer.innerHTML = '';
@@ -1225,22 +1069,13 @@
             const thumb = document.createElement('button');
             thumb.type = 'button';
             thumb.className = `w-14 h-14 rounded-lg overflow-hidden border-2 flex-shrink-0 transition-all ${idx === 0 ? 'border-blue-600 opacity-100' : 'border-transparent opacity-60 hover:opacity-100'}`;
-
-            const thumbImg = document.createElement('img');
-            thumbImg.src = imgUrl;
-            thumbImg.alt = art.title || '';
-            thumbImg.className = "w-full h-full object-cover";
-            thumbImg.addEventListener('error', () => {
-              thumb.style.display = 'none';
-            });
-
-            thumb.appendChild(thumbImg);
-            thumb.addEventListener('click', () => {
+            thumb.innerHTML = `<img src="${imgUrl}" alt="" class="w-full h-full object-cover" onerror="this.parentElement.style.display='none'">`;
+            thumb.onclick = () => {
               modalImg.src = imgUrl;
               Array.from(thumbsContainer.children).forEach((t, i) => {
                 t.className = `w-14 h-14 rounded-lg overflow-hidden border-2 flex-shrink-0 transition-all ${i === idx ? 'border-blue-600 opacity-100' : 'border-transparent opacity-60 hover:opacity-100'}`;
               });
-            });
+            };
             thumbsContainer.appendChild(thumb);
           });
         }

@@ -532,7 +532,7 @@
                 <table class="w-full text-left text-xs border-collapse">
                     <thead>
                         <tr class="bg-slate-600 text-white uppercase text-[10px] tracking-wider">
-                            <th class="p-3">Дата / Документ</th>
+                            <th class="p-3">Дата / Документи</th>
                             <th class="p-3">Напрямок / №</th>
                             <th class="p-3">Депутат / Округ / Комісія</th>
                             <th class="p-3">Тема та зміст</th>
@@ -935,20 +935,25 @@
                     <input type="text" id="inputCouncilTitle" required placeholder="Коротке формулювання рішення, запиту чи звернення..." class="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-lg text-slate-800 shadow-inner">
                 </div>
 
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div>
-                        <label class="block text-xs font-bold text-slate-700 mb-1">Статус</label>
-                        <select id="inputCouncilStatus" class="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-lg text-slate-800 font-semibold shadow-2xs">
-                            <option value="Ухвалено">Ухвалено</option>
-                            <option value="Направлено запит">Направлено запит</option>
-                            <option value="В опрацюванні">В опрацюванні</option>
-                            <option value="Виконано">Виконано</option>
-                        </select>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Статус</label>
+                    <select id="inputCouncilStatus" class="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-lg text-slate-800 font-semibold shadow-2xs">
+                        <option value="Ухвалено">Ухвалено</option>
+                        <option value="Направлено запит">Направлено запит</option>
+                        <option value="В опрацюванні">В опрацюванні</option>
+                        <option value="Виконано">Виконано</option>
+                    </select>
+                </div>
+
+                <!-- КІЛЬКА ДОКУМЕНТІВ / ПРОТОКОЛІВ / МАТЕРІАЛІВ -->
+                <div class="p-3 bg-white rounded-xl border border-slate-300 shadow-2xs space-y-2">
+                    <div class="flex items-center justify-between gap-2">
+                        <label class="block text-xs font-bold text-slate-700">Документи / протоколи / додатки (URL)</label>
+                        <button type="button" onclick="addCouncilDocRow('', '')" class="px-2.5 py-1 rounded-lg bg-slate-200 hover:bg-slate-300 border border-slate-300 text-[11px] font-bold text-slate-800 flex items-center gap-1 cursor-pointer">
+                            <i class="fa-solid fa-plus"></i> Додати документ
+                        </button>
                     </div>
-                    <div>
-                        <label class="block text-xs font-bold text-slate-700 mb-1">Посилання на документ / протокол (URL)</label>
-                        <input type="url" id="inputCouncilDocUrl" placeholder="https://..." class="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-lg text-slate-800 shadow-inner">
-                    </div>
+                    <div id="councilDocsList" class="space-y-2"></div>
                 </div>
 
                 <div>
@@ -997,11 +1002,13 @@
                 <p id="councilDetailNotes" class="text-xs sm:text-sm text-slate-700 leading-relaxed whitespace-pre-wrap"></p>
             </div>
 
-            <div class="flex items-center justify-between gap-2 pt-2">
-                <a id="councilDetailDocLink" href="#" target="_blank" rel="noopener noreferrer" class="hidden btn-slate-secondary px-4 py-2 rounded-lg text-xs items-center gap-1.5">
-                    <i class="fa-solid fa-file-lines"></i> Відкрити документ / протокол
-                </a>
-                <button type="button" onclick="closeCouncilDetailModal()" class="btn-slate-primary px-5 py-2 rounded-lg text-xs ml-auto cursor-pointer">Закрити</button>
+            <div id="councilDetailDocsBox" class="hidden bg-white p-4 rounded-xl border border-slate-300 shadow-2xs space-y-2">
+                <div class="text-[10px] uppercase font-bold text-slate-500">Прикріплені документи та протоколи</div>
+                <div id="councilDetailDocsList" class="flex flex-col gap-1.5"></div>
+            </div>
+
+            <div class="flex items-center justify-end gap-2 pt-2">
+                <button type="button" onclick="closeCouncilDetailModal()" class="btn-slate-primary px-5 py-2 rounded-lg text-xs cursor-pointer">Закрити</button>
             </div>
         </div>
     </div>
@@ -1969,8 +1976,66 @@
         }
 
         // =========================================================
-        // ДЕПУТАТСЬКА ДІЯЛЬНІСТЬ + LIVE-СИНХРОНІЗАЦІЯ З INDEX.HTML
+        // ДЕПУТАТСЬКА ДІЯЛЬНІСТЬ + КІЛЬКА ДОКУМЕНТІВ + LIVE-СИНХРОНІЗАЦІЯ
         // =========================================================
+        function normalizeCouncilDocuments(rec) {
+            const list = [];
+            if (Array.isArray(rec?.documents)) {
+                rec.documents.forEach((d, idx) => {
+                    if (d && d.url && isSafeUrl(d.url)) {
+                        list.push({
+                            title: (d.title || '').trim() || `Документ ${idx + 1}`,
+                            url: d.url.trim()
+                        });
+                    }
+                });
+            }
+            if (!list.length && rec?.docUrl && isSafeUrl(rec.docUrl)) {
+                list.push({
+                    title: 'Документ / протокол',
+                    url: rec.docUrl.trim()
+                });
+            }
+            return list;
+        }
+
+        function addCouncilDocRow(title = '', url = '') {
+            const container = document.getElementById('councilDocsList');
+            if (!container) return;
+
+            const row = document.createElement('div');
+            row.className = 'council-doc-row grid grid-cols-1 sm:grid-cols-12 gap-2 items-center bg-slate-50 p-2 rounded-lg border border-slate-200';
+            row.innerHTML = `
+                <input type="text" value="${escapeAttr(title)}" placeholder="Назва (напр. Протокол № 4)" class="doc-title-input sm:col-span-5 px-2.5 py-1.5 text-xs bg-white border border-slate-300 rounded-md text-slate-800">
+                <input type="url" value="${escapeAttr(url)}" placeholder="https://..." class="doc-url-input sm:col-span-6 px-2.5 py-1.5 text-xs bg-white border border-slate-300 rounded-md text-slate-800">
+                <button type="button" onclick="this.parentElement.remove()" class="sm:col-span-1 py-1.5 text-rose-600 hover:bg-rose-50 rounded-md text-xs font-bold cursor-pointer" title="Прибрати документ">✕</button>
+            `;
+            container.appendChild(row);
+        }
+
+        function setCouncilDocsForm(docs) {
+            const container = document.getElementById('councilDocsList');
+            if (!container) return;
+            container.innerHTML = '';
+            const items = Array.isArray(docs) && docs.length ? docs : [{ title: '', url: '' }];
+            items.forEach(d => addCouncilDocRow(d.title || '', d.url || ''));
+        }
+
+        function collectCouncilDocumentsFromForm() {
+            const docs = [];
+            document.querySelectorAll('#councilDocsList .council-doc-row').forEach((row, idx) => {
+                const titleVal = (row.querySelector('.doc-title-input')?.value || '').trim();
+                const urlVal = (row.querySelector('.doc-url-input')?.value || '').trim();
+                if (urlVal && isSafeUrl(urlVal)) {
+                    docs.push({
+                        title: titleVal || `Документ ${idx + 1}`,
+                        url: urlVal
+                    });
+                }
+            });
+            return docs;
+        }
+
         function getStatusBadgeClass(status) {
             switch (status) {
                 case 'Виконано':
@@ -2023,7 +2088,7 @@
             document.getElementById('inputCouncilDocDate').value = new Date().toISOString().slice(0, 10);
             document.getElementById('inputCouncilTitle').value = '';
             document.getElementById('inputCouncilStatus').value = 'Ухвалено';
-            document.getElementById('inputCouncilDocUrl').value = '';
+            setCouncilDocsForm([{ title: '', url: '' }]);
             document.getElementById('inputCouncilNotes').value = '';
             const modal = document.getElementById('addCouncilModal');
             modal.classList.remove('hidden');
@@ -2044,7 +2109,7 @@
             document.getElementById('inputCouncilDocDate').value = rec.docDate || '';
             document.getElementById('inputCouncilTitle').value = rec.title || '';
             document.getElementById('inputCouncilStatus').value = rec.status || 'Ухвалено';
-            document.getElementById('inputCouncilDocUrl').value = rec.docUrl || '';
+            setCouncilDocsForm(normalizeCouncilDocuments(rec));
             document.getElementById('inputCouncilNotes').value = rec.notes || '';
 
             const modal = document.getElementById('addCouncilModal');
@@ -2072,14 +2137,23 @@
                 : (rec.dateTime || '—');
             document.getElementById('councilDetailNotes').textContent = rec.notes || '';
 
-            const docLink = document.getElementById('councilDetailDocLink');
-            if (rec.docUrl && isSafeUrl(rec.docUrl)) {
-                docLink.href = rec.docUrl;
-                docLink.classList.remove('hidden');
-                docLink.classList.add('inline-flex');
-            } else {
-                docLink.classList.add('hidden');
-                docLink.classList.remove('inline-flex');
+            const docs = normalizeCouncilDocuments(rec);
+            const docsBox = document.getElementById('councilDetailDocsBox');
+            const docsList = document.getElementById('councilDetailDocsList');
+            if (docs.length && docsBox && docsList) {
+                docsList.innerHTML = '';
+                docs.forEach(docItem => {
+                    const a = document.createElement('a');
+                    a.href = docItem.url;
+                    a.target = '_blank';
+                    a.rel = 'noopener noreferrer';
+                    a.className = 'btn-slate-secondary px-3.5 py-2 rounded-lg text-xs inline-flex items-center justify-between gap-2';
+                    a.innerHTML = `<span class="truncate font-bold"><i class="fa-solid fa-file-lines mr-1.5 text-slate-600"></i>${escapeHtml(docItem.title)}</span><i class="fa-solid fa-arrow-up-right-from-square text-[11px] shrink-0"></i>`;
+                    docsList.appendChild(a);
+                });
+                docsBox.classList.remove('hidden');
+            } else if (docsBox) {
+                docsBox.classList.add('hidden');
             }
 
             const modal = document.getElementById('councilDetailModal');
@@ -2102,7 +2176,7 @@
             if (!Array.isArray(data.councilRecords)) data.councilRecords = [];
 
             const editId = document.getElementById('editCouncilId').value.trim();
-            const rawDocUrl = document.getElementById('inputCouncilDocUrl').value.trim();
+            const documents = collectCouncilDocumentsFromForm();
             const payload = {
                 type: document.getElementById('inputCouncilType').value,
                 code: document.getElementById('inputCouncilCode').value.trim(),
@@ -2110,7 +2184,8 @@
                 docDate: document.getElementById('inputCouncilDocDate').value.trim(),
                 title: document.getElementById('inputCouncilTitle').value.trim(),
                 status: document.getElementById('inputCouncilStatus').value,
-                docUrl: rawDocUrl && isSafeUrl(rawDocUrl) ? rawDocUrl : '',
+                documents,
+                docUrl: documents[0]?.url || '',
                 notes: document.getElementById('inputCouncilNotes').value.trim()
             };
 
@@ -2193,12 +2268,14 @@
             const filtered = records.filter(r => {
                 const matchType = typeFilter === 'all' || r.type === typeFilter;
                 const matchStatus = statusFilter === 'all' || r.status === statusFilter;
+                const docsText = normalizeCouncilDocuments(r).map(d => `${d.title} ${d.url}`).join(' ').toLowerCase();
                 const matchQuery = !query ||
                     (r.code || '').toLowerCase().includes(query) ||
                     (r.deputy || '').toLowerCase().includes(query) ||
                     (r.title || '').toLowerCase().includes(query) ||
                     (r.notes || '').toLowerCase().includes(query) ||
-                    (r.status || '').toLowerCase().includes(query);
+                    (r.status || '').toLowerCase().includes(query) ||
+                    docsText.includes(query);
                 return matchType && matchStatus && matchQuery;
             });
 
@@ -2224,13 +2301,18 @@
                     ? new Date(r.docDate + 'T00:00:00').toLocaleDateString('uk-UA')
                     : '';
                 const badgeClass = getStatusBadgeClass(r.status);
-                const hasDocLink = !!(r.docUrl && isSafeUrl(r.docUrl));
+                const docs = normalizeCouncilDocuments(r);
+                const docsHtml = docs.length
+                    ? `<div class="mt-1.5 flex flex-col gap-1">${docs.map(d =>
+                        `<a href="${escapeAttr(d.url)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-[10px] font-bold text-slate-700 underline hover:text-slate-900 truncate max-w-[200px]" title="${escapeAttr(d.title)}"><i class="fa-solid fa-file-lines shrink-0"></i><span class="truncate">${escapeHtml(d.title)}</span></a>`
+                    ).join('')}</div>`
+                    : '';
 
                 tr.innerHTML = `
                     <td class="p-3 text-[11px] text-slate-600 whitespace-nowrap">
                         <div class="font-bold text-slate-800">${escapeHtml(formattedDocDate || r.dateTime || '')}</div>
                         ${formattedDocDate && r.dateTime ? `<div class="text-[10px] text-slate-400">Додано: ${escapeHtml(r.dateTime)}</div>` : ''}
-                        ${hasDocLink ? `<a href="${escapeAttr(r.docUrl)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 mt-1 text-[10px] font-bold text-slate-700 underline hover:text-slate-900"><i class="fa-solid fa-file-lines"></i> Документ</a>` : ''}
+                        ${docsHtml}
                     </td>
                     <td class="p-3">
                         <div class="font-bold text-slate-800">${escapeHtml(r.type || '')}</div>
@@ -2269,10 +2351,11 @@
                 alert("Немає записів для експорту.");
                 return;
             }
-            const headers = ["Дата додавання", "Дата документа", "Напрямок", "Номер/Код", "Депутат/Округ/Комісія", "Тема", "Статус", "Посилання на документ", "Зміст та результат"];
+            const headers = ["Дата додавання", "Дата документа", "Напрямок", "Номер/Код", "Депутат/Округ/Комісія", "Тема", "Статус", "Документи", "Зміст та результат"];
             const esc = v => `"${String(v || '').replace(/"/g, '""')}"`;
             const lines = [headers.map(esc).join(";")];
             records.forEach(r => {
+                const docsFormatted = normalizeCouncilDocuments(r).map(d => `${d.title}: ${d.url}`).join(" | ");
                 lines.push([
                     r.dateTime,
                     r.docDate,
@@ -2281,7 +2364,7 @@
                     r.deputy,
                     r.title,
                     r.status,
-                    r.docUrl,
+                    docsFormatted,
                     r.notes
                 ].map(esc).join(";"));
             });

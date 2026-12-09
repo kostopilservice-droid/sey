@@ -1075,6 +1075,42 @@
             });
         }
 
+        async function removeActivityFeedEvents(sourceId, fallbackMatcher = null) {
+            if (!sourceId && !fallbackMatcher) return;
+            try {
+                const seenIds = new Set();
+                const docsToDelete = [];
+
+                if (sourceId) {
+                    const snap = await db.collection('activity_feed').where('sourceId', '==', sourceId).get();
+                    snap.forEach(docSnap => {
+                        if (!seenIds.has(docSnap.id)) {
+                            seenIds.add(docSnap.id);
+                            docsToDelete.push(docSnap.ref);
+                        }
+                    });
+                }
+
+                if (typeof fallbackMatcher === 'function') {
+                    const recentSnap = await db.collection('activity_feed').orderBy('createdAtMs', 'desc').limit(100).get();
+                    recentSnap.forEach(docSnap => {
+                        if (!seenIds.has(docSnap.id) && fallbackMatcher(docSnap.data() || {})) {
+                            seenIds.add(docSnap.id);
+                            docsToDelete.push(docSnap.ref);
+                        }
+                    });
+                }
+
+                if (docsToDelete.length > 0) {
+                    const batch = db.batch();
+                    docsToDelete.forEach(ref => batch.delete(ref));
+                    await batch.commit();
+                }
+            } catch (err) {
+                console.warn("Не вдалося очистити записи з activity_feed:", err.message);
+            }
+        }
+
         async function syncNewsToActivityFeed(user, {
             savedCollection,
             savedNewsId,
@@ -2068,8 +2104,14 @@
             if (!user || !user.email || user.email.toLowerCase() !== ADMIN_EMAIL) return;
             if (!confirm("Видалити цей запис?")) return;
             const data = getActiveCityData();
+            const target = (data.councilRecords || []).find(r => r.id === id);
             data.councilRecords = (data.councilRecords || []).filter(r => r.id !== id);
             await saveActiveCityDataToFirebase();
+            await removeActivityFeedEvents(id, (ev) => {
+                if (ev.type !== 'council') return false;
+                const evTitle = String(ev.title || '');
+                return !!(target && target.title && evTitle.includes(target.title));
+            });
             renderCouncilTable();
             updateStatsCounters();
         }
@@ -2294,8 +2336,20 @@
             if (!target) return;
             if (!confirm(`Видалити картку «${target.name || 'Підприємство'}» з каталогу?`)) return;
 
+            const storageKey = `${currentRegionKey}_${currentCityKey}`;
             data.businesses = (data.businesses || []).filter(b => b.id !== busId);
             await saveActiveCityDataToFirebase();
+
+            await removeActivityFeedEvents(busId, (ev) => {
+                if (ev.type !== 'business') return false;
+                if (ev.cityKey && ev.cityKey !== storageKey) return false;
+                const evTitle = String(ev.title || '').toLowerCase();
+                const evCat = String(ev.category || '').toLowerCase();
+                const nameMatch = !!(target.name && evTitle.includes(String(target.name).toLowerCase()));
+                const catMatch = !!(target.category && evCat.includes(String(target.category).toLowerCase()));
+                return nameMatch || catMatch;
+            });
+
             updateStatsCounters();
             updateCategoryFilterDropdown();
             renderBusinessGrid();
@@ -2887,6 +2941,7 @@
                     await saveActiveCityDataToFirebase();
                 } else if (docId) {
                     await db.collection(col || item.collectionName || 'city_news').doc(docId).delete();
+                    await removeActivityFeedEvents(docId);
                 }
             } catch (err) {
                 alert("Помилка видалення матеріалу: " + err.message);

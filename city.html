@@ -374,7 +374,7 @@
                     <button type="button" onclick="selectNewsRubric('Інфраструктура та комуналка', this)" class="rubric-pill px-3 py-1 rounded-lg border border-slate-300 bg-white text-slate-700 text-xs font-semibold whitespace-nowrap cursor-pointer">Інфраструктура</button>
                     <button type="button" onclick="selectNewsRubric('Авто та дороги', this)" class="rubric-pill px-3 py-1 rounded-lg border border-slate-300 bg-white text-slate-700 text-xs font-semibold whitespace-nowrap cursor-pointer">Авто та дороги</button>
                     <button type="button" onclick="selectNewsRubric('Громада та суспільство', this)" class="rubric-pill px-3 py-1 rounded-lg border border-slate-300 bg-white text-slate-700 text-xs font-semibold whitespace-nowrap cursor-pointer">Громада</button>
-                    <button type="button" onclick="selectNewsRubric('Бізнес та сервіси', this)" class="rubric-pill px-3 py-1 rounded-lg border border-slate-300 bg-white text-slate-700 text-[11px] font-semibold whitespace-nowrap cursor-pointer">Бізнес та сервіси</button>
+                    <button type="button" onclick="selectNewsRubric('Бізнес та сервіси', this)" class="rubric-pill px-3 py-1 rounded-lg border border-slate-300 bg-white text-slate-700 text-xs font-semibold whitespace-nowrap cursor-pointer">Бізнес та сервіси</button>
                 </div>
 
                 <div class="relative w-full lg:w-80">
@@ -419,76 +419,40 @@
         </section>
 
         <!-- ========================================================= -->
-        <!-- РОЗДІЛ 3: ДЕПУТАТСЬКА ДІЯЛЬНІСТЬ (ОНОВЛЕНИЙ ПРОФЕСІЙНИЙ)   -->
+        <!-- РОЗДІЛ 3: ДЕПУТАТСЬКА ДІЯЛЬНІСТЬ                           -->
         <!-- ========================================================= -->
         <section id="sectionCouncilBlock" class="dossier-panel p-5 sm:p-6 space-y-5">
             <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-slate-200 pb-4">
                 <div>
-                    <div class="flex items-center flex-wrap gap-2">
-                        <span class="px-2 py-0.5 rounded bg-slate-600 text-white text-[10px] font-extrabold uppercase tracking-wider shadow-2xs">Місцеве самоврядування</span>
-                        <span id="councilCityBadge" class="text-[11px] text-slate-500 font-semibold">Реєстр рішень, запитів та звернень</span>
+                    <div class="flex items-center gap-2">
+                        <span class="px-2 py-0.5 rounded bg-slate-200/80 border border-slate-300 text-slate-700 text-[10px] font-extrabold uppercase tracking-wider">Громада та самоврядування</span>
                     </div>
                     <h2 class="font-editorial text-2xl sm:text-3xl font-bold text-slate-800 mt-1">
                         Депутатська діяльність
                     </h2>
                 </div>
 
-                <div class="flex items-center flex-wrap gap-2">
-                    <button type="button" onclick="resetCouncilFilters()" class="btn-slate-secondary px-3 py-2 rounded-lg text-xs flex items-center gap-1.5 cursor-pointer" title="Скинути фільтри">
-                        <i class="fa-solid fa-rotate-left"></i> Скинути
-                    </button>
-                    <button type="button" onclick="exportCouncilCsv()" class="btn-slate-secondary px-3 py-2 rounded-lg text-xs flex items-center gap-1.5 cursor-pointer" title="Експортувати реєстр у CSV (UTF-8)">
-                        <i class="fa-solid fa-file-csv"></i> Експорт CSV
+                <div class="flex items-center gap-2">
+                    <button type="button" onclick="exportCouncilCsv()" class="btn-slate-secondary px-3 py-2 rounded-lg text-xs flex items-center gap-1.5 cursor-pointer" title="Експортувати дані у CSV">
+                        <i class="fa-solid fa-file-csv"></i> CSV
                     </button>
                     <button type="button" id="addCouncilItemBtn" onclick="openAddCouncilModal()" style="display: none;" class="btn-slate-primary px-4 py-2 rounded-lg text-xs flex items-center gap-1.5 cursor-pointer">
-                        <i class="fa-solid fa-plus"></i> Новий запис
+                        <i class="fa-solid fa-plus"></i> Додати запис
                     </button>
                 </div>
             </div>
 
-            <!-- Аналітична панель показників -->
-            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                <div class="bg-white border border-slate-300 rounded-xl p-3 shadow-2xs">
-                    <div class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Усього записів</div>
-                    <div id="councilKpiTotal" class="text-xl font-extrabold text-slate-800 mt-0.5">0</div>
-                </div>
-                <div class="bg-white border border-slate-300 rounded-xl p-3 shadow-2xs">
-                    <div class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Сесії та запити</div>
-                    <div id="councilKpiDecisions" class="text-xl font-extrabold text-slate-800 mt-0.5">0</div>
-                </div>
-                <div class="bg-white border border-slate-300 rounded-xl p-3 shadow-2xs">
-                    <div class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Звернення громадян</div>
-                    <div id="councilKpiAppeals" class="text-xl font-extrabold text-slate-800 mt-0.5">0</div>
-                </div>
-                <div class="bg-white border border-slate-300 rounded-xl p-3 shadow-2xs">
-                    <div class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Виконано / Ухвалено</div>
-                    <div id="councilKpiDone" class="text-xl font-extrabold text-emerald-700 mt-0.5">0</div>
-                </div>
-            </div>
-
-            <!-- Фільтри та пошук -->
-            <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
-                <div class="sm:col-span-3">
-                    <select id="councilTypeFilter" onchange="renderCouncilTable()" class="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-lg text-slate-800 font-semibold shadow-2xs focus:outline-none cursor-pointer">
-                        <option value="all">Усі напрямки</option>
-                        <option value="Сесія та рішення">Сесії та рішення</option>
-                        <option value="Депутатський запит">Депутатські запити</option>
-                        <option value="Звернення громадян">Звернення громадян</option>
-                        <option value="Звіт про роботу">Звіти про роботу</option>
-                    </select>
-                </div>
-                <div class="sm:col-span-3">
-                    <select id="councilStatusFilter" onchange="renderCouncilTable()" class="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-lg text-slate-800 font-semibold shadow-2xs focus:outline-none cursor-pointer">
-                        <option value="all">Усі статуси</option>
-                        <option value="Ухвалено">Ухвалено</option>
-                        <option value="Направлено запит">Направлено запит</option>
-                        <option value="В опрацюванні">В опрацюванні</option>
-                        <option value="Виконано">Виконано</option>
-                    </select>
-                </div>
-                <div class="sm:col-span-6 relative">
+            <div class="flex flex-col sm:flex-row gap-3">
+                <select id="councilTypeFilter" onchange="renderCouncilTable()" class="px-3 py-2 text-xs bg-white border border-slate-300 rounded-lg text-slate-800 font-semibold shadow-2xs focus:outline-none cursor-pointer">
+                    <option value="all">Усі напрямки</option>
+                    <option value="Сесія та рішення">Сесії та рішення</option>
+                    <option value="Депутатський запит">Депутатські запити</option>
+                    <option value="Звернення громадян">Звернення громадян</option>
+                    <option value="Звіт про роботу">Звіти про роботу</option>
+                </select>
+                <div class="relative flex-grow">
                     <i class="fa-solid fa-search absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
-                    <input type="text" id="councilSearchInput" oninput="renderCouncilTable()" placeholder="Пошук за темою, номером, депутатом, округом або комісією..." class="w-full pl-8 pr-3 py-2 text-xs bg-white border border-slate-300 rounded-lg text-slate-800 shadow-inner focus:outline-none focus:border-slate-500">
+                    <input type="text" id="councilSearchInput" oninput="renderCouncilTable()" placeholder="Пошук за темою, номером, зверненням чи статусом..." class="w-full pl-8 pr-3 py-2 text-xs bg-white border border-slate-300 rounded-lg text-slate-800 shadow-inner focus:outline-none focus:border-slate-500">
                 </div>
             </div>
 
@@ -496,9 +460,8 @@
                 <table class="w-full text-left text-xs border-collapse">
                     <thead>
                         <tr class="bg-slate-600 text-white uppercase text-[10px] tracking-wider">
-                            <th class="p-3">Дата / Документ</th>
+                            <th class="p-3">Дата / Час</th>
                             <th class="p-3">Напрямок / №</th>
-                            <th class="p-3">Депутат / Округ / Комісія</th>
                             <th class="p-3">Тема та зміст</th>
                             <th class="p-3">Статус</th>
                             <th class="p-3 text-right">Дії</th>
@@ -506,7 +469,7 @@
                     </thead>
                     <tbody id="councilTableBody" class="divide-y divide-slate-200 bg-white">
                         <tr>
-                            <td colspan="6" class="p-6 text-center text-slate-500">Завантаження даних...</td>
+                            <td colspan="5" class="p-6 text-center text-slate-500">Завантаження даних...</td>
                         </tr>
                     </tbody>
                 </table>
@@ -539,7 +502,7 @@
                 </select>
             </div>
 
-            <div id="cityBusinessGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+            <div id="cityBusinessGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3.5"></div>
             <div id="businessPagination" class="flex justify-center items-center gap-2 pt-3 border-t border-slate-200"></div>
         </section>
 
@@ -592,6 +555,9 @@
                 <div class="flex items-center gap-2">
                     <button type="button" id="detailEditBusinessBtn" onclick="editCurrentBusiness()" style="display: none;" class="btn-slate-secondary px-3 py-1.5 rounded-lg text-xs flex items-center gap-1.5 cursor-pointer">
                         <i class="fa-solid fa-pen-to-square"></i> Редагувати
+                    </button>
+                    <button type="button" id="detailDeleteBusinessBtn" onclick="deleteCurrentBusinessFromModal()" style="display: none;" class="px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 border border-rose-300 text-rose-700 text-xs font-bold flex items-center gap-1.5 cursor-pointer">
+                        <i class="fa-solid fa-trash"></i> Видалити
                     </button>
                     <button type="button" onclick="closeBusinessDetailModal()" class="w-8 h-8 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold cursor-pointer">✕</button>
                 </div>
@@ -852,45 +818,28 @@
                         </select>
                     </div>
                     <div>
-                        <label class="block text-xs font-bold text-slate-700 mb-1">Номер / Код документа *</label>
-                        <input type="text" id="inputCouncilCode" required placeholder="Наприклад: Рішення № 142 або Запит № 08" class="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-lg text-slate-800 shadow-inner">
-                    </div>
-                </div>
-
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div>
-                        <label class="block text-xs font-bold text-slate-700 mb-1">Депутат / Округ / Комісія</label>
-                        <input type="text" id="inputCouncilDeputy" placeholder="Наприклад: Округ № 3, комісія ЖКГ" class="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-lg text-slate-800 shadow-inner">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-bold text-slate-700 mb-1">Дата сесії / події</label>
-                        <input type="date" id="inputCouncilDocDate" class="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-lg text-slate-800 shadow-inner">
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Номер / Код *</label>
+                        <input type="text" id="inputCouncilCode" required placeholder="Наприклад: № 142 / Зв-08" class="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-lg text-slate-800 shadow-inner">
                     </div>
                 </div>
 
                 <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1">Тема *</label>
-                    <input type="text" id="inputCouncilTitle" required placeholder="Коротке формулювання рішення, запиту чи звернення..." class="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-lg text-slate-800 shadow-inner">
-                </div>
-
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div>
-                        <label class="block text-xs font-bold text-slate-700 mb-1">Статус</label>
-                        <select id="inputCouncilStatus" class="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-lg text-slate-800 font-semibold shadow-2xs">
-                            <option value="Ухвалено">Ухвалено</option>
-                            <option value="Направлено запит">Направлено запит</option>
-                            <option value="В опрацюванні">В опрацюванні</option>
-                            <option value="Виконано">Виконано</option>
-                        </select>
-                    </div>
-                    <div>
-                        <label class="block text-xs font-bold text-slate-700 mb-1">Посилання на документ / протокол (URL)</label>
-                        <input type="url" id="inputCouncilDocUrl" placeholder="https://..." class="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-lg text-slate-800 shadow-inner">
-                    </div>
+                    <input type="text" id="inputCouncilTitle" required placeholder="Коротке формулювання питання чи звернення..." class="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-lg text-slate-800 shadow-inner">
                 </div>
 
                 <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1">Зміст, обґрунтування та результат *</label>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Статус</label>
+                    <select id="inputCouncilStatus" class="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-lg text-slate-800 font-semibold shadow-2xs">
+                        <option value="Ухвалено">Ухвалено</option>
+                        <option value="Направлено запит">Направлено запит</option>
+                        <option value="В опрацюванні">В опрацюванні</option>
+                        <option value="Виконано">Виконано</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Деталі та результат *</label>
                     <textarea id="inputCouncilNotes" rows="4" required placeholder="Факти, локація/округ, комісія, строковість та висновки..." class="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-lg text-slate-800 shadow-inner"></textarea>
                 </div>
 
@@ -899,48 +848,6 @@
                     <button type="submit" class="btn-slate-primary px-5 py-2 text-xs rounded-lg cursor-pointer">Зберегти</button>
                 </div>
             </form>
-        </div>
-    </div>
-
-    <!-- МОДАЛЬНЕ ВІКНО ПОВНОГО ПЕРЕГЛЯДУ ЗАПИСУ ДЕПУТАТСЬКОЇ ДІЯЛЬНОСТІ -->
-    <div id="councilDetailModal" class="fixed inset-0 bg-slate-600/50 backdrop-blur-xs hidden items-center justify-center p-4 z-50" onclick="closeCouncilDetailModal()">
-        <div class="bg-slate-50 border border-slate-300 rounded-2xl p-6 max-w-2xl w-full shadow-[0_20px_45px_-12px_rgba(71,85,105,0.3)] space-y-4 max-h-[90vh] overflow-y-auto" onclick="event.stopPropagation()">
-            <div class="flex items-center justify-between border-b border-slate-200 pb-3 gap-2">
-                <div class="flex items-center gap-2">
-                    <span id="councilDetailTypeBadge" class="px-2.5 py-1 rounded bg-slate-600 text-white text-[11px] font-bold">Напрямок</span>
-                    <span id="councilDetailCode" class="text-xs font-mono font-bold text-slate-600">№</span>
-                </div>
-                <button type="button" onclick="closeCouncilDetailModal()" class="w-8 h-8 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold cursor-pointer">✕</button>
-            </div>
-
-            <h3 id="councilDetailTitle" class="font-editorial text-2xl font-bold text-slate-800"></h3>
-
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs bg-white p-3.5 rounded-xl border border-slate-300 shadow-2xs">
-                <div>
-                    <div class="text-[10px] uppercase font-bold text-slate-400">Статус</div>
-                    <div id="councilDetailStatus" class="font-bold text-slate-800 mt-0.5">—</div>
-                </div>
-                <div>
-                    <div class="text-[10px] uppercase font-bold text-slate-400">Депутат / Округ / Комісія</div>
-                    <div id="councilDetailDeputy" class="font-semibold text-slate-700 mt-0.5">—</div>
-                </div>
-                <div>
-                    <div class="text-[10px] uppercase font-bold text-slate-400">Дата документа / запису</div>
-                    <div id="councilDetailDate" class="font-semibold text-slate-700 mt-0.5">—</div>
-                </div>
-            </div>
-
-            <div class="bg-white p-4 rounded-xl border border-slate-300 shadow-2xs space-y-2">
-                <div class="text-[10px] uppercase font-bold text-slate-500">Зміст, обґрунтування та результат</div>
-                <p id="councilDetailNotes" class="text-xs sm:text-sm text-slate-700 leading-relaxed whitespace-pre-wrap"></p>
-            </div>
-
-            <div class="flex items-center justify-between gap-2 pt-2">
-                <a id="councilDetailDocLink" href="#" target="_blank" rel="noopener noreferrer" class="hidden btn-slate-secondary px-4 py-2 rounded-lg text-xs items-center gap-1.5">
-                    <i class="fa-solid fa-file-lines"></i> Відкрити документ / протокол
-                </a>
-                <button type="button" onclick="closeCouncilDetailModal()" class="btn-slate-primary px-5 py-2 rounded-lg text-xs ml-auto cursor-pointer">Закрити</button>
-            </div>
         </div>
     </div>
 
@@ -1153,7 +1060,7 @@
         let currentNewsPage = 1;
         let selectedNewsRubric = 'all';
         let googleNewsScope = 'all';
-        const ITEMS_PER_PAGE = 6;
+        const ITEMS_PER_PAGE = 10;
         let activeCityData = null;
         let communityNewsList = [];
         let googleNewsList = [];
@@ -1166,6 +1073,11 @@
         let currentBusinessPhotoIdx = 0;
         let selectedUserRating = 5;
 
+        function isCurrentUserAdmin() {
+            const user = window.getCurrentUser ? window.getCurrentUser() : null;
+            return !!(user && user.email && user.email.toLowerCase() === ADMIN_EMAIL);
+        }
+
         auth.onAuthStateChanged((user) => {
             currentUser = user;
             const badge = document.getElementById('authStatusBadge');
@@ -1177,8 +1089,9 @@
             const adminBackupTools = document.getElementById('adminBackupTools');
             const addCouncilItemBtn = document.getElementById('addCouncilItemBtn');
             const detailEditBusinessBtn = document.getElementById('detailEditBusinessBtn');
+            const detailDeleteBusinessBtn = document.getElementById('detailDeleteBusinessBtn');
 
-            const isAdmin = !!(user && user.email && user.email.toLowerCase() === ADMIN_EMAIL);
+            const isAdmin = isCurrentUserAdmin();
 
             if (badge) {
                 if (user && user.email) {
@@ -1201,6 +1114,7 @@
             if (adminBackupTools) adminBackupTools.style.display = isAdmin ? 'flex' : 'none';
             if (addCouncilItemBtn) addCouncilItemBtn.style.display = isAdmin ? 'flex' : 'none';
             if (detailEditBusinessBtn) detailEditBusinessBtn.style.display = isAdmin ? 'flex' : 'none';
+            if (detailDeleteBusinessBtn) detailDeleteBusinessBtn.style.display = isAdmin ? 'flex' : 'none';
 
             renderBusinessGrid();
             renderNewsGrid();
@@ -1618,12 +1532,10 @@
             const bCity = document.getElementById('breadcrumbCity');
             const localLabel = document.getElementById('localNewsCityLabel');
             const localHeading = document.getElementById('localNewsHeading');
-            const councilBadge = document.getElementById('councilCityBadge');
             if (bRegion) bRegion.textContent = data.regionName;
             if (bCity) bCity.textContent = data.name;
             if (localLabel) localLabel.textContent = `${data.name} • ${shortRegion}`;
             if (localHeading) localHeading.textContent = `Новини та події — ${data.name}`;
-            if (councilBadge) councilBadge.textContent = `Реєстр громади • ${data.name}`;
 
             const cityRegion = document.getElementById('cityRegion');
             if (cityRegion) cityRegion.textContent = data.regionName;
@@ -1733,8 +1645,7 @@
         }
 
         async function changePhotoAdmin() {
-            const user = window.getCurrentUser ? window.getCurrentUser() : null;
-            if (!user || !user.email || user.email.toLowerCase() !== ADMIN_EMAIL) {
+            if (!isCurrentUserAdmin()) {
                 alert("Змінювати панораму міста може лише адміністратор.");
                 return;
             }
@@ -1748,8 +1659,7 @@
         }
 
         async function exportDatabaseJson() {
-            const user = window.getCurrentUser ? window.getCurrentUser() : null;
-            if (!user || !user.email || user.email.toLowerCase() !== ADMIN_EMAIL) return;
+            if (!isCurrentUserAdmin()) return;
             try {
                 const snapshot = await db.collection('city_portals').get();
                 let allData = {};
@@ -1777,8 +1687,7 @@
         }
 
         async function importDatabaseJson(event) {
-            const user = window.getCurrentUser ? window.getCurrentUser() : null;
-            if (!user || !user.email || user.email.toLowerCase() !== ADMIN_EMAIL) return;
+            if (!isCurrentUserAdmin()) return;
             const file = event.target.files[0];
             if (!file) return;
 
@@ -1820,61 +1729,16 @@
         }
 
         // =========================================================
-        // ДЕПУТАТСЬКА ДІЯЛЬНІСТЬ (ОНОВЛЕНИЙ МОДУЛЬ)
+        // ДЕПУТАТСЬКА ДІЯЛЬНІСТЬ
         // =========================================================
-        function getStatusBadgeClass(status) {
-            switch (status) {
-                case 'Виконано':
-                case 'Ухвалено':
-                    return 'bg-emerald-50 border-emerald-300 text-emerald-800';
-                case 'Направлено запит':
-                    return 'bg-sky-50 border-sky-300 text-sky-800';
-                case 'В опрацюванні':
-                default:
-                    return 'bg-amber-50 border-amber-300 text-amber-800';
-            }
-        }
-
-        function resetCouncilFilters() {
-            const typeEl = document.getElementById('councilTypeFilter');
-            const statusEl = document.getElementById('councilStatusFilter');
-            const searchEl = document.getElementById('councilSearchInput');
-            if (typeEl) typeEl.value = 'all';
-            if (statusEl) statusEl.value = 'all';
-            if (searchEl) searchEl.value = '';
-            renderCouncilTable();
-        }
-
-        function updateCouncilKpis(records) {
-            const list = Array.isArray(records) ? records : [];
-            const total = list.length;
-            const decisionsAndRequests = list.filter(r => r.type === 'Сесія та рішення' || r.type === 'Депутатський запит').length;
-            const appeals = list.filter(r => r.type === 'Звернення громадян').length;
-            const done = list.filter(r => r.status === 'Виконано' || r.status === 'Ухвалено').length;
-
-            const tEl = document.getElementById('councilKpiTotal');
-            const dEl = document.getElementById('councilKpiDecisions');
-            const aEl = document.getElementById('councilKpiAppeals');
-            const doneEl = document.getElementById('councilKpiDone');
-
-            if (tEl) tEl.textContent = String(total);
-            if (dEl) dEl.textContent = String(decisionsAndRequests);
-            if (aEl) aEl.textContent = String(appeals);
-            if (doneEl) doneEl.textContent = String(done);
-        }
-
         function openAddCouncilModal() {
-            const user = window.getCurrentUser ? window.getCurrentUser() : null;
-            if (!user || !user.email || user.email.toLowerCase() !== ADMIN_EMAIL) return;
+            if (!isCurrentUserAdmin()) return;
             document.getElementById('editCouncilId').value = '';
             document.getElementById('addCouncilModalTitle').textContent = 'Новий запис — Депутатська діяльність';
             document.getElementById('inputCouncilType').value = 'Сесія та рішення';
             document.getElementById('inputCouncilCode').value = '';
-            document.getElementById('inputCouncilDeputy').value = '';
-            document.getElementById('inputCouncilDocDate').value = new Date().toISOString().slice(0, 10);
             document.getElementById('inputCouncilTitle').value = '';
             document.getElementById('inputCouncilStatus').value = 'Ухвалено';
-            document.getElementById('inputCouncilDocUrl').value = '';
             document.getElementById('inputCouncilNotes').value = '';
             const modal = document.getElementById('addCouncilModal');
             modal.classList.remove('hidden');
@@ -1882,8 +1746,7 @@
         }
 
         function openEditCouncilModal(id) {
-            const user = window.getCurrentUser ? window.getCurrentUser() : null;
-            if (!user || !user.email || user.email.toLowerCase() !== ADMIN_EMAIL) return;
+            if (!isCurrentUserAdmin()) return;
             const rec = (getActiveCityData().councilRecords || []).find(r => r.id === id);
             if (!rec) return;
 
@@ -1891,11 +1754,8 @@
             document.getElementById('addCouncilModalTitle').textContent = 'Редагувати запис — Депутатська діяльність';
             document.getElementById('inputCouncilType').value = rec.type || 'Сесія та рішення';
             document.getElementById('inputCouncilCode').value = rec.code || '';
-            document.getElementById('inputCouncilDeputy').value = rec.deputy || '';
-            document.getElementById('inputCouncilDocDate').value = rec.docDate || '';
             document.getElementById('inputCouncilTitle').value = rec.title || '';
             document.getElementById('inputCouncilStatus').value = rec.status || 'Ухвалено';
-            document.getElementById('inputCouncilDocUrl').value = rec.docUrl || '';
             document.getElementById('inputCouncilNotes').value = rec.notes || '';
 
             const modal = document.getElementById('addCouncilModal');
@@ -1909,78 +1769,33 @@
             modal.classList.add('hidden');
         }
 
-        function openCouncilDetailModal(id) {
-            const rec = (getActiveCityData().councilRecords || []).find(r => r.id === id);
-            if (!rec) return;
-
-            document.getElementById('councilDetailTypeBadge').textContent = rec.type || 'Запис';
-            document.getElementById('councilDetailCode').textContent = rec.code || '';
-            document.getElementById('councilDetailTitle').textContent = rec.title || '';
-            document.getElementById('councilDetailStatus').textContent = rec.status || '—';
-            document.getElementById('councilDetailDeputy').textContent = rec.deputy || 'Не вказано';
-            document.getElementById('councilDetailDate').textContent = rec.docDate
-                ? new Date(rec.docDate + 'T00:00:00').toLocaleDateString('uk-UA')
-                : (rec.dateTime || '—');
-            document.getElementById('councilDetailNotes').textContent = rec.notes || '';
-
-            const docLink = document.getElementById('councilDetailDocLink');
-            if (rec.docUrl && isSafeUrl(rec.docUrl)) {
-                docLink.href = rec.docUrl;
-                docLink.classList.remove('hidden');
-                docLink.classList.add('inline-flex');
-            } else {
-                docLink.classList.add('hidden');
-                docLink.classList.remove('inline-flex');
-            }
-
-            const modal = document.getElementById('councilDetailModal');
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-        }
-
-        function closeCouncilDetailModal() {
-            const modal = document.getElementById('councilDetailModal');
-            modal.classList.remove('flex');
-            modal.classList.add('hidden');
-        }
-
         async function saveCouncilRecord(e) {
             e.preventDefault();
-            const user = window.getCurrentUser ? window.getCurrentUser() : null;
-            if (!user || !user.email || user.email.toLowerCase() !== ADMIN_EMAIL) return;
+            if (!isCurrentUserAdmin()) return;
 
             const data = getActiveCityData();
             if (!Array.isArray(data.councilRecords)) data.councilRecords = [];
 
             const editId = document.getElementById('editCouncilId').value.trim();
-            const rawDocUrl = document.getElementById('inputCouncilDocUrl').value.trim();
             const payload = {
                 type: document.getElementById('inputCouncilType').value,
                 code: document.getElementById('inputCouncilCode').value.trim(),
-                deputy: document.getElementById('inputCouncilDeputy').value.trim(),
-                docDate: document.getElementById('inputCouncilDocDate').value.trim(),
                 title: document.getElementById('inputCouncilTitle').value.trim(),
                 status: document.getElementById('inputCouncilStatus').value,
-                docUrl: rawDocUrl && isSafeUrl(rawDocUrl) ? rawDocUrl : '',
                 notes: document.getElementById('inputCouncilNotes').value.trim()
             };
 
             if (editId) {
                 const idx = data.councilRecords.findIndex(r => r.id === editId);
                 if (idx >= 0) {
-                    data.councilRecords[idx] = {
-                        ...data.councilRecords[idx],
-                        ...payload,
-                        updatedAtMs: Date.now()
-                    };
+                    data.councilRecords[idx] = { ...data.councilRecords[idx], ...payload };
                 }
             } else {
                 const now = new Date();
                 data.councilRecords.unshift({
                     id: 'counc_' + Date.now(),
                     ...payload,
-                    dateTime: now.toLocaleString('uk-UA', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }),
-                    createdAtMs: Date.now()
+                    dateTime: now.toLocaleString('uk-UA', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' })
                 });
             }
 
@@ -1991,8 +1806,7 @@
         }
 
         async function deleteCouncilRecord(id) {
-            const user = window.getCurrentUser ? window.getCurrentUser() : null;
-            if (!user || !user.email || user.email.toLowerCase() !== ADMIN_EMAIL) return;
+            if (!isCurrentUserAdmin()) return;
             if (!confirm("Видалити цей запис?")) return;
             const data = getActiveCityData();
             data.councilRecords = (data.councilRecords || []).filter(r => r.id !== id);
@@ -2007,32 +1821,26 @@
 
             const data = getActiveCityData();
             const records = Array.isArray(data.councilRecords) ? data.councilRecords : [];
-            updateCouncilKpis(records);
-
             const typeFilter = document.getElementById('councilTypeFilter')?.value || 'all';
-            const statusFilter = document.getElementById('councilStatusFilter')?.value || 'all';
             const query = (document.getElementById('councilSearchInput')?.value || '').trim().toLowerCase();
 
             const filtered = records.filter(r => {
                 const matchType = typeFilter === 'all' || r.type === typeFilter;
-                const matchStatus = statusFilter === 'all' || r.status === statusFilter;
                 const matchQuery = !query ||
                     (r.code || '').toLowerCase().includes(query) ||
-                    (r.deputy || '').toLowerCase().includes(query) ||
                     (r.title || '').toLowerCase().includes(query) ||
                     (r.notes || '').toLowerCase().includes(query) ||
                     (r.status || '').toLowerCase().includes(query);
-                return matchType && matchStatus && matchQuery;
+                return matchType && matchQuery;
             });
 
-            const user = window.getCurrentUser ? window.getCurrentUser() : null;
-            const isAdmin = !!(user && user.email && user.email.toLowerCase() === ADMIN_EMAIL);
+            const isAdmin = isCurrentUserAdmin();
 
             if (filtered.length === 0) {
                 tbody.innerHTML = `
                     <tr>
-                        <td colspan="6" class="p-6 text-center text-slate-500">
-                            Записів у блоці депутатської діяльності за обраними параметрами поки немає.
+                        <td colspan="5" class="p-6 text-center text-slate-500">
+                            Записів у блоці депутатської діяльності за обраним фільтром поки немає.
                         </td>
                     </tr>`;
                 return;
@@ -2041,44 +1849,28 @@
             tbody.innerHTML = '';
             filtered.forEach(r => {
                 const tr = document.createElement('tr');
-                tr.className = "hover:bg-slate-100/70 transition-colors align-top";
+                tr.className = "hover:bg-slate-100/70 transition-colors";
                 const safeId = escapeAttr(r.id);
-                const formattedDocDate = r.docDate
-                    ? new Date(r.docDate + 'T00:00:00').toLocaleDateString('uk-UA')
-                    : '';
-                const badgeClass = getStatusBadgeClass(r.status);
-                const hasDocLink = !!(r.docUrl && isSafeUrl(r.docUrl));
-
                 tr.innerHTML = `
-                    <td class="p-3 text-[11px] text-slate-600 whitespace-nowrap">
-                        <div class="font-bold text-slate-800">${escapeHtml(formattedDocDate || r.dateTime || '')}</div>
-                        ${formattedDocDate && r.dateTime ? `<div class="text-[10px] text-slate-400">Додано: ${escapeHtml(r.dateTime)}</div>` : ''}
-                        ${hasDocLink ? `<a href="${escapeAttr(r.docUrl)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 mt-1 text-[10px] font-bold text-slate-700 underline hover:text-slate-900"><i class="fa-solid fa-file-lines"></i> Документ</a>` : ''}
-                    </td>
+                    <td class="p-3 text-[11px] font-medium text-slate-500 whitespace-nowrap">${escapeHtml(r.dateTime || '')}</td>
                     <td class="p-3">
                         <div class="font-bold text-slate-800">${escapeHtml(r.type || '')}</div>
-                        <div class="text-[11px] text-slate-500 font-mono mt-0.5">${escapeHtml(r.code || '')}</div>
-                    </td>
-                    <td class="p-3 text-xs text-slate-700">
-                        ${r.deputy ? `<span class="font-semibold">${escapeHtml(r.deputy)}</span>` : '<span class="text-slate-400 text-[11px]">Не вказано</span>'}
+                        <div class="text-[11px] text-slate-500 font-mono">${escapeHtml(r.code || '')}</div>
                     </td>
                     <td class="p-3">
-                        <button type="button" onclick="openCouncilDetailModal('${safeId}')" class="text-left font-bold text-slate-800 hover:text-slate-600 underline-offset-2 hover:underline cursor-pointer">
-                            ${escapeHtml(r.title || '')}
-                        </button>
-                        <div class="text-xs text-slate-600 mt-1 line-clamp-2 whitespace-pre-wrap">${escapeHtml(r.notes || '')}</div>
+                        <div class="font-bold text-slate-800">${escapeHtml(r.title || '')}</div>
+                        <div class="text-xs text-slate-600 mt-0.5 whitespace-pre-wrap">${escapeHtml(r.notes || '')}</div>
                     </td>
                     <td class="p-3 whitespace-nowrap">
-                        <span class="px-2.5 py-1 rounded-md border text-[11px] font-bold ${badgeClass}">${escapeHtml(r.status || '')}</span>
+                        <span class="px-2.5 py-1 rounded-md bg-slate-200/80 border border-slate-300 text-slate-700 text-[11px] font-bold">${escapeHtml(r.status || '')}</span>
                     </td>
                     <td class="p-3 text-right whitespace-nowrap">
-                        <div class="inline-flex items-center gap-1">
-                            <button type="button" onclick="openCouncilDetailModal('${safeId}')" class="px-2 py-1 text-slate-700 hover:bg-slate-200 rounded text-xs font-bold cursor-pointer" title="Детальний перегляд"><i class="fa-solid fa-eye"></i></button>
-                            ${isAdmin ? `
+                        ${isAdmin ? `
+                            <div class="inline-flex items-center gap-1">
                                 <button type="button" onclick="openEditCouncilModal('${safeId}')" class="px-2 py-1 text-slate-700 hover:bg-slate-200 rounded text-xs font-bold cursor-pointer" title="Редагувати"><i class="fa-solid fa-pen"></i></button>
                                 <button type="button" onclick="deleteCouncilRecord('${safeId}')" class="px-2 py-1 text-rose-600 hover:bg-rose-50 rounded text-xs font-bold cursor-pointer" title="Видалити">✕</button>
-                            ` : ''}
-                        </div>
+                            </div>
+                        ` : '<span class="text-slate-400 text-[11px]">—</span>'}
                     </td>
                 `;
                 tbody.appendChild(tr);
@@ -2092,31 +1884,17 @@
                 alert("Немає записів для експорту.");
                 return;
             }
-            const headers = ["Дата додавання", "Дата документа", "Напрямок", "Номер/Код", "Депутат/Округ/Комісія", "Тема", "Статус", "Посилання на документ", "Зміст та результат"];
-            const esc = v => `"${String(v || '').replace(/"/g, '""')}"`;
-            const lines = [headers.map(esc).join(";")];
+            let csv = "data:text/csv;charset=utf-8,DateTime,Type,Code,Title,Status,Notes\n";
             records.forEach(r => {
-                lines.push([
-                    r.dateTime,
-                    r.docDate,
-                    r.type,
-                    r.code,
-                    r.deputy,
-                    r.title,
-                    r.status,
-                    r.docUrl,
-                    r.notes
-                ].map(esc).join(";"));
+                const esc = v => `"${String(v || '').replace(/"/g, '""')}"`;
+                csv += `${esc(r.dateTime)},${esc(r.type)},${esc(r.code)},${esc(r.title)},${esc(r.status)},${esc(r.notes)}\n`;
             });
-            const blob = new Blob(["\uFEFF" + lines.join("\n")], { type: "text/csv;charset=utf-8;" });
-            const url = URL.createObjectURL(blob);
             const link = document.createElement("a");
-            link.setAttribute("href", url);
+            link.setAttribute("href", encodeURI(csv));
             link.setAttribute("download", `deputy_activity_${currentRegionKey}_${currentCityKey}.csv`);
             document.body.appendChild(link);
             link.click();
             link.remove();
-            setTimeout(() => URL.revokeObjectURL(url), 1000);
         }
 
         // =========================================================
@@ -2161,8 +1939,7 @@
         }
 
         function openAddBusinessModal() {
-            const user = window.getCurrentUser ? window.getCurrentUser() : null;
-            if (!user || !user.email || user.email.toLowerCase() !== ADMIN_EMAIL) return;
+            if (!isCurrentUserAdmin()) return;
             document.getElementById('editBusinessId').value = '';
             document.getElementById('addBusinessModalTitle').textContent = 'Додати підприємство до каталогу';
             ['inputBusName', 'inputBusCategory', 'inputBusAddress', 'inputBusPhone', 'inputBusMapUrl', 'inputBusMapEmbed', 'inputBusPanorama', 'inputBusPhoto', 'inputBusDesc'].forEach(id => {
@@ -2175,8 +1952,7 @@
         }
 
         function editCurrentBusiness() {
-            const user = window.getCurrentUser ? window.getCurrentUser() : null;
-            if (!user || !user.email || user.email.toLowerCase() !== ADMIN_EMAIL) return;
+            if (!isCurrentUserAdmin()) return;
             const item = (getActiveCityData().businesses || []).find(b => b.id === currentActiveBusinessId);
             if (!item) return;
 
@@ -2204,6 +1980,37 @@
             modal.classList.add('flex');
         }
 
+        async function deleteCityBusiness(busId) {
+            if (!isCurrentUserAdmin()) {
+                alert("Видаляти підприємства з каталогу може лише адміністратор.");
+                return;
+            }
+            const data = getActiveCityData();
+            const target = (data.businesses || []).find(b => b.id === busId);
+            if (!target) return;
+
+            if (!confirm(`Видалити підприємство «${target.name || 'без назви'}» з каталогу міста ${data.name}?`)) {
+                return;
+            }
+
+            data.businesses = (data.businesses || []).filter(b => b.id !== busId);
+
+            if (currentActiveBusinessId === busId) {
+                currentActiveBusinessId = null;
+                closeBusinessDetailModal();
+            }
+
+            await saveActiveCityDataToFirebase();
+            updateCategoryFilterDropdown();
+            renderBusinessGrid();
+            updateStatsCounters();
+        }
+
+        async function deleteCurrentBusinessFromModal() {
+            if (!currentActiveBusinessId) return;
+            await deleteCityBusiness(currentActiveBusinessId);
+        }
+
         function closeAddBusinessModal() {
             const modal = document.getElementById('addBusinessModal');
             modal.classList.remove('flex');
@@ -2212,8 +2019,7 @@
 
         async function saveCityBusiness(e) {
             e.preventDefault();
-            const user = window.getCurrentUser ? window.getCurrentUser() : null;
-            if (!user || !user.email || user.email.toLowerCase() !== ADMIN_EMAIL) return;
+            if (!isCurrentUserAdmin()) return;
 
             const data = getActiveCityData();
             if (!Array.isArray(data.businesses)) data.businesses = [];
@@ -2307,6 +2113,7 @@
             const data = getActiveCityData();
             const query = (document.getElementById('businessSearchInput')?.value || '').trim().toLowerCase();
             const selectedCategory = document.getElementById('businessCategoryFilter')?.value || 'all';
+            const isAdmin = isCurrentUserAdmin();
 
             const filtered = (data.businesses || []).filter(item => {
                 const matchQuery = !query ||
@@ -2334,33 +2141,39 @@
                 const avgRating = reviews.length ? (reviews.reduce((s, r) => s + r.rating, 0) / reviews.length).toFixed(1) : null;
                 const photoCount = Array.isArray(item.photos) && item.photos.length ? item.photos.length : 1;
                 const cover = (Array.isArray(item.photos) && item.photos[0]) || item.photo || 'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?w=900';
+                const safeId = escapeAttr(item.id);
 
                 const card = document.createElement('div');
                 card.className = 'dossier-card overflow-hidden flex flex-col justify-between';
                 card.innerHTML = `
                     <div>
-                        <div class="w-full h-40 overflow-hidden bg-slate-200 border-b border-slate-200 relative">
+                        <div class="w-full h-28 overflow-hidden bg-slate-200 border-b border-slate-200 relative">
                             <img src="${escapeAttr(cover)}" alt="${escapeAttr(item.name)}" class="w-full h-full object-cover">
-                            ${item.isSponsor ? '<span class="absolute top-2 right-2 px-2 py-0.5 bg-slate-600 text-white text-[10px] font-bold rounded shadow-2xs">Партнер</span>' : ''}
-                            ${photoCount > 1 ? `<span class="absolute bottom-2 left-2 px-2 py-0.5 bg-slate-800/80 text-white text-[10px] font-bold rounded shadow-2xs"><i class="fa-solid fa-images mr-1"></i>${photoCount} фото</span>` : ''}
+                            ${item.isSponsor ? '<span class="absolute top-1.5 right-1.5 px-1.5 py-0.5 bg-slate-600 text-white text-[9px] font-bold rounded shadow-2xs">Партнер</span>' : ''}
+                            ${photoCount > 1 ? `<span class="absolute bottom-1.5 left-1.5 px-1.5 py-0.5 bg-slate-800/80 text-white text-[9px] font-bold rounded shadow-2xs"><i class="fa-solid fa-images mr-1"></i>${photoCount}</span>` : ''}
                         </div>
-                        <div class="p-4 space-y-1.5">
-                            <div class="flex justify-between items-center text-[11px]">
-                                <span class="font-bold text-slate-600 uppercase">${escapeHtml(item.category || '')}</span>
-                                <span class="font-bold text-slate-700">★ ${avgRating || '—'} (${reviews.length})</span>
+                        <div class="p-3 space-y-1">
+                            <div class="flex justify-between items-center gap-1 text-[10px]">
+                                <span class="font-bold text-slate-600 uppercase truncate">${escapeHtml(item.category || '')}</span>
+                                <span class="font-bold text-slate-700 shrink-0">★ ${avgRating || '—'} (${reviews.length})</span>
                             </div>
-                            <h3 class="font-editorial text-xl font-bold text-slate-800">${escapeHtml(item.name || '')}</h3>
-                            <p class="text-xs text-slate-600 line-clamp-2">${escapeHtml(item.desc || '')}</p>
-                            <div class="pt-1 text-[11px] text-slate-500 space-y-0.5">
-                                ${item.address ? `<div><i class="fa-solid fa-location-dot mr-1"></i>${escapeHtml(item.address)}</div>` : ''}
-                                ${item.phone ? `<div><i class="fa-solid fa-phone mr-1"></i>${escapeHtml(item.phone)}</div>` : ''}
+                            <h3 class="font-editorial text-base font-bold text-slate-800 leading-snug line-clamp-1" title="${escapeAttr(item.name || '')}">${escapeHtml(item.name || '')}</h3>
+                            <p class="text-[11px] text-slate-600 line-clamp-2 leading-snug">${escapeHtml(item.desc || '')}</p>
+                            <div class="pt-0.5 text-[10px] text-slate-500 space-y-0.5">
+                                ${item.address ? `<div class="truncate" title="${escapeAttr(item.address)}"><i class="fa-solid fa-location-dot mr-1"></i>${escapeHtml(item.address)}</div>` : ''}
+                                ${item.phone ? `<div class="truncate"><i class="fa-solid fa-phone mr-1"></i>${escapeHtml(item.phone)}</div>` : ''}
                             </div>
                         </div>
                     </div>
-                    <div class="p-4 pt-2 border-t border-slate-200 bg-slate-50/70">
-                        <button type="button" onclick="openBusinessDetail('${escapeAttr(item.id)}')" class="btn-slate-secondary w-full py-2 rounded-lg text-xs cursor-pointer">
+                    <div class="p-2.5 pt-2 border-t border-slate-200 bg-slate-50/70 flex items-center gap-1.5">
+                        <button type="button" onclick="openBusinessDetail('${safeId}')" class="btn-slate-secondary flex-grow py-1.5 px-2 rounded-lg text-[11px] cursor-pointer truncate">
                             Деталі та відгуки
                         </button>
+                        ${isAdmin ? `
+                            <button type="button" onclick="deleteCityBusiness('${safeId}')" class="px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 border border-rose-300 text-rose-700 text-[11px] font-bold cursor-pointer shrink-0" title="Видалити підприємство">
+                                <i class="fa-solid fa-trash"></i>
+                            </button>
+                        ` : ''}
                     </div>
                 `;
                 grid.appendChild(card);
@@ -2473,9 +2286,11 @@
             document.getElementById('detailBusinessReviewsCount').textContent = `(${reviews.length} відгуків)`;
 
             const user = window.getCurrentUser ? window.getCurrentUser() : null;
-            const isAdmin = !!(user && user.email && user.email.toLowerCase() === ADMIN_EMAIL);
+            const isAdmin = isCurrentUserAdmin();
             const editBtn = document.getElementById('detailEditBusinessBtn');
+            const delBtn = document.getElementById('detailDeleteBusinessBtn');
             if (editBtn) editBtn.style.display = isAdmin ? 'flex' : 'none';
+            if (delBtn) delBtn.style.display = isAdmin ? 'flex' : 'none';
 
             document.getElementById('authRequiredForReview').classList.toggle('hidden', !!user);
             document.getElementById('reviewInputsContainer').classList.toggle('hidden', !user);

@@ -505,6 +505,17 @@
       sport_posts: 'sport'
     };
 
+    const LIVE_META_BY_COLLECTION = {
+      articles: { type: 'baza', icon: '📚', badge: 'БАЗА ЗНАНЬ', actionText: 'опублікував матеріал у базі знань' },
+      city_news: { type: 'city', icon: '📰', badge: 'НОВИНИ МІСТА', actionText: 'опублікував новину міста' },
+      auto_listings: { type: 'auto', icon: '🚘', badge: 'АВТОКОМЕРЦІЯ', actionText: 'додав оголошення в авторозділ' },
+      real_estate_listings: { type: 'real_estate', icon: '🏠', badge: 'НЕРУХОМІСТЬ', actionText: 'додав об’єкт нерухомості' },
+      commercial_listings: { type: 'commercial', icon: '🏢', badge: 'КОМЕРЦІЯ', actionText: 'додав комерційний об’єкт' },
+      shop_listings: { type: 'shop', icon: '🛒', badge: 'МАГАЗИН', actionText: 'додав товар у магазин' },
+      duhovne_posts: { type: 'duhovne', icon: '✝️', badge: 'БОЖЕ СЛОВО', actionText: 'опублікував духовний матеріал' },
+      sport_posts: { type: 'sport', icon: '⚽', badge: 'СПОРТ', actionText: 'опублікував спортивний матеріал' }
+    };
+
     function isAdminEmail(email) {
       if (!email) return false;
       return ALLOWED_ADMINS.some(adminEmail => adminEmail.toLowerCase() === email.trim().toLowerCase());
@@ -603,6 +614,71 @@
         }
       }
       return uniqueWords;
+    }
+
+    function formatUkDateTime(dateObj = new Date()) {
+      return dateObj.toLocaleString('uk-UA', {
+        day: 'numeric',
+        month: 'long',
+        year: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit'
+      });
+    }
+
+    async function publishEventToIndexLive({
+      actor,
+      targetCollection,
+      docId,
+      title,
+      summary,
+      category,
+      imageUrl,
+      routePage,
+      nowMs
+    }) {
+      if (!actor || !isAdminEmail(actor.email)) return;
+
+      const meta = LIVE_META_BY_COLLECTION[targetCollection] || {
+        type: 'baza',
+        icon: '⚡',
+        badge: 'ОНОВЛЕННЯ',
+        actionText: 'опублікував новий матеріал'
+      };
+      const safePage = routePage || COLLECTION_ROUTES[targetCollection] || 'baza.html';
+      const targetUrl = docId
+        ? `${safePage}?article=${encodeURIComponent(docId)}`
+        : safePage;
+
+      await db.collection('activity_feed').add({
+        type: meta.type,
+        icon: meta.icon,
+        badge: meta.badge,
+        category: category || '',
+        actionType: 'created',
+        actionText: meta.actionText,
+        title: title || '',
+        summary: summary || '',
+        imageUrl: imageUrl || '',
+        page: safePage,
+        routePage: safePage,
+        sourcePage: 'admin.html',
+        sourceCollection: targetCollection,
+        sourceId: docId || '',
+        targetId: docId || '',
+        targetUrl: targetUrl,
+        userId: actor.uid,
+        uid: actor.uid,
+        actorId: actor.uid,
+        actorEmail: actor.email || '',
+        userEmail: actor.email || '',
+        author: actor.email || 'Admin',
+        date: formatUkDateTime(new Date(nowMs)),
+        createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+        updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
+        createdAtMs: nowMs,
+        updatedAtMs: nowMs
+      });
     }
 
     function onTargetCollectionChange() {
@@ -1180,6 +1256,8 @@
 
       const youtubeUrl = document.getElementById('youtubeUrl').value.trim();
       const youtubeId = extractYouTubeID(youtubeUrl);
+      const nowMs = Date.now();
+      const routePage = COLLECTION_ROUTES[targetCollection] || 'baza.html';
 
       const payload = {
         title: rawTitle,
@@ -1189,7 +1267,7 @@
         searchKeywords: searchKeywords,
         plainText: plainText,
         section: targetCollection,
-        routePage: COLLECTION_ROUTES[targetCollection] || 'baza.html',
+        routePage: routePage,
         category: category,
         price: price,
         location: location,
@@ -1200,17 +1278,39 @@
         youtubeId: youtubeId || '',
         summary: rawSummary,
         text: formattedText,
+        userId: user.uid,
+        uid: user.uid,
+        userEmail: user.email || '',
         author: user.email || 'Admin',
         createdAt: firebase.firestore.FieldValue.serverTimestamp(),
         updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
-        date: new Date().toLocaleDateString('uk-UA', { day: 'numeric', month: 'long', year: 'numeric' })
+        createdAtMs: nowMs,
+        updatedAtMs: nowMs,
+        date: new Date(nowMs).toLocaleDateString('uk-UA', { day: 'numeric', month: 'long', year: 'numeric' })
       };
 
       try {
-        await db.collection(targetCollection).add(payload);
+        const createdDoc = await db.collection(targetCollection).add(payload);
+
+        try {
+          await publishEventToIndexLive({
+            actor: user,
+            targetCollection,
+            docId: createdDoc.id,
+            title: rawTitle,
+            summary: rawSummary,
+            category,
+            imageUrl: mainImageUrl,
+            routePage,
+            nowMs
+          });
+        } catch (liveErr) {
+          console.error('Помилка синхронізації з activity_feed:', liveErr);
+          alert(`Матеріал опубліковано у «${routePage}», але запис у Live (activity_feed) не створено: ${liveErr.message}`);
+        }
 
         localStorage.removeItem(DRAFT_STORAGE_KEY);
-        alert(`Успішно опубліковано у розділ «${COLLECTION_ROUTES[targetCollection]}»! Проіндексовано слів: ${searchKeywords.length}.`);
+        alert(`Успішно опубліковано у розділ «${routePage}» та додано до Live! Проіндексовано слів: ${searchKeywords.length}.`);
         event.target.reset();
         document.getElementById('articleEditor').innerHTML = '';
         previewImages();

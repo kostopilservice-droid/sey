@@ -259,7 +259,15 @@
 
           <div>
             <label class="block text-xs font-bold text-slate-700 mb-1">Тематична категорія *</label>
-            <select id="articleCategory" required class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-600 bg-white">
+            <select id="articleCategory" required onchange="saveArticleDraft();" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-600 bg-white">
+              <optgroup label="Духовне Слово (категорії duhovne.html)">
+                <option value="story">📖 Твоя історія (Духовне)</option>
+                <option value="scripture">📜 Писання (Духовне)</option>
+                <option value="inspiration">🕊️ Натхнення (Духовне)</option>
+                <option value="prayer">🙏 Молитва (Духовне)</option>
+                <option value="video">▶️ YouTube (Духовне)</option>
+                <option value="duhovne">✝️ Боже Слово / Загальне духовне</option>
+              </optgroup>
               <optgroup label="Техніка, авто та інженерія">
                 <option value="auto">🚗 Автодіагностика & ECU</option>
                 <option value="auto_sale">🚘 Автокомерція / Продаж авто та запчастин</option>
@@ -277,8 +285,7 @@
                 <option value="local_biz">🏪 Місцевий бізнес & Послуги</option>
                 <option value="construction">🏗️ Будівництво & Ремонт</option>
               </optgroup>
-              <optgroup label="Суспільство, духовне та медіа">
-                <option value="duhovne">✝️ Боже Слово / Духовні роздуми / Біблія</option>
+              <optgroup label="Суспільство та медіа">
                 <option value="city_news">📰 Новини міста та регіону</option>
                 <option value="sport">⚽ Спорт та події</option>
                 <option value="law">⚖️ Законодавство & Юриспруденція</option>
@@ -501,8 +508,18 @@
       real_estate_listings: 'real_estate',
       commercial_listings: 'commercial',
       shop_listings: 'shop',
-      duhovne_posts: 'duhovne',
+      duhovne_posts: 'inspiration',
       sport_posts: 'sport'
+    };
+
+    const SPIRITUAL_CATEGORY_MAP = {
+      story: { value: 'story', text: '📖 Твоя історія' },
+      scripture: { value: 'scripture', text: '📜 Писання' },
+      inspiration: { value: 'inspiration', text: '🕊️ Натхнення' },
+      prayer: { value: 'prayer', text: '🙏 Молитва' },
+      video: { value: 'video', text: '▶️ YouTube' },
+      youtube: { value: 'video', text: '▶️ YouTube' },
+      duhovne: { value: 'inspiration', text: '🕊️ Натхнення' }
     };
 
     const LIVE_META_BY_COLLECTION = {
@@ -519,6 +536,40 @@
     function isAdminEmail(email) {
       if (!email) return false;
       return ALLOWED_ADMINS.some(adminEmail => adminEmail.toLowerCase() === email.trim().toLowerCase());
+    }
+
+    function isSpiritualTarget(targetCollection, category) {
+      const col = String(targetCollection || '').trim().toLowerCase();
+      const cat = String(category || '').trim().toLowerCase();
+      return col === 'duhovne_posts' || cat === 'duhovne' || Boolean(SPIRITUAL_CATEGORY_MAP[cat]);
+    }
+
+    function resolveSpiritualCategory(rawCategory, hasVideo) {
+      const key = String(rawCategory || '').trim().toLowerCase();
+      if (SPIRITUAL_CATEGORY_MAP[key]) {
+        return SPIRITUAL_CATEGORY_MAP[key];
+      }
+      if (hasVideo) {
+        return SPIRITUAL_CATEGORY_MAP.video;
+      }
+      return SPIRITUAL_CATEGORY_MAP.inspiration;
+    }
+
+    function htmlToPlainParagraphs(html) {
+      if (!html) return '';
+      const tmp = document.createElement('div');
+      tmp.innerHTML = String(html)
+        .replace(/<br\s*\/?>/gi, '\n')
+        .replace(/<\/(p|div|li|h[1-6]|blockquote)>/gi, '\n\n');
+      return (tmp.textContent || tmp.innerText || '')
+        .replace(/\r\n/g, '\n')
+        .replace(/\n{3,}/g, '\n\n')
+        .trim();
+    }
+
+    function getActorDisplayName(user, fallback = 'Адміністратор') {
+      if (!user) return fallback;
+      return (user.displayName || (user.email ? user.email.split('@')[0] : '') || fallback).trim();
     }
 
     const firebaseConfig = {
@@ -626,6 +677,7 @@
       });
     }
 
+    // Синхронізація публікації з activity_feed для живого потоку index.html
     async function publishEventToIndexLive({
       actor,
       targetCollection,
@@ -681,6 +733,62 @@
       });
     }
 
+    // Публікація у духовний розділ за правилами duhovne.html (колекція spiritual_words та ?id=...)
+    async function publishSpiritualFromAdmin({
+      actor,
+      rawTitle,
+      category,
+      imagesList,
+      youtubeUrl,
+      formattedText,
+      rawSummary,
+      nowMs
+    }) {
+      const isVideo = Boolean(extractYouTubeID(youtubeUrl));
+      const mappedCat = resolveSpiritualCategory(category, isVideo);
+      const plainParagraphs = htmlToPlainParagraphs(formattedText) || rawSummary;
+      const authorName = getActorDisplayName(actor, 'Адміністратор');
+      const mainPhoto = imagesList.length > 0 ? imagesList[0] : '';
+
+      const spiritualPayload = {
+        title: rawTitle,
+        categoryValue: mappedCat.value,
+        categoryText: mappedCat.text,
+        author: authorName,
+        photo: mainPhoto,
+        video: youtubeUrl || '',
+        text: plainParagraphs,
+        userEmail: actor.email || '',
+        userId: actor.uid,
+        createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+        updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
+        createdAtMs: nowMs,
+        updatedAtMs: nowMs
+      };
+
+      const createdDoc = await db.collection('spiritual_words').add(spiritualPayload);
+      const targetUrl = `duhovne.html?id=${encodeURIComponent(createdDoc.id)}`;
+
+      await db.collection('activity_feed').add({
+        source: 'spiritual',
+        page: 'duhovne.html',
+        actionType: 'created',
+        title: `${mappedCat.text} — ${rawTitle}`,
+        category: 'Духовне Слово',
+        subcategory: mappedCat.text,
+        targetId: createdDoc.id,
+        sourceId: createdDoc.id,
+        targetUrl: targetUrl,
+        userId: actor.uid,
+        actorEmail: actor.email || '',
+        userName: authorName,
+        createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+        createdAtMs: nowMs
+      });
+
+      return { id: createdDoc.id, targetUrl, categoryText: mappedCat.text };
+    }
+
     function onTargetCollectionChange() {
       const col = document.getElementById('articleTargetCollection')?.value || 'articles';
       const catEl = document.getElementById('articleCategory');
@@ -692,6 +800,7 @@
 
     function updateSeoPreview() {
       const col = document.getElementById('articleTargetCollection')?.value || 'articles';
+      const category = document.getElementById('articleCategory')?.value || '';
       const title = (document.getElementById('articleTitle')?.value || '').trim();
       const seoTitle = (document.getElementById('articleSeoTitle')?.value || '').trim() || title || 'Заголовок сторінки';
       const summary = (document.getElementById('articleSummary')?.value || '').trim();
@@ -705,7 +814,11 @@
       const descEl = document.getElementById('googlePreviewDesc');
       const counterEl = document.getElementById('indexedWordsCounter');
 
-      if (pathEl) pathEl.textContent = COLLECTION_ROUTES[col] || 'baza.html';
+      const previewPage = isSpiritualTarget(col, category)
+        ? 'duhovne.html'
+        : (COLLECTION_ROUTES[col] || 'baza.html');
+
+      if (pathEl) pathEl.textContent = previewPage;
       if (titleEl) titleEl.textContent = `${seoTitle} — Neoservice.ks.ua`;
       if (descEl) descEl.textContent = seoDesc;
 
@@ -1227,69 +1340,91 @@
       const rawTitle = document.getElementById('articleTitle').value.trim();
       const rawSummary = document.getElementById('articleSummary').value.trim();
       const category = document.getElementById('articleCategory').value;
-      const price = (document.getElementById('articlePrice')?.value || '').trim();
-      const location = (document.getElementById('articleLocation')?.value || '').trim();
-      const contact = (document.getElementById('articleContact')?.value || '').trim();
-
-      const seoTitle = (document.getElementById('articleSeoTitle')?.value || '').trim() || rawTitle;
-      const seoDescription = (document.getElementById('articleSeoDescription')?.value || '').trim() || rawSummary;
-      const tagsList = parseTagsInput(document.getElementById('articleTags')?.value || '');
-      const plainText = stripHtmlToPlainText(formattedText);
-      const searchKeywords = buildFullWordIndex([
-        rawTitle,
-        seoTitle,
-        rawSummary,
-        seoDescription,
-        plainText,
-        category,
-        location,
-        price,
-        ...tagsList
-      ]);
-
       const imagesList = getAllImageUrls();
       const mainImageUrl = imagesList.length > 0 ? imagesList[0] : '';
+      const youtubeUrl = document.getElementById('youtubeUrl').value.trim();
+      const nowMs = Date.now();
 
       const btn = document.getElementById('submitBtn');
       btn.disabled = true;
       btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Збереження та індексація...';
 
-      const youtubeUrl = document.getElementById('youtubeUrl').value.trim();
-      const youtubeId = extractYouTubeID(youtubeUrl);
-      const nowMs = Date.now();
-      const routePage = COLLECTION_ROUTES[targetCollection] || 'baza.html';
-
-      const payload = {
-        title: rawTitle,
-        seoTitle: seoTitle,
-        seoDescription: seoDescription,
-        tags: tagsList,
-        searchKeywords: searchKeywords,
-        plainText: plainText,
-        section: targetCollection,
-        routePage: routePage,
-        category: category,
-        price: price,
-        location: location,
-        contact: contact,
-        imageUrl: mainImageUrl,
-        images: imagesList,
-        youtubeUrl: youtubeUrl,
-        youtubeId: youtubeId || '',
-        summary: rawSummary,
-        text: formattedText,
-        userId: user.uid,
-        uid: user.uid,
-        userEmail: user.email || '',
-        author: user.email || 'Admin',
-        createdAt: firebase.firestore.FieldValue.serverTimestamp(),
-        updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
-        createdAtMs: nowMs,
-        updatedAtMs: nowMs,
-        date: new Date(nowMs).toLocaleDateString('uk-UA', { day: 'numeric', month: 'long', year: 'numeric' })
-      };
-
       try {
+        if (isSpiritualTarget(targetCollection, category)) {
+          const spiritualResult = await publishSpiritualFromAdmin({
+            actor: user,
+            rawTitle,
+            category,
+            imagesList,
+            youtubeUrl,
+            formattedText,
+            rawSummary,
+            nowMs
+          });
+
+          localStorage.removeItem(DRAFT_STORAGE_KEY);
+          alert(`Успішно опубліковано у «Духовне Слово» (spiritual_words, категорія «${spiritualResult.categoryText}») та додано до Live!`);
+          event.target.reset();
+          document.getElementById('articleEditor').innerHTML = '';
+          previewImages();
+          updateSeoPreview();
+          document.getElementById('youtubePreviewContainer').classList.add('hidden');
+          return;
+        }
+
+        const price = (document.getElementById('articlePrice')?.value || '').trim();
+        const location = (document.getElementById('articleLocation')?.value || '').trim();
+        const contact = (document.getElementById('articleContact')?.value || '').trim();
+
+        const seoTitle = (document.getElementById('articleSeoTitle')?.value || '').trim() || rawTitle;
+        const seoDescription = (document.getElementById('articleSeoDescription')?.value || '').trim() || rawSummary;
+        const tagsList = parseTagsInput(document.getElementById('articleTags')?.value || '');
+        const plainText = stripHtmlToPlainText(formattedText);
+        const searchKeywords = buildFullWordIndex([
+          rawTitle,
+          seoTitle,
+          rawSummary,
+          seoDescription,
+          plainText,
+          category,
+          location,
+          price,
+          ...tagsList
+        ]);
+
+        const youtubeId = extractYouTubeID(youtubeUrl);
+        const routePage = COLLECTION_ROUTES[targetCollection] || 'baza.html';
+
+        const payload = {
+          title: rawTitle,
+          seoTitle: seoTitle,
+          seoDescription: seoDescription,
+          tags: tagsList,
+          searchKeywords: searchKeywords,
+          plainText: plainText,
+          section: targetCollection,
+          routePage: routePage,
+          category: category,
+          price: price,
+          location: location,
+          contact: contact,
+          imageUrl: mainImageUrl,
+          images: imagesList,
+          youtubeUrl: youtubeUrl,
+          youtubeId: youtubeId || '',
+          summary: rawSummary,
+          text: formattedText,
+          userId: user.uid,
+          uid: user.uid,
+          userEmail: user.email || '',
+          author: user.email || 'Admin',
+          createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+          updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
+          createdAtMs: nowMs,
+          updatedAtMs: nowMs,
+          date: new Date(nowMs).toLocaleDateString('uk-UA', { day: 'numeric', month: 'long', year: 'numeric' })
+        };
+
         const createdDoc = await db.collection(targetCollection).add(payload);
 
         try {

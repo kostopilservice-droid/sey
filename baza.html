@@ -431,32 +431,6 @@
   <!-- SCRIPTS                                    -->
   <!-- ========================================== -->
   <script>
-    const CATEGORY_META = {
-      auto: { label: 'Автодіагностика', badge: 'АВТОДІАГНОСТИКА', color: 'bg-amber-500 text-slate-950' },
-      computers: { label: "Комп'ютери", badge: "КОМП'ЮТЕРИ", color: 'bg-blue-600 text-white' },
-      printers: { label: 'Оргтехніка', badge: 'ОРГТЕХНІКА', color: 'bg-indigo-600 text-white' },
-      engineering: { label: 'Інженерія & Схеми', badge: 'ІНЖЕНЕРІЯ', color: 'bg-purple-600 text-white' },
-      radio: { label: "Радіозв'язок", badge: "РАДІОЗВ'ЯЗОК", color: 'bg-emerald-600 text-white' },
-      ev_battery: { label: 'Електротранспорт & АКБ', badge: 'ЕЛЕКТРОТРАНСПОРТ', color: 'bg-red-600 text-white' },
-      law: { label: 'Законодавство', badge: 'ЗАКОНОДАВСТВО', color: 'bg-sky-700 text-white' },
-      paperwork: { label: 'Діловодство', badge: 'ДІЛОВОДСТВО', color: 'bg-teal-600 text-white' },
-      local_biz: { label: 'Місцевий бізнес', badge: 'МІСЦЕВИЙ БІЗНЕС', color: 'bg-orange-600 text-white' },
-      construction: { label: 'Будівництво', badge: 'БУДІВНИЦТВО', color: 'bg-yellow-600 text-white' },
-      cybersecurity: { label: 'Цифрова безпека', badge: 'ЦИФРОВА БЕЗПЕКА', color: 'bg-rose-700 text-white' },
-      education: { label: 'Освіта & Курси', badge: 'ОСВІТА', color: 'bg-violet-600 text-white' },
-      energy: { label: 'Енергонезалежність', badge: 'ЕНЕРГОНЕЗАЛЕЖНІСТЬ', color: 'bg-green-600 text-white' },
-      youtube: { label: 'YouTube', badge: 'YOUTUBE', color: 'bg-red-600 text-white' },
-      sponsored: { label: 'Спонсоровано', badge: 'СПОНСОРОВАНО', color: 'bg-amber-500 text-slate-950' }
-    };
-
-    function getCategoryMeta(catKey) {
-      return CATEGORY_META[catKey] || {
-        label: catKey || 'Інше',
-        badge: String(catKey || 'БАЗА ЗНАНЬ').toUpperCase(),
-        color: 'bg-blue-600 text-white'
-      };
-    }
-
     const ALLOWED_ADMINS = [
       "kostopilservice@gmail.com",
       "olegdriganec@gmail.com"
@@ -486,133 +460,22 @@
     let isAdmin = false;
     let lightboxMode = 'actual';
     let lightboxZoomFactor = 1;
-    let pendingArticleIdFromUrl = null;
 
-    function getArticleTimestampMs(art) {
-      if (!art) return 0;
-      const candidates = [art.createdAtMs, art.updatedAtMs, art.createdAt];
-      for (const val of candidates) {
-        if (typeof val === 'number' && Number.isFinite(val) && val > 0) {
-          return val;
-        }
-        if (val && typeof val.toMillis === 'function') {
-          const ms = val.toMillis();
-          if (Number.isFinite(ms) && ms > 0) return ms;
-        }
+    function getDocTimestampMs(data) {
+      if (!data) return 0;
+      const fields = [data.createdAtMs, data.updatedAtMs, data.createdAt, data.updatedAt];
+      for (const val of fields) {
+        if (typeof val === 'number' && Number.isFinite(val)) return val;
+        if (val && typeof val.toMillis === 'function') return val.toMillis();
+        if (val && typeof val.seconds === 'number') return val.seconds * 1000;
         if (typeof val === 'string' && val.trim()) {
           const asNum = Number(val);
           if (Number.isFinite(asNum) && asNum > 0) return asNum;
-          const parsedDate = Date.parse(val);
-          if (!Number.isNaN(parsedDate) && parsedDate > 0) return parsedDate;
+          const parsed = Date.parse(val);
+          if (!Number.isNaN(parsed)) return parsed;
         }
       }
       return 0;
-    }
-
-    function formatUkDateTime(dateObj = new Date()) {
-      return dateObj.toLocaleString('uk-UA', {
-        day: 'numeric',
-        month: 'long',
-        year: 'numeric',
-        hour: '2-digit',
-        minute: '2-digit'
-      });
-    }
-
-    async function mirrorBazaEventToLive({
-      actionType = 'updated',
-      title = '',
-      category = 'auto',
-      sourceId = '',
-      targetUrl = ''
-    }) {
-      const actor = auth.currentUser;
-      if (!actor || !isAdminEmail(actor.email)) {
-        console.warn('mirrorBazaEventToLive: немає авторизованого адміністратора');
-        return;
-      }
-
-      const nowMs = Date.now();
-      const catMeta = getCategoryMeta(category);
-      const safeTarget = targetUrl || (sourceId ? `baza.html?article=${encodeURIComponent(sourceId)}` : 'baza.html');
-
-      try {
-        await db.collection('activity_feed').add({
-          type: 'baza',
-          icon: '📚',
-          badge: 'БАЗА ЗНАНЬ',
-          category,
-          categoryLabel: catMeta.label,
-          actionType,
-          actionText: actionType === 'created' ? 'додав матеріал до бази знань' : 'оновив матеріал у базі знань',
-          title,
-          targetUrl: safeTarget,
-          sourceCollection: 'articles',
-          sourceId,
-          targetId: sourceId,
-          sourcePage: 'baza.html',
-          page: 'baza.html',
-          userId: actor.uid,
-          uid: actor.uid,
-          actorId: actor.uid,
-          actorEmail: actor.email || '',
-          userEmail: actor.email || '',
-          author: actor.email || '',
-          date: formatUkDateTime(new Date(nowMs)),
-          createdAt: firebase.firestore.FieldValue.serverTimestamp(),
-          createdAtMs: nowMs,
-          updatedAtMs: nowMs
-        });
-      } catch (err) {
-        console.error('Помилка запису події в activity_feed:', err);
-        alert('Картку збережено, але подію не записано в activity_feed: ' + err.message);
-      }
-    }
-
-    // Надійне видалення всіх пов'язаних подій з activity_feed (за sourceId, targetId та targetUrl)
-    async function removeBazaEventFromLive(sourceId, fallbackTitle = '') {
-      if (!sourceId && !fallbackTitle) return;
-      try {
-        const seenIds = new Set();
-        const refsToDelete = [];
-
-        const collectDocs = (snap) => {
-          if (!snap || snap.empty) return;
-          snap.forEach(docSnap => {
-            if (!seenIds.has(docSnap.id)) {
-              seenIds.add(docSnap.id);
-              refsToDelete.push(docSnap.ref);
-            }
-          });
-        };
-
-        if (sourceId) {
-          const queries = [
-            db.collection('activity_feed').where('sourceId', '==', sourceId).get(),
-            db.collection('activity_feed').where('targetId', '==', sourceId).get(),
-            db.collection('activity_feed').where('targetUrl', '==', `baza.html?article=${sourceId}`).get(),
-            db.collection('activity_feed').where('targetUrl', '==', `baza_2.html?article=${sourceId}`).get()
-          ];
-          const results = await Promise.all(queries.map(q => q.catch(() => null)));
-          results.forEach(collectDocs);
-        }
-
-        if (!refsToDelete.length && fallbackTitle) {
-          const byTitleSnap = await db.collection('activity_feed')
-            .where('title', '==', fallbackTitle)
-            .get()
-            .catch(() => null);
-          collectDocs(byTitleSnap);
-        }
-
-        for (let i = 0; i < refsToDelete.length; i += 400) {
-          const batch = db.batch();
-          refsToDelete.slice(i, i + 400).forEach(ref => batch.delete(ref));
-          await batch.commit();
-        }
-      } catch (err) {
-        console.error('Не вдалося видалити подію з activity_feed:', err);
-      }
     }
 
     function updateLightboxLayout() {
@@ -821,8 +684,7 @@
         text: 'Комплексна перевірка бортової мережі на наявність витоків струму. Використання кліщів та осцилографа для діагностики.',
         imageUrl: 'https://images.unsplash.com/photo-1581092160607-ee22621dd758?auto=format&fit=crop&w=600&q=80',
         date: '20 жовтня, 2026 р.',
-        author: 'Admin Neoservice',
-        createdAtMs: 1760918400000
+        author: 'Admin Neoservice'
       },
       {
         id: 'static-2',
@@ -833,8 +695,7 @@
         text: 'Оренда надійних серверів для корпоративних клієнтів з повною підтримкою та високим аптаймом.',
         imageUrl: 'https://images.unsplash.com/photo-1558494949-ef010cbdcc31?auto=format&fit=crop&w=600&q=80',
         date: '15 жовтня, 2026 р.',
-        author: 'Партнер',
-        createdAtMs: 1760486400000
+        author: 'Партнер'
       },
       {
         id: 'static-3',
@@ -845,8 +706,7 @@
         text: 'Правильний догляд за ноутбуком подовжує термін служби компонентів материнської плати та процесора.',
         imageUrl: 'https://images.unsplash.com/photo-1588872657578-7efd1f1555ed?auto=format&fit=crop&w=600&q=80',
         date: '12 жовтня, 2026 р.',
-        author: 'Admin Neoservice',
-        createdAtMs: 1760227200000
+        author: 'Admin Neoservice'
       },
       {
         id: 'static-4',
@@ -857,8 +717,7 @@
         text: 'Інструкція щодо очищення бункера та заміни фотобарабана для збереження якості друку.',
         imageUrl: 'https://images.unsplash.com/photo-1612815154858-60aa4c59eaa6?auto=format&fit=crop&w=600&q=80',
         date: '10 жовтня, 2026 р.',
-        author: 'Сервіс-центр',
-        createdAtMs: 1760054400000
+        author: 'Сервіс-центр'
       },
       {
         id: 'static-5',
@@ -869,8 +728,7 @@
         text: 'Як правильно заряджати та зберігати тягові акумулятори електровелосипедів та самокатів.',
         imageUrl: 'https://images.unsplash.com/photo-1558981403-c5f9899a28bc?auto=format&fit=crop&w=600&q=80',
         date: '5 жовтня, 2026 р.',
-        author: 'Admin',
-        createdAtMs: 1759622400000
+        author: 'Admin'
       }
     ];
 
@@ -901,8 +759,9 @@
       return (match && match[2].length === 11) ? match[2] : null;
     }
 
+    // Завантажуємо всі документи з articles без відсікання через orderBy та сортуємо у JS
     function listenToArticles() {
-      db.collection('articles').orderBy('createdAtMs', 'desc').onSnapshot(snapshot => {
+      db.collection('articles').onSnapshot(snapshot => {
         const firebaseArticles = [];
         snapshot.forEach(doc => {
           const data = doc.data() || {};
@@ -910,41 +769,16 @@
             id: doc.id,
             isStatic: false,
             ...data,
-            createdAtMs: getArticleTimestampMs({ id: doc.id, ...data })
+            _sortMs: getDocTimestampMs(data)
           });
         });
 
-        firebaseArticles.sort((a, b) => getArticleTimestampMs(b) - getArticleTimestampMs(a));
+        firebaseArticles.sort((a, b) => b._sortMs - a._sortMs);
         allArticles = [...firebaseArticles, ...staticArticles];
         filterArticles();
-
-        if (pendingArticleIdFromUrl) {
-          const target = allArticles.find(a => a.id === pendingArticleIdFromUrl);
-          if (target) {
-            pendingArticleIdFromUrl = null;
-            openModal(target.id);
-          }
-        }
       }, err => {
-        console.error("Помилка завантаження з Firebase (createdAtMs), резервний запит:", err);
-        db.collection('articles').orderBy('createdAt', 'desc').onSnapshot(snapshot => {
-          const firebaseArticles = [];
-          snapshot.forEach(doc => {
-            const data = doc.data() || {};
-            firebaseArticles.push({
-              id: doc.id,
-              isStatic: false,
-              ...data,
-              createdAtMs: getArticleTimestampMs({ id: doc.id, ...data })
-            });
-          });
-          firebaseArticles.sort((a, b) => getArticleTimestampMs(b) - getArticleTimestampMs(a));
-          allArticles = [...firebaseArticles, ...staticArticles];
-          filterArticles();
-        }, fallbackErr => {
-          console.error("Помилка резервного завантаження:", fallbackErr);
-          renderGrid(allArticles);
-        });
+        console.error("Помилка завантаження з Firebase:", err);
+        renderGrid(allArticles);
       });
     }
 
@@ -958,9 +792,24 @@
       }
 
       data.forEach(art => {
-        const meta = getCategoryMeta(art.category);
-        const catName = meta.label;
-        const badgeColor = meta.color;
+        let catName = art.category || 'Інше';
+        let badgeColor = "bg-blue-600 text-white";
+
+        if (art.category === 'auto') { catName = 'Автодіагностика'; badgeColor = "bg-amber-500 text-slate-950"; }
+        else if (art.category === 'computers') { catName = "Комп'ютери"; badgeColor = "bg-blue-600 text-white"; }
+        else if (art.category === 'printers') { catName = 'Оргтехніка'; badgeColor = "bg-indigo-600 text-white"; }
+        else if (art.category === 'engineering') { catName = 'Інженерія & Схеми'; badgeColor = "bg-purple-600 text-white"; }
+        else if (art.category === 'radio') { catName = "Радіозв'язок"; badgeColor = "bg-emerald-600 text-white"; }
+        else if (art.category === 'ev_battery') { catName = 'Електротранспорт & АКБ'; badgeColor = "bg-red-600 text-white"; }
+        else if (art.category === 'law') { catName = 'Законодавство'; badgeColor = "bg-sky-700 text-white"; }
+        else if (art.category === 'paperwork') { catName = 'Діловодство'; badgeColor = "bg-teal-600 text-white"; }
+        else if (art.category === 'local_biz') { catName = 'Місцевий бізнес'; badgeColor = "bg-orange-600 text-white"; }
+        else if (art.category === 'construction') { catName = 'Будівництво'; badgeColor = "bg-yellow-600 text-white"; }
+        else if (art.category === 'cybersecurity') { catName = 'Цифрова безпека'; badgeColor = "bg-rose-700 text-white"; }
+        else if (art.category === 'education') { catName = 'Освіта & Курси'; badgeColor = "bg-violet-600 text-white"; }
+        else if (art.category === 'energy') { catName = 'Енергонезалежність'; badgeColor = "bg-green-600 text-white"; }
+        else if (art.category === 'youtube') { catName = 'YouTube'; badgeColor = "bg-red-600 text-white"; }
+        else if (art.category === 'sponsored') { catName = 'Спонсоровано'; badgeColor = "bg-amber-500 text-slate-950"; }
 
         const hasYoutube = (art.youtubeId && art.youtubeId.trim() !== '') || (art.youtubeUrl && art.youtubeUrl.trim() !== '');
 
@@ -976,6 +825,8 @@
         ` : '';
 
         const coverImg = art.imageUrl || (art.images && art.images.length > 0 ? art.images[0] : (art.youtubeId ? `https://img.youtube.com/vi/${art.youtubeId}/hqdefault.jpg` : 'https://images.unsplash.com/photo-1581092160607-ee22621dd758?auto=format&fit=crop&w=600&q=80'));
+        const safeTitle = String(art.title || 'Без заголовка');
+        const safeSummary = String(art.summary || art.plainText || '');
 
         const card = `
           <article class="bg-white rounded-2xl border border-slate-200 overflow-hidden flex flex-col justify-between shadow-sm hover:shadow-md transition-shadow">
@@ -991,10 +842,10 @@
               <div class="p-4">
                 <span class="text-[10px] text-slate-400 block mb-1"><i class="fa-regular fa-clock mr-1"></i> ${art.date || 'Нещодавно'}</span>
                 <h3 class="font-bold text-slate-900 text-sm leading-snug hover:text-blue-600 cursor-pointer mb-1.5 line-clamp-2" onclick="openModal('${art.id}')">
-                  ${art.title}
+                  ${safeTitle}
                 </h3>
                 <p class="text-slate-600 text-xs line-clamp-2">
-                  ${art.summary}
+                  ${safeSummary}
                 </p>
               </div>
             </div>
@@ -1052,11 +903,6 @@
 
     function applyBazaCategoryFromUrl(explicitVal) {
       const params = new URLSearchParams(window.location.search);
-      const articleParam = params.get('article') || params.get('id');
-      if (articleParam) {
-        pendingArticleIdFromUrl = decodeURIComponent(String(articleParam)).trim();
-      }
-
       const raw = explicitVal || params.get('category') || params.get('cat') || params.get('tab') || window.location.hash || '';
       const decoded = decodeURIComponent(String(raw)).trim();
       if (!decoded) return;
@@ -1078,10 +924,15 @@
     }
 
     function filterArticles() {
-      const query = document.getElementById('searchInput').value.toLowerCase();
+      const searchEl = document.getElementById('searchInput');
+      const query = String(searchEl ? searchEl.value : '').toLowerCase().trim();
+
       const filtered = allArticles.filter(art => {
+        if (!art) return false;
         const matchesCat = (activeCategory === 'all' || art.category === activeCategory);
-        const matchesQuery = art.title.toLowerCase().includes(query) || art.summary.toLowerCase().includes(query);
+        const titleStr = String(art.title || '').toLowerCase();
+        const summaryStr = String(art.summary || art.plainText || '').toLowerCase();
+        const matchesQuery = !query || titleStr.includes(query) || summaryStr.includes(query);
         return matchesCat && matchesQuery;
       });
       renderGrid(filtered);
@@ -1089,31 +940,40 @@
 
     // ВИДАЛЕННЯ КАРТКИ З FIREBASE ТА ОЧИЩЕННЯ ACTIVITY_FEED
     async function deleteArticle(id) {
-      const actor = auth.currentUser;
-      if (!actor || !isAdminEmail(actor.email)) {
-        alert("Помилка доступу! Видалення дозволене лише авторизованому адміністратору.");
-        return;
-      }
-      if (!id) return;
+      if (!isAdmin) return;
       if (!confirm("Ви дійсно хочете видалити цю картку назавжди?")) return;
-
-      const targetArt = allArticles.find(a => a.id === id);
-      const fallbackTitle = targetArt ? (targetArt.title || '') : '';
 
       try {
         await db.collection('articles').doc(id).delete();
-        await removeBazaEventFromLive(id, fallbackTitle);
 
-        allArticles = allArticles.filter(a => a.id !== id);
-        filterArticles();
+        const feedSnaps = await Promise.all([
+          db.collection('activity_feed').where('sourceId', '==', id).get().catch(() => null),
+          db.collection('activity_feed').where('targetId', '==', id).get().catch(() => null)
+        ]);
+        const seen = new Set();
+        const refs = [];
+        feedSnaps.forEach(snap => {
+          if (snap && !snap.empty) {
+            snap.forEach(d => {
+              if (!seen.has(d.id)) {
+                seen.add(d.id);
+                refs.push(d.ref);
+              }
+            });
+          }
+        });
+        for (let i = 0; i < refs.length; i += 400) {
+          const batch = db.batch();
+          refs.slice(i, i + 400).forEach(ref => batch.delete(ref));
+          await batch.commit();
+        }
+
         closeModal();
       } catch (err) {
-        console.error("Помилка при видаленні картки:", err);
-        alert("Помилка при видаленні з бази: " + err.message);
+        alert("Помилка при видаленні: " + err.message);
       }
     }
 
-    // ВІДКРИТТЯ МОДАЛЬНОГО ВІКНА РЕДАГУВАННЯ
     function openEditModal(id) {
       if (!isAdmin) return;
       const art = allArticles.find(a => a.id === id);
@@ -1146,7 +1006,6 @@
       modal.classList.add('hidden');
     }
 
-    // ЗБЕРЕЖЕННЯ ЗМІН ПІСЛЯ РЕДАГУВАННЯ ТА СИНХРОНІЗАЦІЯ З ACTIVITY_FEED
     async function saveEditedArticle(event) {
       event.preventDefault();
       if (!isAdmin) return;
@@ -1156,8 +1015,6 @@
       btn.disabled = true;
       btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Збереження...';
 
-      const updatedTitle = document.getElementById('editTitle').value.trim();
-      const updatedCategory = document.getElementById('editCategory').value;
       const coverUrl = document.getElementById('editImageUrl').value.trim();
       const galleryInput = document.getElementById('editGalleryUrls').value;
       const imagesList = parseGalleryUrls(galleryInput, coverUrl);
@@ -1165,30 +1022,18 @@
       const youtubeUrl = document.getElementById('editYoutubeUrl').value.trim();
       const youtubeId = extractYouTubeID(youtubeUrl);
       const formattedText = serializeEditorContent(document.getElementById('editEditor'));
-      const nowMs = Date.now();
 
       try {
         await db.collection('articles').doc(id).update({
-          title: updatedTitle,
-          category: updatedCategory,
+          title: document.getElementById('editTitle').value.trim(),
+          category: document.getElementById('editCategory').value,
           imageUrl: finalCover,
           images: imagesList,
           youtubeUrl: youtubeUrl,
           youtubeId: youtubeId || '',
           summary: document.getElementById('editSummary').value.trim(),
-          text: formattedText,
-          updatedAtMs: nowMs,
-          createdAtMs: nowMs
+          text: formattedText
         });
-
-        await mirrorBazaEventToLive({
-          actionType: 'updated',
-          title: updatedTitle,
-          category: updatedCategory,
-          sourceId: id,
-          targetUrl: `baza.html?article=${encodeURIComponent(id)}`
-        });
-
         closeEditModal();
       } catch (err) {
         alert("Помилка при оновленні: " + err.message);
@@ -1225,13 +1070,11 @@
       const art = allArticles.find(a => a.id === id);
       if (!art) return;
 
-      const meta = getCategoryMeta(art.category);
-
-      document.getElementById('modalTitle').textContent = art.title;
+      document.getElementById('modalTitle').textContent = art.title || 'Без заголовка';
       document.getElementById('modalDate').textContent = art.date || 'Нещодавно';
       document.getElementById('modalAuthor').textContent = art.author || 'Admin';
-      document.getElementById('modalCategory').textContent = meta.badge;
-      document.getElementById('modalText').innerHTML = formatArticleTextForDisplay(art.text ? art.text : art.summary);
+      document.getElementById('modalCategory').textContent = (art.category || '').toUpperCase();
+      document.getElementById('modalText').innerHTML = formatArticleTextForDisplay(art.text ? art.text : (art.summary || art.plainText || ''));
 
       const editBtn = document.getElementById('modalEditBtn');
       const deleteBtn = document.getElementById('modalDeleteBtn');
